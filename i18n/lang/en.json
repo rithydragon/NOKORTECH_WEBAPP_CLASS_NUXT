@@ -450,5 +450,13 @@
     "enter_major": "Enter major",
     "enter_hours": "Enter hours",
     "reset": "Reset",
-    "save_information": "Save Information"
+    "save_information": "Save Information",
+      "GROUP": "GROUP",
+      "group_chat": "group_chat",
+      "PERSONAL": "PERSONAL",
+      "personal_chat": "personal_chat",
+      "OFFICIAL": "OFFICIAL",
+      "official_channel": "official_channel",
+      "STUDY_GROUP": "STUDY_GROUP",
+      "study_group": "study_group"
 }

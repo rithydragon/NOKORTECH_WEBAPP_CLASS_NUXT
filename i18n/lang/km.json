@@ -423,5 +423,13 @@
     "enter_major": "បញ្ចូលជំនាញសិក្សា",
     "enter_hours": "បញ្ចូលម៉ោង",
     "reset": "កំណត់ឡើងវិញ",
-    "save_information": "រក្សាទុកព័ត៌មាន"
+    "save_information": "រក្សាទុកព័ត៌មាន",
+      "GROUP": "ជជែកជាក្រុម",
+      "group_chat": "ជជែកជាក្រុម",
+      "PERSONAL": "ជជែកផ្ទាល់ខ្លួន",
+      "personal_chat": "ជជែកផ្ទាល់ខ្លួន",
+      "OFFICIAL": "ឆានែលផ្លូវការ",
+      "official_channel": "ឆានែលផ្លូវការ",
+      "STUDY_GROUP": "ក្រុមសិក្សា",
+      "study_group": "ក្រុមសិក្សា"
 }

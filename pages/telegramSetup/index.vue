@@ -14,7 +14,7 @@
                     <button v-for="type in linkTypes" :key="type.value" type="button" class="type-option"
                         :class="{ active: form.linkType === type.value }" @click="form.linkType = type.value">
                         <i :class="type.icon" class="type-icon"></i>
-                        <span>{{ $t(type.label) }}</span>
+                        <span>{{ $t(type?.label) }}</span>
                     </button>
                 </div>
             </div>
