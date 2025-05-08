@@ -68,12 +68,13 @@
                                 <td class="sticky left-0 z-10">{{ tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName}) }}</td>
                                 {{ console.log("Sstueedne  K : , ", tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName})) }}
                                 <td v-for="day in visibleDays" :key="`${student.StudentId}-${day}`">
-                                <USelect
+                                <!-- <USelect
                                     v-model="attendanceData[student.StudentId][day]"
                                     :options="statusOptions"
                                     :disabled="disabledDays.includes(day)"
                                     @change="updateAttendance(student.StudentId, day, $event)"
-                                />
+                                /> -->
+                                <USelect v-model="statusOptions" :options="statusOptions" />
                                 </td>
                             </tr>
                             </tbody>
