@@ -210,9 +210,6 @@
                         <UButton color="gray" variant="ghost" @click="resetForm">
                         {{ $t('reset') }}
                         </UButton>
-                        <UButton color="primary" @click="submitForm">
-                        {{ $t('save_information') }}
-                        </UButton>
                     </div>
                     </div>
 
@@ -370,7 +367,7 @@
             <div class="flex gap-2">
                 <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">{{ $t('close')}}</button>
                 <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">{{ $t('print') }}</button>
-                <button @click="submitForm" class="bg-blue-500 text-white px-4 py-2 rounded-md">Save</button>
+                <button @click="submitForm" class="bg-blue-500 text-white px-4 py-2 rounded-md">{{ $t('save')}}</button>
             </div>
         </template>
     </RTModal>
@@ -550,14 +547,14 @@ const deleteRecord = async (index) => {
     try {
       await deleteTeachingRecord(record.id);
       formData.value.records.splice(index, 1);
-      useToast().add({
+      toast.add({
         title: 'Success',
         description: 'Record deleted successfully',
         icon: 'i-heroicons-check-circle',
         color: 'green'
       });
     } catch (error) {
-      useToast().add({
+      toast.add({
         title: 'Error',
         description: 'Failed to delete record',
         icon: 'i-heroicons-exclamation-circle',
@@ -592,15 +589,8 @@ const submitForm = async () => {
         record.id = result.data.recordId;
       }
     }
-
-    useToast().add({
-      title: 'Success',
-      description: 'All records saved successfully',
-      icon: 'i-heroicons-check-circle',
-      color: 'green'
-    });
   } catch (error) {
-    useToast().add({
+    toast.add({
       title: 'Error',
       description: 'Failed to save records',
       icon: 'i-heroicons-exclamation-circle',
@@ -635,21 +625,6 @@ const fetchTeachings = async () => {
     }
 };
 
-// Add New Row
-const addRow11 = () => {
-    tableData.value.push({
-        id: null, subject: '', room: '', date: '', time: '', students: '', assistants: '', isEditing: true
-    });
-};
-
-// Format Date as "MMM dd, yyyy"
-const formattedDate = computed(() => {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric"
-  }).format(dateNow.value);
-});
 // Local data
 const formData11 = ref({
   studentName: "",

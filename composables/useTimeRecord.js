@@ -56,7 +56,12 @@ export const useProfessorTeaching = () => {
             statusMessage: error.value.data?.message || 'Failed to update teaching record'
           });
         }
-  
+        toast.add({
+          title: 'Success',
+          description: 'All records saved successfully',
+          icon: 'i-heroicons-check-circle',
+          color: 'green'
+        });
         return data.value;
       } catch (error) {
         console.log('Error updating teaching record:', error);
