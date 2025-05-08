@@ -1,4 +1,5 @@
 <template>
+    <RTYPageWrapper>
     <div class="telegram-setup">
         <div class="setup-header">
             <h2>{{ $t('telegram_link_setup') }}</h2>
@@ -123,6 +124,7 @@
             </div>
         </form>
     </div>
+</RTYPageWrapper>
 </template>
 
 <script setup>
@@ -263,9 +265,9 @@ definePageMeta({ layout: 'layout', middleware: 'auth' })
 }
 
 .telegram-setup {
-    max-width: 800px;
+    //max-width: 800px;
     margin: 0 auto;
-    padding: 2rem;
+    // padding: 2rem;
     background: var(--card-bg);
     border-radius: 16px;
     box-shadow: var(--card-shadow);
