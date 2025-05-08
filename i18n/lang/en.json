@@ -430,5 +430,9 @@
   "setup":"Setup",
   "offline":"Offline",
   "online":"Online",
-  "student_name":"Student Name"
+  "student_name":"Student Name",
+  "professor_information":"Professor Information",
+  "personal_info":"Personal Info",
+  "contact_academic":"Contact Academic",
+  "statistics_details":"Statistic Details"
 }
