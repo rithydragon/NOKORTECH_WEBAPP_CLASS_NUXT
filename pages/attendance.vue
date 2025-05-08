@@ -1,0 +1,255 @@
+<template>
+    <div class="attendance-container">
+      <UCard>
+        <template #header>
+          <div class="flex justify-between items-center">
+            <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
+            <div class="flex gap-2">
+              <USelect 
+                v-model="selectedCourse" 
+                :options="courses" 
+                option-attribute="Title"
+                value-attribute="Title"
+                placeholder="Select Course"
+              />
+              <UInput 
+                type="date" 
+                v-model="selectedDate"
+                placeholder="Select Date"
+              />
+              <UButton 
+                color="primary" 
+                @click="fetchAttendance"
+                :disabled="!selectedCourse || !selectedDate"
+              >
+                Load
+              </UButton>
+            </div>
+          </div>
+        </template>
+  
+        <div class="overflow-x-auto">
+          <table class="min-w-full attendance-table">
+            <thead>
+              <tr>
+                <th class="sticky left-0 z-10">{{$t('student_name')}}</th>
+                <th v-for="day in visibleDays" :key="day" :class="{ 'opacity-50': disabledDays.includes(day) }">
+                  {{ day }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="student in students" :key="student.StudentId">
+                <td class="sticky left-0 z-10">{{ tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName}) }}</td>
+                {{ console.log("Sstueedne  K : , ", tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName})) }}
+                <td v-for="day in visibleDays" :key="`${student.StudentId}-${day}`">
+                  <USelect
+                    v-model="attendanceData[student.StudentId][day]"
+                    :options="statusOptions"
+                    :disabled="disabledDays.includes(day)"
+                    @change="updateAttendance(student.StudentId, day, $event)"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+  
+        <template #footer>
+          <div class="flex justify-end gap-2">
+            <UButton color="gray" @click="resetForm">Reset</UButton>
+            <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
+          </div>
+        </template>
+      </UCard>
+    </div>
+  </template>
+  
+  <script setup>
+  const selectedDate = ref(new Date().toISOString().split('T')[0])
+  const selectedCourse = ref(null);
+//   const selectedDate = ref('');
+  const courses = ref([]);
+  const students = ref([]);
+  const attendanceData = ref({});
+  const disabledDays = ref([]);
+  const isSaving = ref(false);
+  
+  // Generate 30 days by default
+  const visibleDays = ref([...Array(30)].map((_, i) => i + 1));
+  
+  const statusOptions1 = [
+    { value: 'A', label: 'Absent' },
+    { value: 'P', label: 'Present' },
+    { value: 'U', label: 'Unknown' },
+    { value: 'L', label: 'Late' },
+    { value: 'E', label: 'Excused' }
+  ];
+  const statusOptions = [
+    { value: 'A', label: 'A' },
+    { value: 'P', label: 'P' },
+    { value: 'U', label: 'U' },
+    { value: 'L', label: 'L' },
+    { value: 'E', label: 'E' }
+  ];
+  // Fetch courses on component mount
+  onMounted(async () => {
+    try {
+      const {data,error} = await useHttp('/api/course/list',{method:'POST'});
+      courses.value = data;
+      
+      // Also fetch disabled days
+      const {data:disabledResponse} = await useHttp('/api/attendance/disabled_days',{method:'POST'});
+      disabledDays.value = disabledResponse.data;
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+  });
+  
+  // API Methods
+  const fetchAttendance111 = async () => {
+    try {
+      loading.value = true
+      const { data } = await useHttp('/api/student_attendance/date_range_list', {
+        method:'POST',
+        data: {
+          StartDate: startDate.value,
+          EndDate: endDate.value
+        }
+      })
+      attendanceRecords.value = data.records
+      console.log("-----------",attendanceRecords.value)
+      console.log("-----------",attendanceRecords.value)
+
+      classes.value = [...new Set(data.classes.map(r => ({
+        ClassId: r.ClassID,
+        ClassName: r.ClassName
+      })))]
+    } catch (error) {
+      useToast().add({
+        title: 'Error',
+        description: error.message,
+        icon: 'i-ri-error-warning-line',
+        color: 'red'
+      })
+    } finally {
+      loading.value = false
+    }
+  }
+  
+  const fetchAttendance = async () => {
+    if (!selectedCourse.value || !selectedDate.value) return;
+  
+    try {
+    //   const [studentsRes, attendanceRes] = await Promise.all([
+    //     useHttp(`/api/students?course=${selectedCourse.value}`,{method:'POST'}),
+    //     useHttp(`/api/attendance?course=${selectedCourse.value}&date=${selectedDate.value}`,{method:'POST'})
+    //   ]);
+      const [studentsRes, attendanceRes] = await Promise.all([
+        useHttp(`/api/course/list`,{method:'POST'}),
+        useHttp(`/api/student_attendance/date_range_list`,{method:'POST',
+            data: {
+            EndDate: selectedDate.value,
+            // Course:selectedCourse.value
+        }
+        })
+      ]);
+      students.value = studentsRes.data;
+      
+      // Initialize attendance data structure
+      attendanceData.value = {};
+      students.value.forEach(student => {
+        attendanceData.value[student.StudentId] = {};
+        visibleDays.value.forEach(day => {
+          // Set default to 'U' (Unknown) or from fetched data
+          const found = attendanceRes.data?.find(a => 
+            a.StudentId === student.StudentId && a.DAY === day
+          );
+          attendanceData.value[student.StudentId][day] = found ? found.Status : 'U';
+        });
+      });
+    } catch (error) {
+      console.error('Error fetching attendance:', error);
+    }
+  };
+  
+  const updateAttendance = async (studentId, day, status) => {
+    console.log("Update action : _=- > ",{studentId, day, status})
+    try {
+      await useHttp('/api/attendance/update', {method:"POST",data:{ 
+        StudentId: studentId,
+        CourseId: selectedCourse.value,
+        Date: selectedDate.value,
+        Day: day,
+        Status: status
+      }});
+    } catch (error) {
+      console.error('Error updating attendance:', error);
+      // Revert the change in UI if API fails
+      // You might want to implement a more robust solution
+    }
+  };
+  
+  const saveAll = async () => {
+    if (!selectedCourse.value || !selectedDate.value) return;
+  
+    isSaving.value = true;
+    try {
+      const payload = {
+        COURSE_ID: selectedCourse.value,
+        DATE: selectedDate.value,
+        ATTENDANCE: Object.entries(attendanceData.value).map(([studentId, days]) => ({
+          StudentId: studentId,
+          DAYS: Object.entries(days).map(([day, status]) => ({
+            DAY: parseInt(day),
+            STATUS: status
+          }))
+        }))
+      };
+  
+      await useHttp('/api/attendance/bulk',{method:'POST',data:payload} );
+    } catch (error) {
+      console.error('Error saving all attendance:', error);
+    } finally {
+      isSaving.value = false;
+    }
+  };
+  
+  const resetForm = () => {
+    selectedCourse.value = null;
+    selectedDate.value = '';
+    students.value = [];
+    attendanceData.value = {};
+  };
+  </script>
+  
+  <style lang="scss">
+  .attendance-container {
+    padding: 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+  
+    .attendance-table {
+      th, td {
+        padding: 0.5rem 0.75rem;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+      }
+  
+      th {
+        background-color: #f7fafc;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+      }
+  
+      .sticky {
+        background-color: white;
+      }
+    }
+  
+    .u-select {
+      min-width: 60px;
+    }
+  }
+  </style>
