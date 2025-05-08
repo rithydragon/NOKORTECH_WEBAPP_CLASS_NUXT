@@ -74,10 +74,6 @@
             <button @click="openModalACH($t('archive'))" class="bg-red-400 text-white px-2 py-1 rounded">{{
                 $t('archive') }}</button>
         </div>
-        <div>
-            <p>📅 English Date: {{ dateFromData }}</p>
-            <p>📆 Khmer Date: {{ khmerDate }}</p>
-        </div>
     </RTPageWrapper>
     <SystemStudentScoreEntryModal v-model="isModalOpenStudentScoreRecord" :isModalOpen="isModalOpenStudentScoreRecord"
         :modalMode="modalMode" :modalData="modalData" :confirmMessage="'Are you sure?'"

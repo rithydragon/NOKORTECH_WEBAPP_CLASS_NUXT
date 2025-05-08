@@ -3,10 +3,6 @@
         <RTYHead :title="$t('teaching')" description="Welcome to our website" :keywords="['website', 'nuxt']" />
         <h2 class="text-lg font-semibold">{{ $t('teaching') }}</h2>
         <div class="rty-card p-4 rounded-lg shadow mt-4">
-            <div>
-                <p>📅 English Date: {{ dateFromData }}</p>
-                <p>📆 Khmer Date: {{ khmerDate }}</p>
-            </div>
             <div class="form-header grid grid-cols-3 gap-6 mb-8">
                 <!-- Room Select -->
                 <div class="select-container relative">
@@ -209,7 +205,6 @@ async function fetchCourseData() {
         console.log('❗Unexpected error fetching courses:', err);
     }
 }
-
 
 // Fetching Room Data in Nuxt 3 Component
 async function fetchRoomData() {
