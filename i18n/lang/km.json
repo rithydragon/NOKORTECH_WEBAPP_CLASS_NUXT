@@ -404,8 +404,8 @@
   "offline": "មិនមានអ៊ីនធឺណែត",
   "online": "មានបណ្ដាញ",
   "student_name": "ឈ្មោះសិស្ស",
-  "professor_information": "Professor Information",
-  "personal_info": "Personal Info",
-  "contact_academic": "Contact Academic",
-  "statistics_details": "Statistic Details"
+  "professor_information": "ព័ត៌មានសាស្ត្រាចារ្យ",
+  "personal_info": "ព័ត៌មានផ្ទាល់ខ្លួន",
+  "contact_academic": "ទំនាក់ទំនងសិក្សា",
+  "statistics_details": "ព័ត៌មានលម្អិតស្ថិតិ"
 }
