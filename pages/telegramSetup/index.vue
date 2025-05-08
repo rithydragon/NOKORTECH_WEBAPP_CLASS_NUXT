@@ -54,7 +54,7 @@
                             <select v-model="form.courseId" class="styled-select">
                                 <option value="">{{ $t('select_course') }}</option>
                                 <option v-for="course in courses" :key="course.Id" :value="course.Id">
-                                    {{ tBy({en:course.EnglishTitle, km:course.Title}) }}
+                                    {{ tBy({ en: course.EnglishTitle, km: course.Title }) }}
                                 </option>
                             </select>
                         </div>
@@ -111,16 +111,17 @@
                     </div>
                 </div>
             </form>
-                            <!-- Form Actions -->
-                            <div class="form-actions">
-                    <button type="button" class="cancel-btn" @click="resetForm">
-                        {{ $t('cancel') }}
-                    </button>
-                    <button type="submit" class="submit-btn" :disabled="isSubmitting">
-                        <span v-if="isSubmitting" class="spinner"></span>
-                        {{ $t('save_changes') }}
-                    </button>
-                </div>
+
+        </div>
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="button" class="cancel-btn" @click="resetForm">
+                {{ $t('cancel') }}
+            </button>
+            <button type="submit" class="submit-btn" :disabled="isSubmitting">
+                <span v-if="isSubmitting" class="spinner"></span>
+                {{ $t('save_changes') }}
+            </button>
         </div>
     </RTYPageWrapper>
 </template>
