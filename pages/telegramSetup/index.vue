@@ -110,9 +110,9 @@
                         <p class="option-description">{{ $t('active_link_description') }}</p>
                     </div>
                 </div>
-
-                <!-- Form Actions -->
-                <div class="form-actions">
+            </form>
+                            <!-- Form Actions -->
+                            <div class="form-actions">
                     <button type="button" class="cancel-btn" @click="resetForm">
                         {{ $t('cancel') }}
                     </button>
@@ -121,7 +121,6 @@
                         {{ $t('save_changes') }}
                     </button>
                 </div>
-            </form>
         </div>
     </RTYPageWrapper>
 </template>
