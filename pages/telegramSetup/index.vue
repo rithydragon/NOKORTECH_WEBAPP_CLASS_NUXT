@@ -157,6 +157,36 @@ const academics = ref([]);
 const departments = ref([]);
 const isSubmitting = ref(false);
 
+async function courseData() {
+    const { data, error } = await useHttp('/api/course/list', { method: 'POST' });
+    if (error) return;
+    return data.value;
+}
+
+async function classData() {
+    const { data, error } = await useHttp('/api/class/class_list', { method: 'POST' });
+    if (error) return;
+    return data.value;
+}
+
+async function academicData() {
+    const { data, error } = await useHttp('/api/academic/list', { method: 'POST' });
+    if (error) return;
+    return data.value;
+}
+async function departmentData() {
+    const { data, error } = await useHttp('/api/department/list', { method: 'GET' });
+    if (error) return;
+    return data.value;
+}
+
+onMounted(async () => {
+    departments.value = await departmentData()
+    courses.value = await courseData();
+    classes.value = await classData();
+    academics.value = await academicData();
+});
+
 // Fetch data functions would go here
 // async function fetchCourses() { ... }
 
