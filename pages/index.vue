@@ -117,6 +117,7 @@ const filters = reactive({
     Course: "",
     Room: "",
     Time: "",
+    
 });
 
 const reloadTeachingList = async () => {
