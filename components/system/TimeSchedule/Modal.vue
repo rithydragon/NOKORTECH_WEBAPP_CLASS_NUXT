@@ -266,77 +266,77 @@
                     </div>
                 </div>
                   <!-- Teaching Records Table -->
-    <UCard>
-      <UTable 
-        :rows="formData.records"
-        :columns="[
-          { key: 'noi', label: $t('no_num') },
-          { key: 'teachDate', label: $t('teaching_day') },
-          { key: 'subjectContent', label: $t('lesson_content') },
-          { key: 'times', label: $t('times') },
-          { key: 'hours', label: $t('hours') },
-          { key: 'timeLength', label: $t('duration') },
-          { key: 'attendance', label: $t('attendance') },
-          { key: 'other', label: $t('other') },
-          { key: 'actions', label: '' }
-        ]"
-      >
-      
-        <template #no-data>
-          <div class="py-8 text-center text-gray-500">
-            No teaching records found
-          </div>
-        </template>
-        <template #teachDate-data="{row}">
-          <div class="py-8 text-center text-gray-500">
-            {{rtydate(row.teachDate).format('MMM dd, yyyy')}}
-          </div>
-        </template>
+                <UCard>
+                  <UTable 
+                    :rows="formData.records"
+                    :columns="[
+                      { key: 'noi', label: $t('no_num') },
+                      { key: 'teachDate', label: $t('teaching_day') },
+                      { key: 'subjectContent', label: $t('lesson_content') },
+                      { key: 'times', label: $t('times') },
+                      { key: 'hours', label: $t('hours') },
+                      { key: 'timeLength', label: $t('duration') },
+                      { key: 'attendance', label: $t('attendance') },
+                      { key: 'other', label: $t('other') },
+                      { key: 'actions', label: '' }
+                    ]"
+                  >
+                  
+                    <template #no-data>
+                      <div class="py-8 text-center text-gray-500">
+                        No teaching records found
+                      </div>
+                    </template>
+                    <template #teachDate-data="{row}">
+                      <div class="py-8 text-center text-gray-500">
+                        {{rtydate(row.teachDate).format('MMM dd, yyyy')}}
+                      </div>
+                    </template>
 
-        <template #no-header>
-          <div class="flex justify-end">
-            <UButton 
-              icon="i-heroicons-plus"
-              size="sm"
-              @click="addRow"
-            >
-              Add Record
-            </UButton>
-          </div>
-        </template>
+                    <template #no-header>
+                      <div class="flex justify-end">
+                        <UButton 
+                          icon="i-heroicons-plus"
+                          size="sm"
+                          @click="addRow"
+                        >
+                          Add Record
+                        </UButton>
+                      </div>
+                    </template>
 
-        <template #noi-data="{ row, index }">
-          <td class="text-center">{{ index + 1 }}</td>
-        </template>
+                    <template #noi-data="{ row, index }">
+                      <td class="text-center">{{ index + 1 }}</td>
+                    </template>
 
-        <template #actions-data="{ row, index }">
-          <UButton 
-            icon="i-heroicons-trash"
-            color="red"
-            variant="ghost"
-            size="xs"
-            @click="deleteRecord(index)"
-          />
-        </template>
-      </UTable>
-      <!-- Total Hours -->
-      <div class="mt-6 grid grid-cols-2 gap-4">
-        <div class="text-right">
-          <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
-        </div>
-        <div class="text-left">
-          <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
-        </div>
-      </div>
+                    <template #actions-data="{ row, index }">
+                      <UButton 
+                        icon="i-heroicons-trash"
+                        color="red"
+                        variant="ghost"
+                        size="xs"
+                        @click="deleteRecord(index)"
+                      />
+                    </template>
+                  </UTable>
+                  <!-- Total Hours -->
+                  <div class="mt-6 grid grid-cols-2 gap-4">
+                    <div class="text-right">
+                      <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
+                    </div>
+                    <div class="text-left">
+                      <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
+                    </div>
+                  </div>
 
-      <!-- Signature -->
-      <div class="mt-8 flex justify-end">
-        <div class="text-right">
-          <p>{{ $t('phone_penh_capital') }} ...../....../......</p>
-          <p class="mt-4 font-medium">{{ $t('professor') }}</p>
-        </div>
-      </div>
-    </UCard>
+                  <!-- Signature -->
+                  <div class="mt-8 flex justify-end">
+                    <div class="text-right">
+                      <p>{{ $t('phone_penh_capital') }} ...../....../......</p>
+                      <p class="mt-4 font-medium">{{ $t('professor') }}</p>
+                    </div>
+                  </div>
+                </UCard>
             </div>
 
             <div class="p-4 border rounded-lg bg-white dark:bg-gray-800 dark:text-white">
@@ -370,7 +370,7 @@
             <div class="flex gap-2">
                 <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">{{ $t('close')}}</button>
                 <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">{{ $t('print') }}</button>
-                <button @click="handleSave" class="bg-blue-500 text-white px-4 py-2 rounded-md">Save</button>
+                <button @click="submitForm" class="bg-blue-500 text-white px-4 py-2 rounded-md">Save</button>
             </div>
         </template>
     </RTModal>
@@ -824,8 +824,8 @@ const handleSave = async () => {
 const saveData = async (row, index) => {
     try {
         const apiUrl = row.id
-            ? `http://localhost:5643/api/teaching/update/${row.id}`
-            : "http://localhost:5643/api/teaching/create";
+            ? `/api/teaching/update/${row.id}`
+            : "/api/teaching/create";
 
         const method = row.id ? "PUT" : "POST";
 
@@ -855,7 +855,7 @@ const saveAllData = async () => {
     try {
         const dataToSave = Array.from(editedRows.value);
 
-        const res = await fetch("http://localhost:5643/api/teaching/update_all", {
+        const res = await fetch("/api/teaching/update_all", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(dataToSave),

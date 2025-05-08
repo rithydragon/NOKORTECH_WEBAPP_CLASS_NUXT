@@ -434,5 +434,21 @@
   "professor_information":"Professor Information",
   "personal_info":"Personal Info",
   "contact_academic":"Contact Academic",
-  "statistics_details":"Statistic Details"
+    "enter_professor_name": "Enter professor name",
+    "select_degree": "Select degree",
+    "enter_subject": "Enter subject",
+    "enter_batch": "Enter batch",
+    "enter_classroom": "Enter classroom",
+    "enter_phone": "Enter phone number",
+    "enter_specialization": "Enter specialization",
+    "select_semester": "Select semester",
+    "enter_group": "Enter group",
+    "enter_days": "Enter teaching days",
+    "statistics_details": "Statistics & Details",
+    "enter_year": "Enter graduation year",
+    "enter_academic_year": "Enter academic year",
+    "enter_major": "Enter major",
+    "enter_hours": "Enter hours",
+    "reset": "Reset",
+    "save_information": "Save Information"
 }
