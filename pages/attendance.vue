@@ -221,6 +221,8 @@
     students.value = [];
     attendanceData.value = {};
   };
+
+  definePageMeta({middleware:'auth',layout:'layout'})
   </script>
   
   <style lang="scss">

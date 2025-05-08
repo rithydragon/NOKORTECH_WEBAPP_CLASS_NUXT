@@ -24,46 +24,71 @@
                 </header>
 
                 <h2 class="text-xl font-bold text-center w-full">បញ្ជីពិន្ទុសិស្ស</h2>
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>Subject</th>
-                        <th>Room</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Students</th>
-                        <th>Assistants</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row, index) in tableData" :key="index">
-                        <!-- <td><input v-model="row.subject" @input="markAsEdited(row)" :disabled="row.isEditing" /></td> -->
-                        <td><input v-model="row.subject" :disabled="row.isEditing" /></td>
-                        <td><input v-model="row.room" :disabled="row.isEditing" /></td>
-                        <td><input v-model="row.date" type="date" :disabled="row.isEditing" /></td>
-                        <td><input v-model="row.time" :disabled="row.isEditing" /></td>
-                        <td><input v-model="row.students" type="number" :disabled="!row.isEditing" /></td>
-                        <td><input v-model="row.assistants" type="number" :disabled="!row.isEditing" /></td>
-                        <td>
-                            <button v-if="row.isEditing" @click="saveData(row, index)">Save</button>
-                            <button v-else @click="editRow(row)">Edit</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <button @click="addRow">Add Row</button>
-            <button @click="saveAllData" :disabled="editedRows.size === 0">Save All</button>
+                <div class="attendance-container">
+                    <UCard>
+                        <template #header>
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
+                            <div class="flex gap-2">
+                            <USelect 
+                                v-model="selectedCourse" 
+                                :options="courses" 
+                                option-attribute="Title"
+                                value-attribute="Title"
+                                placeholder="Select Course"
+                            />
+                            <UInput 
+                                type="date" 
+                                v-model="selectedDate"
+                                placeholder="Select Date"
+                            />
+                            <UButton 
+                                color="primary" 
+                                @click="fetchAttendance"
+                                :disabled="!selectedCourse || !selectedDate"
+                            >
+                                Load
+                            </UButton>
+                            </div>
+                        </div>
+                        </template>
+                
+                        <div class="overflow-x-auto">
+                        <table class="min-w-full attendance-table">
+                            <thead>
+                            <tr>
+                                <th class="sticky left-0 z-10">{{$t('student_name')}}</th>
+                                <th v-for="day in visibleDays" :key="day" :class="{ 'opacity-50': disabledDays.includes(day) }">
+                                {{ day }}
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr v-for="student in students" :key="student.StudentId">
+                                <td class="sticky left-0 z-10">{{ tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName}) }}</td>
+                                {{ console.log("Sstueedne  K : , ", tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName})) }}
+                                <td v-for="day in visibleDays" :key="`${student.StudentId}-${day}`">
+                                <USelect
+                                    v-model="attendanceData[student.StudentId][day]"
+                                    :options="statusOptions"
+                                    :disabled="disabledDays.includes(day)"
+                                    @change="updateAttendance(student.StudentId, day, $event)"
+                                />
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                
+                        <template #footer>
+                        <div class="flex justify-end gap-2">
+                            <UButton color="gray" @click="resetForm">Reset</UButton>
+                            <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
+                        </div>
+                        </template>
+                    </UCard>
+                </div>
         </template>
-
-        <!-- <template #footer>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">Close</button>
-        </template> -->
     </RTModal>
 </template>
 
@@ -85,155 +110,192 @@ const emit = defineEmits(["close", "submit", "confirm"]);
 const closeModal = () => emit("close");
 const handleSubmit = () => emit("submit", modalData);
 const handleConfirm = () => emit("confirm", modalData);
-
-import { ref, onMounted } from 'vue';
-
-// Data Model
-const tableData = ref([]);
-const editedRows = ref(new Set());
-
-// Fetch Data from API on Load
-const fetchTeachings = async () => {
+const selectedDate = ref(new Date().toISOString().split('T')[0])
+  const selectedCourse = ref(null);
+//   const selectedDate = ref('');
+  const courses = ref([]);
+  const students = ref([]);
+  const attendanceData = ref({});
+  const disabledDays = ref([]);
+  const isSaving = ref(false);
+  
+  // Generate 30 days by default
+  const visibleDays = ref([...Array(30)].map((_, i) => i + 1));
+  
+  const statusOptions1 = [
+    { value: 'A', label: 'Absent' },
+    { value: 'P', label: 'Present' },
+    { value: 'U', label: 'Unknown' },
+    { value: 'L', label: 'Late' },
+    { value: 'E', label: 'Excused' }
+  ];
+  const statusOptions = [
+    { value: 'A', label: 'A' },
+    { value: 'P', label: 'P' },
+    { value: 'U', label: 'U' },
+    { value: 'L', label: 'L' },
+    { value: 'E', label: 'E' }
+  ];
+  // Fetch courses on component mount
+  onMounted(async () => {
     try {
-        const {data,error} = await useHttp("/api/teaching/list");
-        tableData.value = data.map(item => ({
-            id: item.Id,
-            subject: item.Subject,
-            room: item.Room,
-            date: item.Date,
-            time: item.Time,
-            students: item.Students,
-            assistants: item.Assistants,
-            isEditing: false
-        }));
+      const {data,error} = await useHttp('/api/course/list',{method:'POST'});
+      courses.value = data;
+      
+      // Also fetch disabled days
+      const {data:disabledResponse} = await useHttp('/api/attendance/disabled_days',{method:'POST'});
+      disabledDays.value = disabledResponse.data;
     } catch (error) {
-        console.log("Error fetching data:", error);
+      console.error('Error fetching data:', error);
     }
-};
-
-// Add New Row
-const addRow = () => {
-    tableData.value.push({
-        id: null, subject: '', room: '', date: '', time: '', students: '', assistants: '', isEditing: true
-    });
-};
-
-// // Track Edited Rows
-// const markAsEdited = (row) => {
-//   editedRows.value.add(row);
-// };
-
-// Save or Update Data
-const saveData = async (row, index) => {
+  });
+  
+  // API Methods
+  const fetchAttendance111 = async () => {
     try {
-        const apiUrl = row.id
-            ? `/api/teaching/update/${row.id}`
-            : "/api/teaching/create";
-
-        const method = row.id ? "POST" : "POST";
-
-        const {data,error} = await fetch(apiUrl, {
-            method: method,
-        });
-
-        toast.add({ color: 'red', title: data.Message })
-
-        row.isEditing = false;
-        if (!row.id) {
-            await fetchTeachings(); // Refresh Data After Adding
+      loading.value = true
+      const { data } = await useHttp('/api/student_attendance/date_range_list', {
+        method:'POST',
+        data: {
+          StartDate: startDate.value,
+          EndDate: endDate.value
         }
+      })
+      attendanceRecords.value = data.records
+      console.log("-----------",attendanceRecords.value)
+      console.log("-----------",attendanceRecords.value)
+
+      classes.value = [...new Set(data.classes.map(r => ({
+        ClassId: r.ClassID,
+        ClassName: r.ClassName
+      })))]
     } catch (error) {
-        console.log("Error:", error);
+      useToast().add({
+        title: 'Error',
+        description: error.message,
+        icon: 'i-ri-error-warning-line',
+        color: 'red'
+      })
+    } finally {
+      loading.value = false
     }
-};
-
-// Save All Edited Data
-const saveAllData = async () => {
-    if (editedRows.value.size === 0) return;
-
+  }
+  
+  const fetchAttendance = async () => {
+    if (!selectedCourse.value || !selectedDate.value) return;
+  
     try {
-        const dataToSave = Array.from(editedRows.value);
-
-        const {data,error} = await useHttp("/api/teaching/update_all", {
-            method: "PUT",
-            data:dataToSave
+    //   const [studentsRes, attendanceRes] = await Promise.all([
+    //     useHttp(`/api/students?course=${selectedCourse.value}`,{method:'POST'}),
+    //     useHttp(`/api/attendance?course=${selectedCourse.value}&date=${selectedDate.value}`,{method:'POST'})
+    //   ]);
+      const [studentsRes, attendanceRes] = await Promise.all([
+        useHttp(`/api/course/list`,{method:'POST'}),
+        useHttp(`/api/student_attendance/date_range_list`,{method:'POST',
+            data: {
+            EndDate: selectedDate.value,
+            // Course:selectedCourse.value
+        }
+        })
+      ]);
+      students.value = studentsRes.data;
+      
+      // Initialize attendance data structure
+      attendanceData.value = {};
+      students.value.forEach(student => {
+        attendanceData.value[student.StudentId] = {};
+        visibleDays.value.forEach(day => {
+          // Set default to 'U' (Unknown) or from fetched data
+          const found = attendanceRes.data?.find(a => 
+            a.StudentId === student.StudentId && a.DAY === day
+          );
+          attendanceData.value[student.StudentId][day] = found ? found.Status : 'U';
         });
-
-        // Reset editing state
-        editedRows.value.clear();
-        fetchTeachings();
+      });
     } catch (error) {
-        console.log("Error saving all:", error);
+      console.error('Error fetching attendance:', error);
     }
-};
+  };
+  
+  const updateAttendance = async (studentId, day, status) => {
+    console.log("Update action : _=- > ",{studentId, day, status})
+    try {
+      await useHttp('/api/attendance/update', {method:"POST",data:{ 
+        StudentId: studentId,
+        CourseId: selectedCourse.value,
+        Date: selectedDate.value,
+        Day: day,
+        Status: status
+      }});
+    } catch (error) {
+      console.error('Error updating attendance:', error);
+      // Revert the change in UI if API fails
+      // You might want to implement a more robust solution
+    }
+  };
+  
+  const saveAll = async () => {
+    if (!selectedCourse.value || !selectedDate.value) return;
+  
+    isSaving.value = true;
+    try {
+      const payload = {
+        COURSE_ID: selectedCourse.value,
+        DATE: selectedDate.value,
+        ATTENDANCE: Object.entries(attendanceData.value).map(([studentId, days]) => ({
+          StudentId: studentId,
+          DAYS: Object.entries(days).map(([day, status]) => ({
+            DAY: parseInt(day),
+            STATUS: status
+          }))
+        }))
+      };
+  
+      await useHttp('/api/attendance/bulk',{method:'POST',data:payload} );
+    } catch (error) {
+      console.error('Error saving all attendance:', error);
+    } finally {
+      isSaving.value = false;
+    }
+  };
+  
+  const resetForm = () => {
+    selectedCourse.value = null;
+    selectedDate.value = '';
+    students.value = [];
+    attendanceData.value = {};
+  };
 
-// Toggle Edit Mode
-const editRow = (row) => {
-    row.isEditing = true;
-};
-
-// Load Data on Component Mount
-onMounted(fetchTeachings);
-definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
-
+  definePageMeta({middleware:'auth',layout:'layout'})
 </script>
-<style scoped>
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
+  
+<style lang="scss">
+.attendance-container {
+  padding: 1rem;
+  max-width: 100%;
+  overflow-x: auto;
 
-th,
-td {
-    padding: 10px;
-    text-align: center;
-}
+  .attendance-table {
+    th, td {
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
 
-input {
-    width: 100%;
-    padding: 5px;
-}
+    th {
+      background-color: #f7fafc;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
 
-button {
-    margin-top: 10px;
-    padding: 5px 10px;
-}
+    .sticky {
+      background-color: white;
+    }
+  }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    padding: 10px;
-    text-align: center;
-}
-
-input {
-    width: 100%;
-    padding: 5px;
-}
-
-button {
-    margin-top: 10px;
-    padding: 5px 10px;
+  .u-select {
+    min-width: 60px;
+  }
 }
 </style>
-
-<!-- 
-<RTYModal 
-  :show="isModalOpen" 
-  modalTitle="Custom Footer Modal"
-  :hideFooter="true"
-  @close="closeModal"
->
-  <template #default>
-    <p>Custom modal content...</p>
-  </template>
-
-  <template #footer>
-    <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-    <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">Close</button>
-  </template>
-</RTYModal> -->
