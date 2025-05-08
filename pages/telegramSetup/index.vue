@@ -53,8 +53,8 @@
                             <label>{{ $t('course') }}</label>
                             <select v-model="form.courseId" class="styled-select">
                                 <option value="">{{ $t('select_course') }}</option>
-                                <option v-for="course in courses" :key="course.id" :value="course.id">
-                                    {{ course.title }}
+                                <option v-for="course in courses" :key="course.Id" :value="course.Id">
+                                    {{ tBy({en:course.EnglishTitle, km:course.Title}) }}
                                 </option>
                             </select>
                         </div>
@@ -62,8 +62,8 @@
                             <label>{{ $t('class') }}</label>
                             <select v-model="form.classId" class="styled-select">
                                 <option value="">{{ $t('select_class') }}</option>
-                                <option v-for="cls in classes" :key="cls.id" :value="cls.id">
-                                    {{ cls.name }}
+                                <option v-for="cls in classes" :key="cls.Id" :value="cls.Id">
+                                    {{ cls.Room }}
                                 </option>
                             </select>
                         </div>
@@ -72,7 +72,7 @@
                             <label>{{ $t('academic_period') }}</label>
                             <select v-model="form.academicId" class="styled-select">
                                 <option value="">{{ $t('select_academic') }}</option>
-                                <option v-for="academic in academics" :key="academic.id" :value="academic.id">
+                                <option v-for="academic in academics" :key="academic.Id" :value="academic.Id">
                                     {{ academic.name }}
                                 </option>
                             </select>
@@ -82,7 +82,7 @@
                             <label>{{ $t('department') }}</label>
                             <select v-model="form.departmentId" class="styled-select">
                                 <option value="">{{ $t('select_department') }}</option>
-                                <option v-for="dept in departments" :key="dept.id" :value="dept.id">
+                                <option v-for="dept in departments" :key="dept.Id" :value="dept.Id">
                                     {{ dept.name }}
                                 </option>
                             </select>
