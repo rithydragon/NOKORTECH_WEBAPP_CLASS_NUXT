@@ -100,6 +100,7 @@ function switchLocale(code) {
     currentLocaleName.value = selected.name;
     currentFlag.value = selected.flag;
     setLocale(code);
+    window.location.reload()
     localStorage.setItem('locale', code);
     isOpen.value = false;
   }
