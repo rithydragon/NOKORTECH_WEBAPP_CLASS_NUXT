@@ -399,5 +399,11 @@
   "date":"កាលបរិច្ឆេទ",
   "attendance_type":"ប្រភេទវត្ដមាន",
   "submit":"បញ្ជូន",
-  "no_attendance_records_found_for_today":"មិនមានទិន្នន័យវត្តមានសម្រាប់ថ្ងៃនេះទេ"
+  "no_attendance_records_found_for_today":"មិនមានទិន្នន័យវត្តមានសម្រាប់ថ្ងៃនេះទេ",
+  "setup":"កំណត់",
+  "offline":"មិនមានអ៊ីនធឺណែត",
+  "online":"មានបណ្ដាញ",
+  "student_name":"ឈ្មោះសិស្ស"
+
+
 }

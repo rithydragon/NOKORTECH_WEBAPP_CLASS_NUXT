@@ -51,7 +51,7 @@
   "search": "Search",
   "open_sidebar": "To Big Sidebar",
   "close_sidebar": "To small Sidebar",
-  "waiting_internet_connection": "Waiting for connection...",
+  "waiting_internet_connection": "Waiting for internet connection...",
   "restore_internet_connection": "Your internet connection was restored!",
   "notification": "Notifications",
   "readall": "Read All",
@@ -426,5 +426,9 @@
   "date":"Date",
   "attendance_type":"Attendance Type",
   "submit":"Submit",
-  "no_attendance_records_found_for_today":"No Attendance Record Found For Today"
+  "no_attendance_records_found_for_today":"No Attendance Record Found For Today",
+  "setup":"Setup",
+  "offline":"Offline",
+  "online":"Online",
+  "student_name":"Student Name"
 }
