@@ -125,12 +125,13 @@ onMounted(async () => {
   }
 });
 const fullMenu = [
-  // { name: t('class'), route: '/teaching', icon: 'ri-registered-line' },
+  { name: t('library'), route: '/library', icon: 'ri-book-line' },
   { name: t('schedule'), route: '/dailySchedule', icon: 'ri-calendar-check-line' },
   { name: t('student_list'), route: '/student_list', icon: 'ri-user-location-line' },
   { name: t('setup'), route: '/setup', icon: 'ri-settings-6-line', roles: ['admin'] },
   { name: t('user'), route: '/users/userManagement', icon: 'ri-user-3-line', roles: ['admin'] },
 ];
+
 onMounted(async () => {
   try {
     user.value = await authStore.getUserProfile()
