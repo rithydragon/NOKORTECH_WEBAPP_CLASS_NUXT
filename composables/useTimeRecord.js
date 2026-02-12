@@ -10,7 +10,6 @@ export const useProfessorTeaching = () => {
             endDate
           }
         });
-  console.log("eeeeeeeeeeeeeeee",data)
         if (error.value) {
           throw createError({
             statusCode: error.value.statusCode,

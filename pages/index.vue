@@ -5,27 +5,33 @@
         <div class="rty-card p-4 rounded-lg shadow mt-4">
 
             <button @click="reloadTeachingList">Reload</button>
-
-            <div class="form-header grid grid-cols-3 gap-4 mb-[30px]">
-
-                <select v-model="filters.Room" class="w-full p-2 border border-e-red-50 rounded">
+            <div class="form-header">
+                <select v-model="filters.Room" class="form-select">
                     <option value="">{{ $t('select_room') }}</option>
-                    <option v-for="room in roomList" :key="room.ID" :value="room.ID">{{ room.ROOM_NAME }}</option>
-                </select>
-
-                <select v-model="filters.Time">
-                    <option value="">{{ $t('select_time') }}</option>
-                    <option v-for="time in timeList" :key="time.ID" :value="time.ID">{{ time.TIME_SLOT }}</option>
-                </select>
-
-                <select v-model="filters.Course" class="w-full p-2 border rounded">
-                    <option value="">{{ $t('select_course') }}</option>
-                    <option v-for="course in courseList" :key="course.ID" :value="course.ID">
-                        {{ tBy({ en: course.TITLE, km: course.TITLE_ENGLISH }) }}
+                    <option v-for="room in roomList" :key="room.ID" :value="room.ID">
+                    {{ room.ROOM_NAME }}
                     </option>
                 </select>
 
+                <select v-model="filters.Time" class="form-select">
+                    <option value="">{{ $t('select_time') }}</option>
+                    <option v-for="time in timeList" :key="time.ID" :value="time.ID">
+                    {{ time.TIME_SLOT }}
+                    </option>
+                </select>
+
+                <select v-model="filters.Course" class="form-select">
+                    <option value="">{{ $t('select_course') }}</option>
+                    <option
+                    v-for="course in courseList"
+                    :key="course.Id"
+                    :value="course.Id"
+                    >
+                    {{ tBy({ en: course.Title, km: course.EnglishTitle }) }}
+                    </option>
+                </select>
             </div>
+
             <UProgress v-if="isLoading" size="sm" color="primary" orientation="horizontal" />
             <table v-else class="w-full border-collapse border mt-4">
                 <thead>
@@ -61,31 +67,30 @@
                 </tbody>
             </table>
         </div>
-        <button @click="resetFilters" class="bg-red-500 text-white px-4 py-2 rounded">Reset</button>
-        <div class="border p-2 flex justify-center gap-2">
+        <div class="p-2 flex justify-center gap-2">
             <button @click="openModalSSRCD($t('score_entry'))" class="bg-yellow-300 px-2 py-1 rounded">{{
                 $t('score_entry') }}</button>
-            <button @click="openModalSL($t('student_list'))" class="bg-blue-400 text-white px-2 py-1 rounded">{{
-                $t('student_list') }}</button>
+            <!-- <button @click="openModalSL($t('student_list'))" class="bg-blue-400 text-white px-2 py-1 rounded">{{
+                $t('student_list') }}</button> -->
             <button @click="openModalSATT($t('attendance_entry'))" class="bg-gray-300 px-2 py-1 rounded">{{
                 $t('attendance_entry') }}</button>
             <button @click="openModalTimeRCD($t('time_record'))" class="bg-gray-300 px-2 py-1 rounded">{{
                 $t('time_record') }}</button>
-            <button @click="openModalACH($t('archive'))" class="bg-red-400 text-white px-2 py-1 rounded">{{
-                $t('archive') }}</button>
+            <!-- <button @click="openModalACH($t('archive'))" class="bg-red-400 text-white px-2 py-1 rounded">{{
+                $t('archive') }}</button> -->
         </div>
     </RTPageWrapper>
-    <SystemStudentScoreEntryModal v-model="isModalOpenStudentScoreRecord" :isModalOpen="isModalOpenStudentScoreRecord"
+    <SystemStudentScoreEntryModal v-if="isModalOpenStudentScoreRecord" v-model="isModalOpenStudentScoreRecord" :isModalOpen="isModalOpenStudentScoreRecord"
         :modalMode="modalMode" :modalData="modalData" :confirmMessage="'Are you sure?'"
         @close="isModalOpenStudentScoreRecord = false" @save="handleSave" />
-    <SystemStudentListModal :isModalOpen="isModalOpenStudentList" :modalMode="modalMode" :modalData="modalData"
+    <SystemStudentListModal v-if="isModalOpenStudentList" :isModalOpen="isModalOpenStudentList" :modalMode="modalMode" :modalData="modalData"
         :confirmMessage="'Are you sure?'" @close="isModalOpenStudentList = false" />
-    <SystemStudentAttendanceModal :isModalOpen="isModalOpenStudentAttendance" :modalMode="modalMode"
+    <SystemStudentAttendanceModal v-if="isModalOpenStudentAttendance" :isModalOpen="isModalOpenStudentAttendance" :modalMode="modalMode"
         :modalData="modalData" :confirmMessage="'Are you sure?'" @close="isModalOpenStudentAttendance = false" />
-    <SystemTimeScheduleModal :isModalOpen="isModalOpenTimeSchedule" :modalMode="modalMode" :modalData="modalData"
+    <SystemTimeScheduleModal v-if="isModalOpenTimeSchedule" :isModalOpen="isModalOpenTimeSchedule" :modalMode="modalMode" :modalData="modalData"
         :confirmMessage="'Are you sure?'" @close="isModalOpenTimeSchedule = false" />
-    <SystemArchiveModal :isModalOpen="isModalOpenStudentArchive" :modalMode="modalMode" :modalData="modalData"
-        :confirmMessage="'Are you sure?'" @close="isModalOpenStudentArchive = false" />
+    <!-- <SystemArchiveModal v-if="isModalOpenStudentArchive" :isModalOpen="isModalOpenStudentArchive" :modalMode="modalMode" :modalData="modalData"
+        :confirmMessage="'Are you sure?'" @close="isModalOpenStudentArchive = false" /> -->
 </template>
 
 <script setup>
@@ -127,14 +132,6 @@ const reloadTeachingList = async () => {
     }
 }
 
-
-// watch(courseList, timeList, roomList, (newVal) => {
-//     console.log('Course changed:', newVal);
-//     filters.Course = newVal;
-//     filters.Room = newVal;
-//     filters.Time = newVal;
-// });
-
 // Fetch teaching data function
 async function teachingData() {
     isLoading.value = true;
@@ -173,7 +170,7 @@ async function teachingData() {
 // Fetch course data function
 async function fetchCourseData() {
     try {
-        const { data, error } = await useHttp('/api/course/course_list', { method: 'POST' });
+        const { data, error } = await useHttp('/api/course/list', { method: 'POST' });
 
         if (error) {
             console.log('❌ Error fetching courses:', error);
@@ -201,7 +198,6 @@ async function fetchRoomData() {
             console.log('Error fetching rooms:', error);
         }
         roomList.value = data
-        console.log('Fetched Rooms:', data);
     } catch (err) {
         console.log('Unexpected error fetching rooms:', err);
     }
@@ -222,11 +218,13 @@ async function fetchTimeData() {
 }
 
 // Initialize component
-onMounted(() => {
-    teachingData();
-    fetchCourseData()
-    fetchRoomData()
+onMounted(async () => {
+  await Promise.all([
+    teachingData(),
+    fetchCourseData(),
+    fetchRoomData(),
     fetchTimeData()
+  ])
 });
 
 // ✅ Reset filter function
@@ -718,4 +716,51 @@ th,
 td {
     text-align: left;
 }
+
+
+// Example: styles/form.scss (or your component's <style lang="scss"> section)
+.form-header {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  .form-select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db; // light gray border
+    border-radius: 0.5rem;
+    background-color: #fff;
+    font-size: 1rem;
+    color: #111827; // dark gray text
+    transition: all 0.2s ease-in-out;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' fill='none' stroke='%236366f1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' class='feather feather-chevron-down' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem;
+
+    &:hover {
+      border-color: #6366f1; // indigo
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    option {
+      padding: 0.5rem;
+      background-color: #fff;
+      color: #111827;
+
+      &:hover {
+        background-color: #f3f4f6; // gray-100 (limited effect on native select)
+      }
+    }
+  }
+}
+
+
 </style>

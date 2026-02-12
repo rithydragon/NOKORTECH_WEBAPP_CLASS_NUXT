@@ -7,10 +7,10 @@
         ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
         @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
         <template #default="{ data }">
-            <div class="shadow-md">
-                <header class="w-full items-center">
+            <div class="">
+                <header class="w-full items-center  header-font">
                     <div class="text-center mb-6 w-full flex justify-end">
-                        <div>
+                        <div class="flex flex-col gap-[15px]">
                             <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia')}}</h1>
                             <h1 class="text-gray-600">{{ $t('nation_religion_king')}}</h1>
                         </div>
@@ -25,14 +25,14 @@
 
                     <!-- Header Section -->
                 <div class="text-center border-b pb-4">
-                    <h1 class="text-lg font-bold">តារាងសម្រង់ម៉ោងបង្រៀនសម្រាប់ខែ កុម្ភៈ ឆ្នាំ២០២៥</h1>
+                    <h1 class="text-lg font-bold  header-font">តារាងសម្រង់ម៉ោងបង្រៀនសម្រាប់ខែ កុម្ភៈ ឆ្នាំ២០២៥</h1>
                 </div>
                 <div class="form-card">
                     <div class="card-header">
                         <h3 class="card-title">{{ $t('professor_information') }}</h3>
                     </div>
                     <div class="form-column">
-          </div>
+              </div>
                     <div class="card-body grid grid-cols-1 md:grid-cols-3 gap-6">
                         <!-- Column 1 - Personal Information -->
                         <div class="form-column">
@@ -452,9 +452,6 @@ const fetchTeachingSummary = async () => {
           }
         });
 
-    console.log("999999999999", data.professor)
-    console.log("eeeeeeeeeeeeeeee",data)
-
         if (error) {
           throw createError({
             statusCode: error.statusCode,
@@ -747,35 +744,6 @@ const formData1 = ref({
   address: "",
   remarks: "",
 });
-// // Track Edited Rows
-// const markAsEdited = (row) => {
-//   editedRows.value.add(row);
-// };
-// const handleSave = async () => {
-//   try {
-//     // Sending the form data to the API endpoint
-//     const response = await fetch('https://your-api-endpoint.com/save', {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json', // Set the content type to JSON
-//       },
-//       body: JSON.stringify(formData.value), // Sending the form data as JSON
-//     });
-
-//     if (!response.ok) {
-//       throw new Error('Failed to save data');
-//     }
-
-//     const result = await response.json(); // Parsing the response from the API
-//     console.log('Data saved successfully:', result);
-
-//     // Optionally, show an alert or perform some action after saving
-//     alert('Form data saved successfully!');
-//   } catch (error) {
-//     console.log('Error saving form data:', error);
-//     alert('Error saving data!');
-//   }
-// };
 
 import axios from 'axios';
 
@@ -874,7 +842,7 @@ definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
 }
 
 .card-title {
-  font-size: 1.25rem;
+  font-size: 15px;
   font-weight: 600;
   color: #111827;
   margin: 0;

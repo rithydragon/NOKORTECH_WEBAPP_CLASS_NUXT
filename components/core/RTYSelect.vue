@@ -1,79 +1,123 @@
+<template>
+  <div class="dynamic-select-wrapper">
+    <USelect
+      v-model="internalValue"
+      :options="mappedOptions"
+      :placeholder="placeholder"
+      :searchable="true"
+      :clearable="mergedClearable"
+      @change="handleChange"
+    />
+
+    <div v-if="error" class="error-message">{{ error }}</div>
+  </div>
+</template>
+
 <script setup>
-import { ref, watchEffect, computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { ref, watch, onMounted, computed } from 'vue'
+import { useFetch } from '#app' // Nuxt 3 compatible
 
 const props = defineProps({
-  url: {
-    type: String,
-    required: false
+  modelValue: [String, Number, Object],
+  api: {
+    type: Object,
+    default: null // { url: '', method: 'GET' or 'POST' }
   },
   options: {
     type: Array,
-    default: () => []
+    default: () => [] // [{ value, text, pk }]
   },
-  valueKey: {
+  pk: {
     type: String,
-    default: 'Id'
+    default: 'value'
   },
-  labelKey: {
+  labelAttribute: {
     type: String,
-    default: 'name'
+    default: 'text'
   },
-  useI18n: {
+  pkAttribute: {
+    type: String,
+    default: 'pk'
+  },
+  placeholder: {
+    type: String,
+    default: 'Select option'
+  },
+  allowClear: {
+    type: Boolean,
+    default: false
+  },
+  showClear: {
+    type: Boolean,
+    default: false
+  },
+  canClear: {
     type: Boolean,
     default: false
   }
 })
 
-const emit = defineEmits(['update:modelValue'])
-const modelValue = defineModel()
+const emit = defineEmits(['update:modelValue', 'change'])
 
-const items = ref([])
-const loading = ref(false)
+const internalValue = ref(props.modelValue)
+const fetchedOptions = ref([])
+const error = ref(null)
 
-const { locale } = useI18n()
+const mergedClearable = computed(() => props.allowClear || props.showClear || props.canClear)
 
-const fetchData = async () => {
-  if (!props.url) return
+const mappedOptions = computed(() => {
+  const source = props.api ? fetchedOptions.value : props.options
+  return source.map(item => ({
+    label: item[props.labelAttribute],
+    value: item[props.pk],
+    pk: item[props.pkAttribute] ?? item[props.pk]
+  }))
+})
+
+const loadOptions = async () => {
+  if (!props.api || !props.api.url) return
+
   try {
-    loading.value = true
-    const res = await $fetch(props.url)
-    items.value = res
-  } catch (e) {
-    console.log('Failed to fetch:', e)
-  } finally {
-    loading.value = false
+    const { data, error: fetchError } = await useFetch(props.api.url, {
+      method: props.api.method || 'GET'
+    })
+
+    if (fetchError.value) throw fetchError.value
+    if (!Array.isArray(data.value)) throw new Error('Expected array in API response')
+
+    fetchedOptions.value = data.value
+  } catch (err) {
+    error.value = 'Failed to load options'
+    console.error('DynamicSelect loadOptions error:', err)
   }
 }
 
-watchEffect(() => {
-  if (props.url) fetchData()
-  else items.value = props.options
+const handleChange = (selected) => {
+  emit('update:modelValue', selected)
+  emit('change', selected)
+}
+
+// Watch for external modelValue updates
+watch(() => props.modelValue, (newVal) => {
+  internalValue.value = newVal
 })
 
-const tBy = ({ en, km }) => (locale.value === 'km' ? km : en)
-
-const formattedOptions = computed(() => {
-  return items.value.map(item => {
-    const label = props.useI18n
-      ? tBy({ en: item[`${props.labelKey}English`] ?? '', km: item[props.labelKey] ?? '' })
-      : item[props.labelKey]
-    return {
-      value: item[props.valueKey],
-      label
-    }
-  })
+// Load API options if applicable
+onMounted(() => {
+  if (props.api?.url) {
+    loadOptions()
+  }
 })
 </script>
 
-<template>
-  <div>
-    <USelect
-      v-model="modelValue"
-      :options="formattedOptions"
-      placeholder="Select..."
-      :disabled="loading"
-      class="w-full"
-    />
-  </div>
-</template>
+<style lang="scss" scoped>
+.dynamic-select-wrapper {
+  position: relative;
+  width: 100%;
+  .error-message {
+    color: #e53935;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+}
+</style>

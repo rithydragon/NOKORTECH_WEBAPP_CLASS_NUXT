@@ -4,7 +4,7 @@
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-2xl font-bold">{{ $t('user_management') }}</h1>
 
-      <UButton :label="$t('add')" icon="i-heroicons-plus" @click="actionClickCreate" />
+      <UButton :label="$t('add')" icon="i-heroicons-plus" class=" rounded-[12px]" @click="actionClickCreate" />
 
     </div>
 
@@ -121,10 +121,10 @@
       </div>
 
       <template #footer>
-        <button class="bg-gray-500 text-white px-4 py-2 rounded mr-2" @click="closeSlideover">
+        <button class="bg-gray-500 text-white px-4 py-2 rounded-[12px] mr-2" @click="closeSlideover">
           {{ $t('close') }}
         </button>
-        <button @click="handleSubmit" class="bg-blue-500 text-white px-4 py-2 rounded">
+        <button @click="handleSubmit" class="bg-blue-500 text-white px-4 py-2 rounded-[12px]">
           {{ $t('confirm') }}
         </button>
       </template>
@@ -138,7 +138,7 @@
 const users = ref([])
 const { t } = useI18n()
 const loading = ref(false)
-const model = ref({})
+// const model = ref({})
 const isSlideoverOpen = ref(false)
 const isCreate = ref(true)
 const dataTable = ref()
@@ -148,6 +148,25 @@ const { notify } = useNotification()
 
 // Success notification
 notify('Profile updated successfully!')
+
+// Initial empty user object
+const emptyUser = {
+  UserCode: '',
+  Name: '',
+  NameEnglish: '',
+  Username: '',
+  Email: '',
+  Password: '',
+  Gender: '',
+  UserType: '',
+  DateOfBirth: null,
+  // DateOfBirth: model.DateOfBirth ? `${model.DateOfBirth} 00:00:00` : null,
+  PlaceOfBirth: '',
+  Address: '',
+  PhoneNumber: '',
+}
+// initialize model with empty user
+const model = ref({ ...emptyUser })
 
 // Table columns configuration
 const columns = [
@@ -187,21 +206,17 @@ const btnAction = [
   { label: 'view', type: 'view', icon: 'view', disabled: false },
 ]
 
-// Initial empty user object
-const emptyUser = {
-  UserCode: '',
-  Name: '',
-  NameEnglish: '',
-  Username: '',
-  Email: '',
-  Password: '',
-  Gender: '',
-  UserType: '',
-  DateOfBirth: model.DateOfBirth ? `${model.DateOfBirth} 00:00:00` : null,
-  PlaceOfBirth: '',
-  Address: '',
-  PhoneNumber: '',
+// reset form for new user creation
+const createUser = () => {
+  isCreate.value = true
+  model.value = {
+    ...emptyUser,
+    DateOfBirth: new Date().toISOString().substring(0, 10), // Default to today
+  }
+  operationType.value = 'create'
+  isSlideoverOpen.value = true
 }
+
 
 const handleAction = (type, data) => {
   console.log('Action:', type)
@@ -238,7 +253,7 @@ const actionClickCreate = () => {
 }
 
 // Initialize form for editing user
-const editUser = (user) => {
+const editUser1 = (user) => {
   loadUser(user)
   isCreate.value = false
   model.value = { ...user }
@@ -246,6 +261,17 @@ const editUser = (user) => {
   isSlideoverOpen.value = true
 }
 
+// load existing user for editing
+const editUser = (user) => {
+  isCreate.value = false
+  operationType.value = 'edit'
+  isSlideoverOpen.value = true
+
+  model.value = {
+    ...user,
+    DateOfBirth: user.DateOfBirth ? user.DateOfBirth.substring(0, 10) : null,
+  }
+}
 const loadUser = (user) => {
   model.UserCode = user.UserCode
   model.Name = user.Name
@@ -253,7 +279,7 @@ const loadUser = (user) => {
   model.Username = user.Username
   model.Email = user.Email
   model.Password = user.Password,
-    model.Gender = user.Gender
+  model.Gender = user.Gender
   model.UserType = user.UserType
   model.DateOfBirth = user.DateOfBirth ? user.DateOfBirth.substring(0, 10) : ''
   model.PlaceOfBirth = user.PlaceOfBirth

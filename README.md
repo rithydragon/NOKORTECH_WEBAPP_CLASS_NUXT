@@ -64,8 +64,11 @@ npm install @headlessui/vue
 ```
 npm install @nuxt/image
 <!-- npm install tailwindcss@latest @tailwindcss/postcss7-compat autoprefixer@latest -->
-
+npm install @vuepic/vue-
+npm install v-calendar@next date-fns  #In nuxtUI daterange picker
+npm install v-calendar date-fns
 npm install date-fns
+
 npm install -D tailwindcss postcss autoprefixer
 npm install vue-cropperjs cropperjs
 

@@ -7,9 +7,9 @@
         ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
         @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
         <template #default="{ data }">
-            <header class="w-full items-center">
+            <header class="w-full items-center header-font">
                 <div class="text-center mb-6 w-full flex justify-end">
-                    <div>
+                    <div class="flex flex-col gap-[15px]">
                         <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia') }}</h1>
                         <h1 class="text-gray-600">{{ $t('nation_religion_king') }}</h1>
                     </div>
@@ -22,7 +22,7 @@
                 </div>
             </header>
 
-            <div class="flex flex-col justify-center items-center">
+            <div class="flex flex-col justify-center items-center header-font">
                 <div class="flex-1 gap-2 text-center items-center">
                     <div class="text-center pb-4">
                         <h1 class="text-lg font-bold">{{ $t('student_score_record_list') }}</h1>
@@ -66,7 +66,7 @@
             
             <RTYReloadBtn @click="reloadData()"/>
             <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
-            <table border="1" class="rty-table">
+            <!-- <table border="1" class="rty-table">
                 <thead>
                     <tr>
                         <th>{{ $t('no_num') }}</th>
@@ -108,8 +108,64 @@
                         </td>
                     </tr>
                 </tbody>
-            </table>
-
+            </table> -->
+<div class="student-table-container">
+    <table class="creative-table">
+      <thead>
+        <tr>
+          <th>#</th>
+            <th class="col-span-2"></th>
+          <th>{{ $t('name') }}</th>
+          <th>{{ $t('name_latin') }}</th>
+          <th>{{ $t('gender') }}</th>
+          <th>{{ $t('dob') }}</th>
+          <th>{{ $t('midterm') }}</th>
+          <th>{{ $t('final') }}</th>
+          <th>{{ $t('total') }}</th>
+          <th>{{ $t('note') }}</th>
+          <th>{{ $t('action') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(row, index) in studentScoreResult" :key="index">
+          <td>{{ index + 1 }}</td>
+          <td class="avatar-cell col-span-2">
+            <div class="flex items-center justify-center gap-1">
+                <RTYAvatar
+                :src="row?.ImagePath || ''"
+                size="32"
+                :gender="row?.Gender"
+                :active="row?.Status"
+                />
+                <div class="flex flex-col text-left">
+                    <span>{{ row.StudentName }}</span>
+                    <span class="text-[13px]">{{ row?.StudentCode }}</span>
+                </div>
+            </div>
+          </td>
+          <td class="student_name">{{ row.StudentName }}</td>
+          <td class="student_name">{{ row.StudentNameEnglish }}</td>
+          <td>
+            <span class="gender-badge" :class="row.Gender.toLowerCase()">
+              {{ row.Gender }}
+            </span>
+          </td>
+          <td>{{ rtydate(row.DOB).format('YYYY-MM-DD') }}</td>
+          <td>{{ row.MidtermTotal }}</td>
+          <td>{{ row.FinalTotal }}</td>
+          <td>{{ row.OverallTotal }}</td>
+          <td>
+            <span :class="['grade', getGradeClass(row.total)]">
+              {{ getGradeLabel(row.total) }}
+            </span>
+          </td>
+          <td class="action-cell">
+            <RTYTblBtn :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
             <div class="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
                 <p class="font-semibold">{{ tBy({ en: "Note:", km: "ចំណាំ:" }) }}</p>
                 <ul class="list-disc pl-5 space-y-1">
@@ -219,7 +275,19 @@ const exportStudentScores = () => {
   
   exportData(studentScoreResult.value, 'student_scores_export')
 }
+const getGradeLabel = (score) => {
+  if (score > 50) return 'A';
+  if (score < 5) return 'Failed';
+  if (score < 50) return 'D';
+  return 'Better';
+};
 
+const getGradeClass = (score) => {
+  if (score > 50) return 'grade-a';
+  if (score < 5) return 'grade-failed';
+  if (score < 50) return 'grade-d';
+  return 'grade-better';
+};
 // import { exportToExcel } from '~/utils/exportExcel'
 
 // export const useExcelExport = () => {
@@ -336,128 +404,127 @@ async function reloadData() {
 onMounted(fetchTeachings);
 definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
 
+// @use "@/assets/styles/table.scss" as table;
 </script>
 <style lang="scss" scoped>
-@use "@/assets/styles/table.scss" as table;
-
-
-input {
-    width: 100%;
-    padding: 5px;
+.student-table-container {
+  overflow-x: auto;
+//   padding: 16px;
+//   background: var(--nokor-w-b-2);
+//   border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 }
 
-button {
-    margin-top: 10px;
-    padding: 5px 10px;
-}
+.creative-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Inter', sans-serif;
+  background: var(--nokor-w-b-5);
+  border-radius: 10px;
+  overflow: hidden;
 
-table {
-    border-radius: 10px;
-    border: 1px solid var(--nokor-w-b-2);
-    width: 100%;
-    border-collapse: collapse;
-    thead > tr > td {
-        font-size: 13px;
+  thead {
+    background-color: var(--nokor-w-b-4);
+
+    th {
+      font-size: 13px;
+      text-transform: uppercase;
+      padding: 12px;
+    //   color: ;
+      text-align: center;
     }
-}
+  }
 
-th,
-td {
-    padding: 10px;
-    text-align: center;
-}
+  tbody {
+    tr {
+      transition: background 0.2s;
 
-input {
-    width: 100%;
-    padding: 5px;
-}
-
-button {
-    margin-top: 10px;
-    padding: 5px 10px;
-}
-th,
-td {
-    padding: 10px;
-    text-align: center;
-}
-
-input {
-    width: 100%;
-    padding: 5px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    max-width: 10px 0 10px 0;
-    width: 100%;
-    border-collapse: collapse;
-
-    thead>tr>td {
-        font-size: 10px;
+      &:hover {
+        background: var(--nokor-w-b-4);
+      }
     }
 
-    tbody>tr>td {
-        font-size: 14px;
-        text-align: left;
+    td {
+      padding: 12px;
+      text-align: center;
+      border-top: 1px solid #e5e7eb;
     }
 
-    tbody {
-        tr {
-            &:nth-child(odd) {
-                background-color: var(--nokor-w-b-5);
-            }
+    .avatar-cell {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      justify-content: start;
 
-            // // Centered column class
-            // &.no-column {
-            //     td {
-            //         text-align: center;
-            //         // Reset the data-label alignment for mobile
-            //         @media (max-width: 768px) {
-            //             justify-content: center;
-
-            //             &::before {
-            //                 margin-right: 0;
-            //                 padding-right: 0;
-            //             }
-            //         }
-            //     }
-            // }
-        }
+      .student-code {
+        // font-size: 12px;
+        // color: #6b7280;
+      }
     }
+
+    .student_name {
+      text-align: left;
+    }
+
+    .gender-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #fff;
+      text-transform: capitalize;
+
+      &.male {
+        background-color: #3b82f6;
+      }
+
+      &.female {
+        background-color: #ec4899;
+      }
+    }
+
+    .grade {
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: inline-block;
+    }
+
+    .grade-a {
+      background-color: #16a34a;
+      color: #fff;
+    }
+
+    .grade-d {
+      background-color: #f59e0b;
+      color: #fff;
+    }
+
+    .grade-better {
+      background-color: #0ea5e9;
+      color: #fff;
+    }
+
+    .grade-failed {
+      background-color: #ef4444;
+      color: #fff;
+    }
+  }
 }
 
-th,
-td {
-    padding: 10px;
-    text-align: center;
+td{
+  .action-cell {
+    display: flex;
+    justify-content: center !important;
+    align-items: center !important;
+    min-width: 100%;
+    height: 100%;
+  }
 }
 
-input {
-    width: 100%;
-    padding: 5px;
-}
-
-button {
-    margin-top: 10px;
-    padding: 5px 10px;
-}
+// .avatar-cell{
+//     display: flex;
+//       justify-content: center;
+// }
 </style>
-
-<!-- 
-<RTYModal 
-  :show="isModalOpen" 
-  modalTitle="Custom Footer Modal"
-  :hideFooter="true"
-  @close="closeModal"
->
-  <template #default>
-    <p>Custom modal content...</p>
-  </template>
-
-  <template #footer>
-    <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-    <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">Close</button>
-  </template>
-</RTYModal> -->

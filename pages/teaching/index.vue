@@ -110,10 +110,6 @@ const isModalOpenStudentAttendance = ref(false);
 const isModalOpenTimeSchedule = ref(false);
 const isModalOpenStudentArchive = ref(false);
 
-const roomId = ref(null)
-const courseId = ref(null)
-const timeId = ref(null)
-
 const teachingList = ref([])
 const courseList = ref([]);
 const isLoading = ref(false);
@@ -139,15 +135,6 @@ const reloadTeachingList = async () => {
         isLoading.value = false
     }
 }
-
-
-// watch(courseList, timeList, roomList, (newVal) => {
-//     console.log('Course changed:', newVal);
-//     filters.Course = newVal;
-//     filters.Room = newVal;
-//     filters.Time = newVal;
-// });
-
 // Fetch teaching data function
 async function teachingData() {
     isLoading.value = true;
@@ -244,9 +231,9 @@ onMounted(() => {
 
 // ✅ Reset filter function
 const resetFilters = () => {
-    roomId.value = null
-    courseId.value = null
-    timeId.value = null
+    filters.Room = ""
+    filters.Course = ""
+    filters.Time = ""
     reloadTeachingList()
 }
 

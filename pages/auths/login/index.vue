@@ -111,7 +111,7 @@ const handleLogin = async () => {
   isLoading.value = true;
 
   try {
-    const success = await auth.login({
+    const success = await auth?.login({
       Username: username.value,
       Password: password.value,
       DeviceId: deviceId

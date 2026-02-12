@@ -1,19 +1,17 @@
-import { defineStore } from 'pinia';
+import { defineStore, acceptHMRUpdate } from 'pinia'
+
 import { useCookie } from '#app';
 import { useRouter } from 'vue-router';
 import { useCookies } from '@vueuse/integrations/useCookies';
-import { clearCookie } from '../utils/cookies'; // Adjust the import path as necessary
 import { useState } from '#app'; // Adjust the import path as necessary
 import { jwtDecode } from "jwt-decode"; // Ensure correct import
 import { getCookie, setCookie, deleteCookie } from '../utils/cookies';
 import { useHttp } from '../utils/useHttp'; // Adjust the import path as necessary
 import { navigateTo } from '#app';
-import api from '~/helpers/api';
 // Capture the current path
 const router = useRouter();
 import { v4 as uuidv4 } from 'uuid'
 export const useAuthStore = defineStore('auth', {
-    // export const useAuth = () => useState('authToken', () => null);  // Store authentication state
     state: () => ({
         _hydrated: false,
         rty_auth_token: null,
@@ -88,16 +86,21 @@ export const useAuthStore = defineStore('auth', {
         },
 
         async login(credentials) {
+            const toast = useToast()
             try {
                 // Clear any existing tokens first
                 // this.clearTokens();
                 const { data, error } = await useHttp('/api/auth/login', {
                     method: 'POST',
                     data: credentials,
-                    credentials: 'include', // This is crucial
+                    // credentials: 'include', // This is crucial
                 })
 
-                if (error) throw error
+                if (error) {
+                    console.log("Err------------", error)
+                    // toast.add({color:'red', title:error.Message})
+                    return
+                }
 
                 // Set client-side cookie (if not httpOnly from backend)
                 if (process.client && data.accessToken) {
@@ -904,3 +907,6 @@ function setTokens(data) {
 
 // secure is only true in production (or disabled for localhost).
 
+if (import.meta.hot) {
+    import.meta.hot.accept(acceptHMRUpdate(useAuthStore, import.meta.hot));
+}

@@ -10,7 +10,7 @@
   
   <style scoped>
   .layout-container {
-    padding: 0 1rem 1rem 1rem;
+    padding: 0 1rem 2rem 1rem;
     min-height: 100vh;
     box-sizing: border-box;
   }

@@ -176,6 +176,15 @@ const dynamicSizeClass = computed(() => {
 }
 
 // Dynamic size classes with !important
+.avatar-size-25 {
+  width:30px !important;
+  height: 30px !important;
+
+  &img {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
 .avatar-size-30 {
   width: 40px !important;
   height: 40px !important;

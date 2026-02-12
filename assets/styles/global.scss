@@ -12,91 +12,30 @@
 
 /* Default (Light Mode) styles */
 html, body {
-  font-family: 'Khmer OS Battambang', sans-serif;
-  // font-family: Poppins, sans-serif;
+  font-family: var(--font-400);
+  font-weight: 500;
   background-color: var(--general-bg-color);
   color: var(--general-text-color) ;
   font-size: 16px;
   height: 100%;
-  overflow: auto;
+  overflow-y: auto;
 }
 
 /* Dark Mode styles */
 body.dark {
-  font-family: 'Khmer OS Battambang', sans-serif;
   background-color: var(--general-bg-color);
   color: var(--general-text-color);
 }
 
-// /* Khmer font */
-// body.km-font {
-//   font-family: 'km-os-battambang', sans-serif;
-// }
-
-/* Khmer font */
-body.km-font {
-  font-family: 'Khmer OS Battambang', sans-serif;
-  input,button,textarea,select,select > option{
-    font-family: 'Khmer OS Siemreap', sans-serif;
-    font-size: 14px;
-  }
-  h1{
-    font-family: 'Moul', sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-    // color: #3a37f8;
-    color: var(--primary-color)
-  };
-  h2{
-    
-  }
-  h3{
-    
-  }
-  h4{
-    
-  }
-  h5{
-    
-  }
-  h6{
-    
-  }
+html {
+  opacity: 1;
+  transition: opacity 100ms ease;
+}
+html.is-reloading {
+  opacity: 0;
 }
 
-/* English font */
-body.en-font {
-  font-family: 'inter', sans-serif;
 
-  // /* Customize font for Khmer text */
-  // html[lang="km"], body[lang="km"] {
-  //   font-family: 'Khmer OS', 'Moul', 'Nokora', 'Helvetica', 'Arial', sans-serif; /* Khmer font stack */
-  // }
-
-
-  h1{
-    font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    font-weight: bold;
-    // color: #3a37f8;
-    color: var(--primary-color)
-  }
-  h2{
-    
-  }
-  h3{
-    
-  }
-  h4{
-    
-  }
-  h5{
-    
-  }
-  h6{
-    
-  }
-}
 /* Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif+Khmer:wght@400;700&display=swap');
 
@@ -107,20 +46,9 @@ body.en-font {
   --font-base: var(--font-english); /* Default to English */
 }
 
-/* Language-based font switching */
-[lang="en"] {
-  --font-base: var(--font-english);
-  font-family: var(--font-english);
-}
-
-[lang="km"] {
-  --font-base: var(--font-khmer);
-  font-family: var(--font-khmer);
-}
-
 /* Base styles */
 body {
-  font-family: var(--font-base);
+  font-family: var(--font-400);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

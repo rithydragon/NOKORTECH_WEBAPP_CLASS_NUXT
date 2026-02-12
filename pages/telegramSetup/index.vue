@@ -1,127 +1,130 @@
 <template>
     <RTYPageWrapper>
-        <div class="telegram-setup">
-            <div class="setup-header">
-                <h2>{{ $t('telegram_link_setup') }}</h2>
-                <p class="subheader">{{ $t('configure_telegram_links') }}</p>
-            </div>
-
-            <form @submit.prevent="submitForm" class="setup-form">
-                <!-- Link Type Selection -->
-                <div class="form-section">
-                    <label class="section-label">{{ $t('link_type') }}</label>
-                    <div class="type-selector">
-                        <button v-for="type in linkTypes" :key="type.value" type="button" class="type-option"
-                            :class="{ active: form.linkType === type.value }" @click="form.linkType = type.value">
-                            <i :class="type.icon" class="type-icon"></i>
-                            <span>{{ $t(type?.label) }}</span>
-                        </button>
-                    </div>
+        <div class="mb-[67px]">
+            <div class="telegram-setup">
+                <div class="setup-header">
+                    <h2>{{ $t('telegram_link_setup') }}</h2>
+                    <p class="subheader">{{ $t('configure_telegram_links') }}</p>
                 </div>
 
-                <!-- Link Information -->
-                <div class="form-section">
-                    <label class="section-label">{{ $t('link_information') }}</label>
-
-                    <div class="input-group">
-                        <label>{{ $t('link_title') }}</label>
-                        <input v-model="form.linkTitle" type="text" :placeholder="$t('enter_link_title')"
-                            class="styled-input">
+                <form @submit.prevent="submitForm()" id="myForm" class="setup-form">
+                    <!-- Link Type Selection -->
+                    <div class="form-section">
+                        <label class="section-label">{{ $t('link_type') }}</label>
+                        <div class="type-selector">
+                            <button v-for="type in linkTypes" :key="type.value" type="button" class="type-option"
+                                :class="{ active: form.linkType === type.value }" @click="form.linkType = type.value">
+                                <i :class="type.icon" class="type-icon"></i>
+                                <span>{{ $t(type?.label) }}</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="input-group">
-                        <label>{{ $t('telegram_link') }}</label>
-                        <div class="link-input-wrapper">
-                            <span class="prefix">t.me/</span>
-                            <input v-model="form.telegramLink" type="text" :placeholder="$t('enter_link_path')"
+                    <!-- Link Information -->
+                    <div class="form-section">
+                        <label class="section-label">{{ $t('link_information') }}</label>
+
+                        <div class="input-group">
+                            <label>{{ $t('link_title') }}</label>
+                            <input v-model="form.linkTitle" type="text" :placeholder="$t('enter_link_title')"
                                 class="styled-input">
                         </div>
-                    </div>
 
-                    <div class="input-group">
-                        <label>{{ $t('description') }} <span class="optional">({{ $t('optional') }})</span></label>
-                        <textarea v-model="form.linkDescription" :placeholder="$t('enter_description')"
-                            class="styled-textarea" rows="3"></textarea>
-                    </div>
-                </div>
-
-                <!-- Relationship Selection -->
-                <div class="form-section">
-                    <label class="section-label">{{ $t('link_to') }}</label>
-                    <div class="relationship-grid">
                         <div class="input-group">
-                            <label>{{ $t('course') }}</label>
-                            <select v-model="form.courseId" class="styled-select">
-                                <option value="">{{ $t('select_course') }}</option>
-                                <option v-for="course in courses" :key="course.Id" :value="course.Id">
-                                    {{ tBy({ en: course.EnglishTitle, km: course.Title }) }}
-                                </option>
-                            </select>
-                        </div>
-                        <div class="input-group">
-                            <label>{{ $t('class') }}</label>
-                            <select v-model="form.classId" class="styled-select">
-                                <option value="">{{ $t('select_class') }}</option>
-                                <option v-for="cls in classes" :key="cls.Id" :value="cls.Id">
-                                    {{ cls.Room }}
-                                </option>
-                            </select>
+                            <label>{{ $t('telegram_link') }}</label>
+                            <div class="link-input-wrapper">
+                                <span class="prefix">t.me/</span>
+                                <input v-model="form.telegramLink" type="text" :placeholder="$t('enter_link_path')"
+                                    class="styled-input">
+                            </div>
                         </div>
 
                         <div class="input-group">
-                            <label>{{ $t('academic_period') }}</label>
-                            <select v-model="form.academicId" class="styled-select">
-                                <option value="">{{ $t('select_academic') }}</option>
-                                <option v-for="academic in academics" :key="academic.Id" :value="academic.Id">
-                                    {{ academic.name }}
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="input-group">
-                            <label>{{ $t('department') }}</label>
-                            <select v-model="form.departmentId" class="styled-select">
-                                <option value="">{{ $t('select_department') }}</option>
-                                <option v-for="dept in departments" :key="dept.Id" :value="dept.Id">
-                                    {{ dept.name }}
-                                </option>
-                            </select>
+                            <label>{{ $t('description') }} <span class="optional">({{ $t('optional') }})</span></label>
+                            <textarea v-model="form.linkDescription" :placeholder="$t('enter_description')"
+                                class="styled-textarea" rows="3"></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- Options -->
-                <div class="form-section options-section">
-                    <div class="option-toggle">
-                        <label class="toggle-label">
-                            <input type="checkbox" v-model="form.isOfficial" class="toggle-input">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">{{ $t('official_link') }}</span>
-                        </label>
-                        <p class="option-description">{{ $t('official_link_description') }}</p>
+                    <!-- Relationship Selection -->
+                    <div class="form-section">
+                        <label class="section-label">{{ $t('link_to') }}</label>
+                        <div class="relationship-grid">
+                            <div class="input-group">
+                                <label>{{ $t('course') }}</label>
+                                <select v-model="form.courseId" class="styled-select">
+                                    <option value="">{{ $t('select_course') }}</option>
+                                    <option v-for="course in courses" :key="course.Id" :value="course.Id">
+                                        {{ tBy({ en: course.EnglishTitle, km: course.Title }) }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>{{ $t('class') }}</label>
+                                <select v-model="form.classId" class="styled-select">
+                                    <option value="">{{ $t('select_class') }}</option>
+                                    <option v-for="cls in classes" :key="cls.Id" :value="cls.Id">
+                                        {{ cls.Room }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label>{{ $t('academic_period') }}</label>
+                                <select v-model="form.academicId" class="styled-select">
+                                    <option value="">{{ $t('select_academic') }}</option>
+                                    <option v-for="academic in academics" :key="academic.Id" :value="academic.Id">
+                                        {{ academic.name }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label>{{ $t('department') }}</label>
+                                <select v-model="form.departmentId" class="styled-select">
+                                    <option value="">{{ $t('select_department') }}</option>
+                                    <option v-for="dept in departments" :key="dept.Id" :value="dept.Id">
+                                        {{ dept.name }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="option-toggle">
-                        <label class="toggle-label">
-                            <input type="checkbox" v-model="form.isActive" class="toggle-input">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">{{ $t('active_link') }}</span>
-                        </label>
-                        <p class="option-description">{{ $t('active_link_description') }}</p>
-                    </div>
-                </div>
-            </form>
+                    <!-- Options -->
+                    <div class="form-section options-section">
+                        <div class="option-toggle">
+                            <label class="toggle-label">
+                                <input type="checkbox" v-model="form.isOfficial" class="toggle-input">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-text">{{ $t('official_link') }}</span>
+                            </label>
+                            <p class="option-description">{{ $t('official_link_description') }}</p>
+                        </div>
 
-        </div>
-        <!-- Form Actions -->
-        <div class="form-actions">
-            <button type="button" class="cancel-btn" @click="resetForm">
-                {{ $t('cancel') }}
-            </button>
-            <button type="submit" class="submit-btn" :disabled="isSubmitting">
-                <span v-if="isSubmitting" class="spinner"></span>
-                {{ $t('save_changes') }}
-            </button>
+                        <div class="option-toggle">
+                            <label class="toggle-label">
+                                <input type="checkbox" v-model="form.isActive" class="toggle-input">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-text">{{ $t('active_link') }}</span>
+                            </label>
+                            <p class="option-description">{{ $t('active_link_description') }}</p>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" @click="resetForm">
+                    {{ $t('cancel') }}
+                </button>
+                <button type="submit" form="myForm" class="submit-btn" :disabled="isSubmitting">
+                    <span v-if="isSubmitting" class="spinner"></span>
+                    {{ $t('save_changes') }}
+                </button>
+            </div>
         </div>
     </RTYPageWrapper>
 </template>
@@ -205,23 +208,24 @@ function resetForm() {
 }
 
 async function submitForm() {
-    isSubmitting.value = true;
+    isSubmitting.value = true
     try {
-        // Validate at least one relationship is selected
         if (!form.value.courseId && !form.value.classId && !form.value.academicId && !form.value.departmentId) {
-            toast.add({ color: 'yellow', title: 'Please select at least one relationship (course, class, academic period, or department)' })
-            return;
+            toast.add({
+                color: 'yellow',
+                title: 'Please select at least one relationship (course, class, academic period, or department)'
+            })
+            return
         }
 
-        // Submit logic would go here
-        // await api.createTelegramLink(form.value);
+        // Submit form logic here (e.g. await useHttp('/api/telegram/create', { method: 'POST', body: form.value }))
         toast.add({ color: 'green', title: 'Link created successfully!' })
-        resetForm();
-    } catch (error) {
-        console.log('Error creating link:', error);
-        toast.add({ color: 'red', title: 'Failed to create link. Please try again.' })
+        resetForm()
+    } catch (err) {
+        console.error('Submit error:', err)
+        toast.add({ color: 'red', title: 'Submission failed. Try again.' })
     } finally {
-        isSubmitting.value = false;
+        isSubmitting.value = false
     }
 }
 
@@ -295,7 +299,7 @@ definePageMeta({ layout: 'layout', middleware: 'auth' })
 
 .telegram-setup {
     //max-width: 800px;
-    margin: 0 auto;
+    // margin: 0 auto;
     // padding: 2rem;
     background: var(--card-bg);
     border-radius: 16px;

@@ -8,7 +8,15 @@ export async function useHttp(endpoint, options = {}) {
 
   try {
     const { $config } = useNuxtApp();
-    const baseURL = $config.public.apiBase ?? 'https://www.nokortech.lmsapi.angkordragon.space';
+    // const baseURL = 'http://localhost:65532';
+        const baseURL1 = process.env.NODE_ENV === 'production' ? 'https://nokortech-teacher-class-nodejs.onrender.com' : 'http://localhost:65532'
+ const baseURL =
+          process.env.NODE_ENV === 'production'
+            ? 'https://www.nokortech.lmsapi.angkordragon.space'
+            : 'http://localhost:65532'
+    // const baseURL = process.env'https://nokortech-teacher-class-nodejs.onrender.com';
+    // const baseURL = 'https://www.nokortech.lmsapi.angkordragon.space' || 'http://localhost:65532';
+    // const baseURL = $config.public.apiBase ?? 'https://www.nokortech.lmsapi.angkordragon.space';
 
     // Get token from cookies with proper fallback
     const token = useCookie('rty_access_token').value ||
@@ -16,7 +24,6 @@ export async function useHttp(endpoint, options = {}) {
       '';
 
     // const token = useCookie('rty_access_token').value |
-    console.log("Token in useHttp ----< k ", token);
 
     // Prepare headers
     const defaultHeaders = {
@@ -36,17 +43,6 @@ export async function useHttp(endpoint, options = {}) {
       }
       url += `?${params.toString()}`;
     }
-
-    // Log request in development
-    if (process.dev) {
-      console.log('API Request →→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→:', {
-        url,
-        method,
-        headers: defaultHeaders,
-        body: method !== 'GET' ? data : undefined,
-      });
-    }
-
     // Make the API call
     const response = await $fetch(url, {
       method,

@@ -53,8 +53,7 @@
           <AppSidebar>
             <AppMenu />
           </AppSidebar>
-
-          <div v-for="item in menu" :key="item.name"
+          <div v-for="item in filteredMenu" :key="item.name"
             class="group px-4 py-3 flex items-center rounded-md cursor-pointer relative">
             <NuxtLink :to="item.route"
               :class="{ 'border-l-[10px] rounded-l-md  border-red-400 -ml-9 pl-[26px] text-red-400 font-semibold': isActive(item.route), 'hover:text-gray-500 ': !isActive(item.route) }">
@@ -105,6 +104,7 @@ import { useRouter } from 'vue-router';
 const authStore = useAuthStore();
 const menuStore = useMenuStore();
 const reloadKey = ref(0)
+const filteredMenu = ref([])
 
 watch(() => route.path, () => {
   reloadKey.value++ // Force reload when route changes
@@ -124,10 +124,37 @@ onMounted(async () => {
     await menuStore.loadMenuData();
   }
 });
-
+const fullMenu = [
+  // { name: t('class'), route: '/teaching', icon: 'ri-registered-line' },
+  { name: t('schedule'), route: '/dailySchedule', icon: 'ri-calendar-check-line' },
+  { name: t('student_list'), route: '/student_list', icon: 'ri-user-location-line' },
+  { name: t('setup'), route: '/setup', icon: 'ri-settings-6-line', roles: ['admin'] },
+  { name: t('user'), route: '/users/userManagement', icon: 'ri-user-3-line', roles: ['admin'] },
+];
 onMounted(async () => {
   try {
     user.value = await authStore.getUserProfile()
+
+    // Filter menu based on user role
+    const role = user.value?.Username || ''
+    console.log("Role ---------> ", role)
+    filteredMenu.value = fullMenu.filter(item => {
+      // If menu item has 'roles' property, check if user's role is allowed
+      if (item.roles == 'admin') {
+        return item.roles.includes(role)
+      } else if (item.roles == 'teacher') {
+        return item.roles.includes(role)
+      } else if (item.roles == 'student') {
+        return item.roles.includes(role)
+      } else if (item.roles !== 'admin' && item.roles !== 'teacher' && item.roles !== 'student') {
+        return true; // Show to all if no specific role is required
+      } else if (!item.roles) {
+        return true; // Show to all if no specific role is required
+      }
+      // Otherwise, show to all
+      return true
+    })
+
   } catch (error) {
     console.log('Error loading user profile in component:', error)
   }
@@ -137,13 +164,6 @@ onMounted(async () => {
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleString();
 };
-
-
-const menu = [
-  { name: t('class'), route: '/teaching', icon: 'ri-registered-line' },
-  { name: t('setup'), route: '/setup', icon: 'ri-user-3-line' },
-  { name: t('user'), route: '/users/userManagement', icon: 'ri-settings-6-line' },
-];
 
 const isSidebarOpen = ref(true);
 const tooltipVisible = ref(false);

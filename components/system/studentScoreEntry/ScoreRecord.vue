@@ -16,7 +16,7 @@
       <RTYReloadBtn @click="reloadTable"/>
       <!-- Table -->
       <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
-      <table border="1" class="table-auto w-full">
+      <table  class="table-wrapper">
         <thead>
           <tr>
             <th>{{ $t('subject') }}</th>
@@ -42,7 +42,7 @@
             <td><input v-model="row.Midterm" type="number" :disabled="!row.IsEditing" /></td>
             <td><input v-model="row.Final" type="number" :disabled="!row.IsEditing" /></td>
             <td><input v-model="row.Note" type="text" :disabled="!row.IsEditing" /></td>
-            <td class="space-x-2">
+            <td class=" action-cell space-x-2">
               <div class="flex gap-2">
                 <RTYTblBtn
                   :actions="row.IsEditing ? [
@@ -475,22 +475,134 @@ definePageMeta({
 </script>
 
 <style lang="scss" scoped>
-@use "@/assets/styles/table.scss" as table;
+.table-wrapper {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  border-radius: 10px;
+  overflow: visible;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  font-family: 'Segoe UI', sans-serif;
 
-select:required:invalid {
-  color: gray;
-}
+  thead {
+    background-color: #f3f4f6;
+    color: #374151;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
 
-table{
-  overflow: visible
-}
-select option[value=""][disabled] {
-  display: none;
-  /* Hide the placeholder in dropdown */
-}
+    th {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 2px solid #e5e7eb;
+    }
+  }
 
-select option {
-  color: black;
-  /* Regular options in black */
+  tbody tr {
+    border-bottom: 1px solid #e5e7eb;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #f9fafb;
+    }
+
+    td {
+      padding: 12px 16px;
+      vertical-align: middle;
+    }
+  }
+
+  select,
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #111827;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:disabled {
+      background-color: #f3f4f6;
+      cursor: not-allowed;
+    }
+
+    &:focus {
+      border-color: #3b82f6;
+    }
+  }
+
+  select:required:invalid {
+    color: gray;
+  }
+
+  select option[value=""][disabled] {
+    display: none;
+  }
+
+  select option {
+    color: black;
+  }
+
+  .action-cell {
+    position: relative;
+    z-index: 1;
+
+    .flex {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      z-index: 9999;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+      color: white;
+    }
+
+    .bg-blue-500 {
+      background-color: #3b82f6;
+
+      &:hover {
+        background-color: #2563eb;
+      }
+    }
+
+    .bg-green-500 {
+      background-color: #10b981;
+
+      &:hover {
+        background-color: #059669;
+      }
+    }
+
+    .bg-red-500 {
+      background-color: #ef4444;
+
+      &:hover {
+        background-color: #dc2626;
+      }
+    }
+
+    .bg-gray-500 {
+      background-color: #6b7280;
+
+      &:hover {
+        background-color: #4b5563;
+      }
+    }
+  }
 }
 </style>

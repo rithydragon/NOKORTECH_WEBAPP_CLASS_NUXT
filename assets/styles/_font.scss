@@ -2,12 +2,23 @@
 @use './variables.scss';
 
 $font-km: 'Inter', sans-serif;
-$font-200: 'Inter', sans-serif;
+// $font-200: 'Inter', sans-serif;
 $font-en: 'Inter', sans-serif;
+$font-200: "en-200", "km-200";
+$font-300: "en-300", "km-300";
+$font-400: "en-400", "km-400";
+$font-500: "en-500", "km-500";
+$font-600: "en-600", "km-600";
+
+:root {
+  --font-200: "en-200", "km-200";
+  --font-300: "en-300", "km-300";
+  --font-400: "en-400", "km-400";
+  --font-500: "en-500", "km-500";
+  --font-600: "en-600", "km-600";
+}
 
 // Define font faces
-
-
 @font-face {
   font-family: 'Noto Sans';
   font-style: normal;
@@ -34,76 +45,13 @@ $font-en: 'Inter', sans-serif;
     url('/fonts/khmer-os/KhmerOSsiemreap.woff') format('woff');
 }
 
-// Font family variables
-:root {
-  --font-english: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-khmer: 'Khmer OS Siemreap', 'Noto Sans', sans-serif;
-  --font-base: var(--font-english); // Default to English
-}
-
-// Language-specific font classes
-[lang="en"] {
-  --font-base: var(--font-english);
-  font-family: var(--font-english);
-}
-
-[lang="km"] {
-  --font-base: var(--font-khmer);
-  font-family: var(--font-khmer);
-}
-
-// Base body styles
-body {
-  font-family: var(--font-base);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Dark mode styles */
-body.dark {
-  background-color: #121212;
-  /* Dark background */
-  color: #e0e0e0;
-  /* Light text for dark mode */
-}
-
-// /* Khmer font */
-// body.km-font {
-//   font-family: 'Battambang', sans-serif;
+// // Font family variables
+// :root {
+//   --font-english: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+//   --font-khmer: 'Khmer OS Siemreap', 'Noto Sans', sans-serif;
+//   --font-base: var(--font-english); // Default to English
 // }
 
-// /* English font */
-// body.en-font {
-//   font-family: 'Poppins', sans-serif;
-// }
-/* Additional fonts for specific use cases */
-// h1, h2, h3, h4, h5, h6 {
-//   font-family: 'Josefin Sans', serif; /* Example for headings */
-// }
-
-code,
-pre {
-  font-family: 'Roboto Mono', monospace;
-  /* For code snippets */
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: 'km-os-battambang', sans-serif;
-  /* For form inputs */
-}
-
-.khmer-moul {
-  font-family: 'Moul';
-}
-
-// Font-Owner {
-//   Danh Hong:{
-//     Koulen, Moul, Freehand, Battambang,Bayon, Moulpili
-//   }
-// }
 /* Define the Khmer font (km-200) */
 @font-face {
   font-family: 'km-200';
@@ -141,8 +89,25 @@ textarea {
   font-style: normal;
 }
 
-body {
-  font-family: 'MyCustomFont', sans-serif;
+@font-face {
+  font-family: "km-400";
+  src: url(assets/fonts/KhmerOSSiemreap.ttf);
+}
+
+@font-face {
+  font-family: "en-400";
+  src: url(assets/fonts/Inter_Regular.ttf);
+}
+
+@font-face {
+  font-family: "en-500";
+  font-weight: 700;
+  src: url(assets/fonts/SplineSansMono.ttf);
+}
+
+@font-face {
+  font-family: "km-500";
+  src: url(assets/fonts/khmer_moul.ttf);
 }
 
 // from variables.scss
@@ -175,8 +140,6 @@ body {
   font-weight: 100;
   font-style: normal;
 }
-
-;
 
 .battambang-light {
   font-family: "Battambang", system-ui;
@@ -333,4 +296,10 @@ body {
   font-family: "Poppins", sans-serif;
   font-weight: 900;
   font-style: italic;
+}
+
+.header-font{
+  font-family: var(--font-500) !important;
+  font-weight: 500 !important;
+  font-style: bold !important;
 }

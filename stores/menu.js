@@ -147,3 +147,5 @@ export const useMenuStore = defineStore('menu', () => {
     initialize
   };
 });
+
+

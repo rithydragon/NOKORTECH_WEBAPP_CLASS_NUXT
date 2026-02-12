@@ -5,7 +5,6 @@ export default defineConfig({
     tailwindcss(),
   ],
   esbuild: {
-    jsxInject: 'import React from "react";',  // Add this if you're using React
     parser: {
       plugins: ['optionalChainingAssign'],
     },

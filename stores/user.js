@@ -291,6 +291,44 @@ export const useUserStore = defineStore('user', {
       try {
         const formData = new FormData();
         formData.append('Image', file);
+        formData.append('UserId', this.userData.UserId);
+
+        const response = await fetch('/api/user/upload_avatar', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorResponse = await response.json();
+          throw new Error(errorResponse?.Message || 'Failed to upload avatar');
+        }
+
+        const data = await response.json();
+        console.log('Avatar upload response:', data);
+
+        if (data?.imagePath) {
+          this.userData.ImagePath = `${data.imagePath}?${Date.now()}`; // Add cache buster
+        }
+
+        return data;
+
+      } catch (error) {
+        this.error = error instanceof Error ? error.message : 'Failed to upload avatar';
+        throw error;
+
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async updateAvatar(file) {
+      this.loading = true;
+      this.error = null;
+      console.log('Updating avatar with file:', file);
+
+      try {
+        const formData = new FormData();
+        formData.append('Image', file);
         formData.append('UserId', this.userData.UserId); // Add UserId to form data
 
         const { data, error } = await useHttp('/api/user/upload_avatar', {

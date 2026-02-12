@@ -68,13 +68,13 @@
                                 <td class="sticky left-0 z-10">{{ tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName}) }}</td>
                                 {{ console.log("Sstueedne  K : , ", tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName})) }}
                                 <td v-for="day in visibleDays" :key="`${student.StudentId}-${day}`">
-                                <!-- <USelect
+                                <USelect
                                     v-model="attendanceData[student.StudentId][day]"
                                     :options="statusOptions"
                                     :disabled="disabledDays.includes(day)"
                                     @change="updateAttendance(student.StudentId, day, $event)"
-                                /> -->
-                                <USelect v-model="statusOptions" :options="statusOptions" />
+                                />
+                                <!-- <USelect v-model="statusOptions" :options="statusOptions" /> -->
                                 </td>
                             </tr>
                             </tbody>
@@ -137,22 +137,112 @@ const selectedDate = ref(new Date().toISOString().split('T')[0])
     { value: 'L', label: 'L' },
     { value: 'E', label: 'E' }
   ];
+
   // Fetch courses on component mount
-  onMounted(async () => {
-    try {
-      const {data,error} = await useHttp('/api/course/list',{method:'POST'});
-      courses.value = data;
-      
-      // Also fetch disabled days
-      const {data:disabledResponse} = await useHttp('/api/attendance/disabled_days',{method:'POST'});
-      disabledDays.value = disabledResponse.data;
-    } catch (error) {
-      console.error('Error fetching data:', error);
+onMounted(async () => {
+  try {
+    // Fetch course list
+    const { data: courseData } = await useHttp('/api/course/list', {
+      method: 'POST'
+    });
+    courses.value = courseData;
+
+    // Fetch disabled days
+    const { data: disabledResponse } = await useHttp('/api/attendance/disabled_days', {
+      method: 'POST'
+    });
+    disabledDays.value = disabledResponse.data;
+
+    // Optionally preload attendance if course and date are set
+    if (selectedCourse.value && selectedDate.value) {
+      await fetchAttendance();
     }
-  });
+
+  } catch (error) {
+    console.error('Error fetching initial data:', error);
+    toast.error('Failed to load initial data.');
+  }
+});
+
+const fetchAttendance = async () => {
+  if (!selectedCourse.value || !selectedDate.value) return;
+
+  try {
+    const { data: studentsData } = await useHttp(`/api/students?course=${selectedCourse.value}`, {
+      method: 'POST'
+    });
+
+    const { data: attendanceDataRes } = await useHttp(`/api/student_attendance/date_range_list`, {
+      method: 'POST',
+      data: {
+        EndDate: selectedDate.value,
+        Course: selectedCourse.value
+      }
+    });
+
+    students.value = studentsData;
+    attendanceData.value = {};
+
+    students.value.forEach((student) => {
+      attendanceData.value[student.StudentId] = {};
+
+      visibleDays.value.forEach((day) => {
+        const found = attendanceDataRes?.find(
+          (a) => a.StudentId === student.StudentId && a.DAY === day
+        );
+        attendanceData.value[student.StudentId][day] = found ? found.Status : 'U';
+      });
+    });
+
+  } catch (error) {
+    console.error('Error fetching attendance:', error);
+    toast.error('Failed to fetch attendance data.');
+  }
+};
+
+
+
+  const fetchAttendance12 = async () => {
+  if (!selectedCourse.value || !selectedDate.value) return;
+
+  try {
+    const [coursesRes, attendanceRes] = await Promise.all([
+      useHttp(`/api/course/list`, { method: 'POST' }),
+      useHttp(`/api/student_attendance/date_range_list`, {
+        method: 'POST',
+        data: {
+          EndDate: selectedDate.value,
+          Course: selectedCourse.value,
+        },
+      }),
+    ]);
+
+    // Assuming coursesRes returns a list of students for the selected course
+
+    students.value = coursesRes; // Corrected this line
+    attendanceData.value = {};
+
+    students.value.forEach((student) => {
+      attendanceData.value[student.StudentId] = {};
+
+      visibleDays.value.forEach((day) => {
+        const found = attendanceRes.data?.find(
+          (a) => a.StudentId === student.StudentId && a.DAY === day
+        );
+
+        attendanceData.value[student.StudentId][day] = found
+          ? found.Status
+          : 'U'; // U = Unknown
+      });
+    });
+  } catch (error) {
+    console.error('Error fetching attendance:', error);
+    toast.error('Failed to fetch attendance data.');
+  }
+};
   
   // API Methods
-  const fetchAttendance111 = async () => {
+  const fetchAttendance1 = async () => {
     try {
       loading.value = true
       const { data } = await useHttp('/api/student_attendance/date_range_list', {
@@ -181,42 +271,6 @@ const selectedDate = ref(new Date().toISOString().split('T')[0])
       loading.value = false
     }
   }
-  
-  const fetchAttendance = async () => {
-    if (!selectedCourse.value || !selectedDate.value) return;
-  
-    try {
-    //   const [studentsRes, attendanceRes] = await Promise.all([
-    //     useHttp(`/api/students?course=${selectedCourse.value}`,{method:'POST'}),
-    //     useHttp(`/api/attendance?course=${selectedCourse.value}&date=${selectedDate.value}`,{method:'POST'})
-    //   ]);
-      const [studentsRes, attendanceRes] = await Promise.all([
-        useHttp(`/api/course/list`,{method:'POST'}),
-        useHttp(`/api/student_attendance/date_range_list`,{method:'POST',
-            data: {
-            EndDate: selectedDate.value,
-            // Course:selectedCourse.value
-        }
-        })
-      ]);
-      students.value = studentsRes.data;
-      
-      // Initialize attendance data structure
-      attendanceData.value = {};
-      students.value.forEach(student => {
-        attendanceData.value[student.StudentId] = {};
-        visibleDays.value.forEach(day => {
-          // Set default to 'U' (Unknown) or from fetched data
-          const found = attendanceRes.data?.find(a => 
-            a.StudentId === student.StudentId && a.DAY === day
-          );
-          attendanceData.value[student.StudentId][day] = found ? found.Status : 'U';
-        });
-      });
-    } catch (error) {
-      console.error('Error fetching attendance:', error);
-    }
-  };
   
   const updateAttendance = async (studentId, day, status) => {
     console.log("Update action : _=- > ",{studentId, day, status})

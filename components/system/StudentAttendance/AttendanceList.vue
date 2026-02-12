@@ -1,29 +1,56 @@
 
 <template>
-    <div class="attendance-container">
-      <UCard class="mb-6">
+    <div class="attendance-main">
+      <UCard class="mb-6 mt-6">
         <template #header>
-          <h1 class="text-2xl font-bold">Attendance by Date Range</h1>
+          <h1 class="text-2xl font-bold">{{ $t('attendance')}}</h1>
         </template>
 
-        <!-- Date Range Picker -->
-        <div class="flex flex-col sm:flex-row gap-4 mb-6">
-          <UFormGroup label="Start Date" class="flex-1">
-            <UInput 
-              type="date" 
-              v-model="startDate"
-              icon="i-heroicons-calendar-days-20-solid"
-            />
-          </UFormGroup>
+        <div class="flex items-center justify-between sm:flex-row gap-4 mb-6">
+          <div class="flex items-center gap-2">
+            <UFormGroup :label="$t('class')" class="min-w-[200px]">
+              <USelect
+                v-model="classes.Id"
+                :options="classList"
+                :placeholder="$t('all_class')"
+                option-attribute="Room"
+                value-attribute="Id"
+                icon="i-ri-building-line"
+                clearable
+                clear-icon="i-ri-close-line"
+                @clear="handleStatusClear"
+              />
+            </UFormGroup>
 
-          <UFormGroup label="End Date" class="flex-1">
-            <UInput 
-              type="date" 
-              v-model="endDate"
-              icon="i-heroicons-calendar-days-20-solid"
-            />
-          </UFormGroup>
-  
+            <UFormGroup :label="$t('status')" class="min-w-[200px]">
+              <USelect
+                v-model="selectedStatus"
+                :options="attendanceType"
+                option-attribute="Name"
+                value-attribute="attendanceTypeId"
+                :placeholder="$t('select_status')"
+                icon="i-ri-list-check-2"
+                clearable
+                clear-icon="i-ri-close-line"
+                @clear="handleStatusClear"
+              />
+            </UFormGroup>
+            <UFormGroup :label="$t('start_date')" class="flex-1">
+              <UInput 
+                type="date" 
+                v-model="startDate"
+                icon="i-heroicons-calendar-days-20-solid"
+              />
+            </UFormGroup>
+
+            <UFormGroup :label="$t('end_date')" class="flex-1">
+              <UInput 
+                type="date" 
+                v-model="endDate"
+                icon="i-heroicons-calendar-days-20-solid"
+              />
+            </UFormGroup>
+          </div>
           <div class="self-end">
             <UButton
               @click="fetchAttendance"
@@ -34,37 +61,6 @@
             </UButton>
           </div>
         </div>
-        <!-- Filters -->
-        <div class="flex flex-wrap gap-4 mb-6">
-  <UFormGroup label="Class" class="min-w-[200px]">
-    <USelect
-      v-model="classes.Id"
-      :options="classOptions"
-      :placeholder="$t('all_class')"
-      option-attribute="Room"
-      value-attribute="ClassId"
-      icon="i-ri-building-line"
-      clearable
-      clear-icon="i-ri-close-line"
-       @clear="handleStatusClear"
-    />
-  </UFormGroup>
-
-  <UFormGroup label="Status" class="min-w-[200px]">
-    <USelect
-    v-model="selectedStatus"
-      :options="attendanceTypeOptions"
-      option-attribute="name"
-      value-attribute="attendanceTypeId"
-      placeholder="Select Status"
-      icon="i-ri-list-check-2"
-      clearable
-      clear-icon="i-ri-close-line"
-      @clear="handleStatusClear"
-    />
-  </UFormGroup>
-</div>
-
       </UCard>
 
       <!-- Results Section -->
@@ -106,7 +102,7 @@
           <template #empty-state>
             <div class="flex flex-col items-center justify-center py-12">
               <UIcon name="i-ri-database-line" class="text-4xl text-gray-400 mb-4" />
-              <p class="text-gray-500">No attendance records found</p>
+              <p class="text-gray-500">{{ $t('no_attendance_record_found') }}</p>
               <UButton 
                 v-if="!loading"
                 @click="fetchAttendance"
@@ -223,7 +219,7 @@
         <UCard>
           <template #header>
             <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold">Edit Attendance Record</h2>
+              <h2 class="text-xl font-bold">{{ $t('edit_attendant_record') }}</h2>
               <UButton
                 color="gray"
                 variant="ghost"
@@ -248,7 +244,7 @@
             <UFormGroup label="Status" name="status" required>
               <USelect
                 v-model="editForm.attendanceTypeId"
-                :options="attendanceTypeOptions"
+                :options="attendanceType"
                 option-attribute="name"
                 value-attribute="id"
                 placeholder="Select status"
@@ -331,6 +327,7 @@ const startDate = ref(null)
   const saving = ref(false)
   const deleting = ref(false)
   const selectedRecordId = ref(null)
+  const classList = ref([])
 
   const editForm = ref({
     attendanceId: null,
@@ -371,12 +368,12 @@ const startDate = ref(null)
     slot: 'actions-data'
   }]
   
-  const attendanceTypeOptions = computed(() => {
-  return attendanceType.value.map(type => ({
-    value: type.Id,   // Use exact case-sensitive keys as returned from API
-    label: type.Name
-  }));
-});
+//   const attendanceTypeOptions = computed(() => {
+//     return attendanceType.value.map(type => ({
+//       value: type.Id,   // Use exact case-sensitive keys as returned from API
+//       label: type.Name
+//   }));
+// });
 
   // Status options
   const statusOptions = [
@@ -424,6 +421,10 @@ const startDate = ref(null)
     }
   })
   
+async function name(params) {
+  const { data, error } = await useHttp("/api/class/class_list", {method:'POST'})
+  classList.value = data
+}
   // Methods
   const getStatusColor = (status) => {
     switch (status) {
@@ -572,8 +573,7 @@ const startDate = ref(null)
   </script>
   
   <style lang="scss">
-  /* attendance.scss */
-.attendance-container {
+.attendance-main {
   // padding: 1.5rem;
   // max-width: 80rem;
   margin: 0 auto;

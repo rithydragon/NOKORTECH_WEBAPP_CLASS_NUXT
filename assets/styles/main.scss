@@ -1,47 +1,38 @@
 @use './color';
 @use './font';
-
-/* Khmer font */
-body.km-font {
-  font-family: 'Battambang', sans-serif;
+.tiptap-editor {
+  --toolbar-bg: #f0f4f8;
+  --toolbar-border: #cbd5e1;
+  
+  .toolbar {
+    background: var(--toolbar-bg);
+    border-color: var(--toolbar-border);
+  }
+  
+  .ProseMirror {
+    h1 {
+      color: #5c9b42;
+    }
+  }
 }
 
-/* English font */
-body.en-font {
-  font-family: 'Poppins', sans-serif;
-}
-
-// Performance Tip:
-// For the best UX with full reloads, add this CSS to prevent "flash of unstyled content" during reload:
-/* assets/main.css */
-html {
-  opacity: 1;
-  transition: opacity 100ms ease;
-}
-html.is-reloading {
-  opacity: 0;
-}
-
-//Table 
+//Table // can effect here for global font
 table {
   thead tr th {
-    // font-family: var(--font-base); // Ensure headers use correct font
-    font-family: 'Khmer OS Siemreap', sans-serif;
-    font-weight: bold;
+    font-family: var(--font-400); // Ensure headers use correct font
+    font-weight: 500;
   }
 
   tbody tr td {
-    // font-family: var(--font-base); // Ensure cells use correct font
-    font-family: 'Khmer OS Battambang', sans-serif;
+    font-family: var(--font-400);
+    font-weight: 500;
   }
 }
 
 /* Default Button Styles */
 button {
   background-color: #75be53;
-  /* Light mode background color */
   color: rgb(255, 255, 255);
-  /* Light mode text color */
   padding: 10px 20px;
   border: none;
   cursor: pointer;
@@ -49,7 +40,6 @@ button {
   box-shadow: rgba(17, 17, 26, 0.02) 0px 1px 0px, rgba(17, 17, 26, 0.06) 0px 0px 5px;
   ;
   /* Shadow for light mode */
-
   &:hover {
     background-color: #5c9b42;
     /* Light mode hover color */
@@ -70,37 +60,13 @@ button {
 }
 
 
-/* Light Mode Border */
-.border {
-  border: 1px solid var(--creative-light);
-  /* You can adjust the border thickness */
-  border-color: rgba(var(--creative-light), 0.1);
-  /* 50% opacity for light mode */
-}
-
-/* Global Light & Dark Mode Input Styles */
-:root {
-  --primary-color: #4a90e2;
-  --border-color: #ccc;
-  --text-color: #333;
-  --bg-color: #fff;
-  --placeholder-color: #999;
-}
-
-.dark {
-  --primary-color: #90caf9;
-  --border-color: #555;
-  --text-color: #eee;
-  --bg-color: #1e1e1e;
-  --placeholder-color: #aaa;
-}
-
 $bg-color: #f5f5f5; // Default light color (for fallback)
 
-// input:disabled {
-//   background-color: $bg-color; // Fallback for Sass
-//   background-color: var(--bg-color); // Overrides with CSS variable
-// }
+input:disabled {
+  background-color: $bg-color; // Fallback for Sass
+  background-color: var(--bg-color); // Overrides with CSS variable
+}
+
 /* Base input styles */
 input,
 textarea,
@@ -178,14 +144,6 @@ select {
   }
 }
 
-
-/* Headings */
-// h1 {
-//   font-weight: bold;
-//   color: #3a37f8;
-// }
-
-
 //General car color
 .rty-card {
   background-color: var(--neutral-bg) !important;
@@ -227,8 +185,6 @@ select {
   box-sizing: border-box;
   z-index: 50;
 }
-
-
 
 /* assets/css/global.css */
 .fullscreen-overlay {

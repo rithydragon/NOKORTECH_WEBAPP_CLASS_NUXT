@@ -95,20 +95,9 @@ const previewImage = ref(null)
 const showPreview = ref(false)
 const loading = ref(false)
 import { useImageCompression } from '~/composables/useImageCompression';
+const toast = useToast()
     // In components or composables
     const { notify } = useNotification()
-
-// Success notification
-notify('Profile updated successfully!')
-
-// Error notification
-notify('Failed to save changes', 'error')
-
-// Warning notification
-notify('This action cannot be undone', 'warning')
-
-// Info notification
-notify('New messages available', 'info')
 
 const notification = reactive({
   message: '',
@@ -119,11 +108,18 @@ const displayImage = computed(() => {
   return previewImage.value || userStore.userData?.avatar || '/images/default-avatar.png'
 })
 
+// const showNotification = (message, type = 'success') => {
+//   notification.message = message
+//   notification.type = type
+//   setTimeout(() => notification.message = '', 3000)
+// }
 const showNotification = (message, type = 'success') => {
-  notification.message = message
-  notification.type = type
-  setTimeout(() => notification.message = '', 3000)
-}
+  toast.add({
+    title: message,
+    color: type,
+    timeout: 3000,
+  });
+};
 
 const openFilePicker = () => fileInput.value?.click()
 

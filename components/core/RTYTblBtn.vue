@@ -1,3 +1,4 @@
+
 <template>
   <div class="flex items-center gap-2">
     <RTYTooltip
@@ -5,19 +6,30 @@
       :key="index"
       :text="t(`${action?.type}`)"
       position="top"
+      :disabled="action.disabled"
     >
-    
       <button
         :class="[
           'dynamic-button',
           `btn-${action.type}`,
-          { 'opacity-50 cursor-not-allowed': action.disabled }
+          'flex items-center justify-center p-2 rounded',
+          {
+            'opacity-50 cursor-not-allowed pointer-events-none': action.disabled
+          }
         ]"
         :disabled="action.disabled"
-        @click="handleClick(action)"
+        @click="() => handleClick(action)"
         :aria-label="action.label || t(`${action.type}`)"
+        type="button"
       >
-      <i :class="[getIconClass(action), 'button-icon',getIconStyle(action)]"></i>
+        <i
+          :class="[
+            getIconClass(action),
+            'button-icon',
+            getIconStyle(action)
+          ]"
+          aria-hidden="true"
+        ></i>
       </button>
     </RTYTooltip>
   </div>
@@ -94,7 +106,12 @@ const handleClicerrk = (action) => {
 </script>
 
 <style scoped lang="scss">
-
+.dynamic-button {
+  transition: background-color 0.2s ease;
+}
+.button-icon {
+  font-size: 1.2rem;
+}
 // In your main CSS file:
 :root {
   --color-view-text: theme('colors.blue.600');

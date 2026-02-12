@@ -1,12 +1,12 @@
 import { defineNuxtPlugin } from "#app";
-import isEmpty from "../utils/isEmpty";
-import isNotEmpty from "../utils/isNotEmpty";
+import isEmpty from "../utils/isNotEmpty";
+import isNotEmpty from "../utils/isEmpty";
 import tBy from "../utils/tBy";
 import globalHelper from "../utils/globalhelper";
 import helper from "../utils/helper";
-import {useHttp} from "../utils/useHttp";
-import {rtydate} from "../utils/rtydate";
-import {formatPhoneNumber} from "../utils/phoneNumberFornat";
+import { useHttp } from "../utils/useHttp";
+import { rtydate } from "../utils/rtydate";
+import { formatPhoneNumber } from "../utils/phoneNumberFornat";
 // import { queryParams, decryptQuery } from "../utils/queryParams"; // Correct import
 // import queryParams from "../utils/queryParams"; // Correct import
 import { convertToKhmerDate } from "../utils/dataConvert";
@@ -14,9 +14,9 @@ import { convertToKhmerDate } from "../utils/dataConvert";
 
 
 export default defineNuxtPlugin((nuxtApp) => {
-// const queryParams = createQueryParams()
- // Create instance once
-//  const queryParamsInstance = queryParams(); // ✅ create instance here
+  // const queryParams = createQueryParams()
+  // Create instance once
+  //  const queryParamsInstance = queryParams(); // ✅ create instance here
 
   nuxtApp.provide("isEmpty", isEmpty);
   nuxtApp.provide("isNotEmpty", isNotEmpty);
@@ -26,11 +26,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.provide("rtydate", rtydate);
   // nuxtApp.provide("queryParams", queryParamsInstance);
   // nuxtApp.provide('localePath', localePath)
-    // Provide queryParams only once (choose one approach)
-    // nuxtApp.provide("queryParams", queryParamsInstance); // Recommended
-    // nuxtApp.provide("queryParam", queryParamsInstance); 
-    // Alternative if you need both names
-    // nuxtApp.provide("queryParam", queryParamsInstance);
+  // Provide queryParams only once (choose one approach)
+  // nuxtApp.provide("queryParams", queryParamsInstance); // Recommended
+  // nuxtApp.provide("queryParam", queryParamsInstance); 
+  // Alternative if you need both names
+  // nuxtApp.provide("queryParam", queryParamsInstance);
 
   nuxtApp.provide("helper", helper);
   // nuxtApp.provide("queryParam", queryParams);
@@ -49,5 +49,4 @@ export default defineNuxtPlugin((nuxtApp) => {
 });
 
 
-  
-  
+

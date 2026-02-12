@@ -1,6 +1,6 @@
 import { version } from "vue";  // Vue version import
 import componentsConfig from "./stores/components.config";  // Your custom component configuration
-import getComponentPaths from "./assets/js/getComponentPaths";
+import getComponentPaths from "./utils/getComponentPaths";
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',  // Compatibility for future dates
@@ -13,24 +13,28 @@ export default defineNuxtConfig({
   // imports: {
   //   dirs: ["./stores/**"],
   // },
+  component: getComponentPaths(),
   imports: {
     dirs: ['stores', 'utils'],
   },
   // Development server configuration
   devServer: {
-    port: 4582,  // Port for dev server
-    host: '0.0.0.0',  // Allow external devices to access the development server
+    port: 3000,  // Port for dev server
   },
   vite: {
     assetsInclude: ['**/*.woff', '**/*.woff2', '**/*.ttf'],
     server: {
       host: '0.0.0.0',
+      port: 3001,
       hmr: {
         clientPort: 4582
       },
       fs: {
         strict: true
       }
+    },
+    define: {
+      __DEV__: true
     }
   },
   // Nuxt project structure settings
@@ -43,9 +47,6 @@ export default defineNuxtConfig({
     // Configure your image provider (e.g., Cloudinary, Local, etc.)
     provider: 'static', // Use 'static' for local images
   },
-  // Component configuration
-  components: componentsConfig,  // Assuming you've customized component imports
-  // components: getComponentPaths(),  // Assuming you've customized component imports
 
   // Plugins to use in your Nuxt project (if any)
   plugins: ['~/plugins/plugin.js'],
@@ -75,7 +76,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },  // Character encoding
         { name: 'viewport', content: 'width=device-width' },  // Viewport meta tag
-        { hid: 'description', name: 'description', content: 'Dashboard - is a lightweight, minimal, fast loading front-end dashboard theme. It is built with Vue.js and Nuxt.js.' },  // Meta description
+        { hid: 'description', name: 'description', content: 'NokorTech LMS Class Teaching Control' },  // Meta description
       ],
       link: [
         { rel: 'icon', href: '/NOKORTECH-LOGO.png', type: 'image/png', sizes: '32x32' },  // Favicon
@@ -87,6 +88,34 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: "https://fonts.googleapis.com/css2?family=Siemreap&display=swap" },  // Preconnect to Google Fonts (needed for secure loading)
       ],
       script: [
+        { src: `https://www.googletagmanager.com/gtag/js?id=G-ZS76E07PCP`, async: true },
+        {
+          children: `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            // gtag('config', 'G-ZS76E07PCP');
+            // Primary account
+            gtag('config', 'G-ZS76E07PCP');
+
+            // Secondary account
+            gtag('config', 'G-RJ3S7CKQ98');
+          `,
+          type: 'text/javascript'
+        },
+        //  {
+        //   src: 'https://www.googletagmanager.com/gtag/js?id=G-RJ3S7CKQ98',
+        //   async: true,
+        // },
+        // {
+        //   children: `
+        //     window.dataLayer = window.dataLayer || [];
+        //     function gtag(){dataLayer.push(arguments);}
+        //     gtag('js', new Date());
+        //     gtag('config', 'G-RJ3S7CKQ98');
+        //   `,
+        //   type: 'text/javascript'
+        // },
         { src: `https://code.jquery.com/jquery-3.7.1.min.js` },
         {
           src: `https://maps.googleapis.com/maps/api/js?key=AIzaSyAHSFxjmOZavhWhhNDP4CXWLEi_bxvx0Rs`,
@@ -102,88 +131,36 @@ export default defineNuxtConfig({
   },
 
   // i18n (Internationalization) Configuration
-  locale: 'en',  // Default language for your app
+  // locale: 'en',  // Default language for your app
+  // i18n: {
+  //   locales: [
+  //     { code: 'en', name: 'English', iso: 'en-US', file: 'en.json' },
+  //     { code: 'km', name: 'Khmer', iso: 'km-KH', file: 'km.json' },
+  //   ],
+  //   lazy: true,  // Lazy load language files
+  //   langDir: 'lang/',  // Directory where language files are stored
+  //   defaultLocale: 'en',  // Set default locale to English
+  //   strategy: 'no_prefix',  // Use no prefix strategy for the language routes
+  //   // strategy: 'prefix_except_default', // or prefix_and_default
+  //   detectBrowserLanguage: {
+  //     useCookie: true,
+  //     cookieKey: 'i18n_redirected',
+  //     redirectOn: 'root'
+  //   }
+  // },
+
   i18n: {
     locales: [
-      { code: 'en', name: 'English', iso: 'en-US', file: 'en.json' },
-      { code: 'km', name: 'Khmer', iso: 'km-KH', file: 'km.json', img: "/lang/cambodia_flag.svg", },
+      { code: 'en', name: 'English', iso: 'en-US', file: 'en.json',flag: 'https://flagcdn.com/w320/gb.png' },
+      { code: 'km', name: 'Khmer',iso: 'km-KH', file: 'km.json' , flag:'https://flagcdn.com/w320/kh.png'}
     ],
-    lazy: true,  // Lazy load language files
-    langDir: 'lang/',  // Directory where language files are stored
-    defaultLocale: 'en',  // Set default locale to English
-    strategy: 'no_prefix',  // Use no prefix strategy for the language routes
-    // strategy: 'prefix_except_default', // or prefix_and_default
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      redirectOn: 'root'
-    }
+    lazy: true,
+    defaultLocale: 'en',
+    // langDir: resolve(__dirname, 'lang'), // ✅ Absolute path This should be relative to the project root
+    langDir: 'lang', // <--- This should be relative to the project root
+    strategy: 'no_prefix',  // This avoids issues with the default prefix strategy
+    // strategy: 'prefix',  // ⬅️ Change this
   },
-  // vueI18n: {
-  //   compilerOptions: {
-  //     isCustomElement: (tag) => ['b', 'i', 'strong'].includes(tag)
-  //   }
-  // vite: {
-  //   server: {
-  //     fs: {
-  //       strict: true
-  //     }
-  //   }
-  // },
-  // nitro: {
-  //   devProxy: {
-  //     '/api': {
-  //       target: process.env.API_BASE_URL || 'http://localhost:5000/api',
-  //       changeOrigin: true,
-  //       cookieDomainRewrite: 'localhost'
-  //     }
-  //   }
-  // },
-  // },
-  // vite: {
-  //   esbuild: {
-  //     drop: ["console", "debugger"],
-  //   },
-  //   server: {
-  //     fs: {
-  //       strict: true
-  //     }
-  //   },
-  //   resolve: {
-  //     alias: {
-  //       "@": "/src",  // Alias for the src directory
-  //       "~": "/src",  // Alias for the src directory (same as above)
-  //     },
-  //   },
-  //   css: {
-  //     preprocessorOptions: {
-  //       scss: {
-  //         // additionalData: '@use "@/assets/styles/_vars.scss" as *;',
-  //       },
-  //     },
-  //   },
-  //   optimizeDeps: {
-  //     exclude: ["#import"], // Exclude this module from Vite's optimization process
-  //   },
-  // },
-  // nitro: {
-  //   routeRules: {
-  //     "/img/*.m4a": { headers: { "Content-Type": "audio/mp4" } },
-  //   },
-  // },
-  // vite: {
-  //   build: {
-  //     chunkSizeWarningLimit: 1000, // in kB
-  //     rollupOptions: {
-  //       output: {
-  //         manualChunks: {
-  //           // Group large dependencies
-  //           'vendor': ['vue', 'pinia', 'some-large-library'],
-  //         }
-  //       }
-  //     }
-  //   }
-  // },
   // If using Nitro server
   nitro: {
     routeRules: {
@@ -198,9 +175,6 @@ export default defineNuxtConfig({
       }
     }
   },
-  // axios: {
-  //   baseURL: process.env.NUXT_PUBLIC_API_BASE_URL ?? 'https://www.nokortech.lmsapi.angkordragon.space', // Default base URL
-  // },
 
   // Runtime configuration
   runtimeConfig: {
@@ -213,7 +187,6 @@ export default defineNuxtConfig({
       timeFormat: 'hh:mm:ss aa',  // Time format
     },
   },
-  // Optional: if you want auto-imports
 
   // Tailwind CSS configuration
   tailwindcss: {
@@ -231,3 +204,11 @@ export default defineNuxtConfig({
     fallback: 'light',  // Fallback color mode if no preference is detected
   },
 })
+
+
+
+// Need Help Deciding?
+
+// Want URLs like /en, /km, /en/about → use strategy: 'prefix'
+
+// Want single language routes (no /en, no /km) → use strategy: 'no_prefix', but do not route to /en or /km

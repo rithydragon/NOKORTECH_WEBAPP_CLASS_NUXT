@@ -2,7 +2,7 @@ import { useAuthStore } from '~/stores/auth'
 const toast = useToast()
 
 // Define route patterns
-const publicRoutes = ['/auths/login', '/auths/register', '/auths/forgot-password'];
+const publicRoutes = ['/auths/login', '/auths/register', '/auths/forgot_password'];
 const authRoutes = ['/auths/login', '/auths/register']
 
 export default defineNuxtRouteMiddleware(async (to) => {
@@ -23,8 +23,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return handleUnauthorized(to, 'Missing or expired token. Please login again.')
   }
 
-   // 3. Check authentication state  // by DeepSeek
-   if (!auth.isAuthenticated) {
+  // 3. Check authentication state  // by DeepSeek
+  if (!auth.isAuthenticated) {
     try {
       // Attempt to refresh or validate the token
       const refreshed = await auth.refreshToken();
@@ -55,17 +55,17 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return handleUnauthorized(to, 'Authentication error. Please login again.')
   }
 
-    // 5. Role-based authorization   // by DeepSeek
-    if (to.meta.requiresRole && !hasRequiredRole(to, auth.user?.role)) {
-      toast.add({ color: 'red', title: 'Insufficient permissions' });
-      return navigateTo(auth.user ? '/' : '/auths/login');
-    }
+  // 5. Role-based authorization   // by DeepSeek
+  if (to.meta.requiresRole && !hasRequiredRole(to, auth.user?.role)) {
+    toast.add({ color: 'red', title: 'Insufficient permissions' });
+    return navigateTo(auth.user ? '/' : '/auths/login');
+  }
 })
 
 function handleUnauthorized(to, message = 'Unauthorized') {
   if (process.client) {
     const toast = useToast()
-    toast.add({ color: 'red', title: message })
+    // toast.add({ color: 'red', title: message })
     console.warn('Unauthorized access:', message)
   }
 
@@ -73,25 +73,25 @@ function handleUnauthorized(to, message = 'Unauthorized') {
     replace: true,
   })
 
-    // // Clear invalid auth state // by DeepSeek
-    // const auth = useAuthStore();
-    // auth.$reset();
-    
-    // // Remove token cookie
-    // const token = useCookie('auth_token');
-    // token.value = null;
-  
-    // if (process.client) {
-    //   toast.add({ color: 'red', title: message });
-    // }
-  
-    // return navigateTo({
-    //   path: '/auths/login',
-    //   query: { next: to.fullPath }
-    // }, {
-    //   replace: true,
-    //   external: false
-    // });
+  // // Clear invalid auth state // by DeepSeek
+  // const auth = useAuthStore();
+  // auth.$reset();
+
+  // // Remove token cookie
+  // const token = useCookie('auth_token');
+  // token.value = null;
+
+  // if (process.client) {
+  //   toast.add({ color: 'red', title: message });
+  // }
+
+  // return navigateTo({
+  //   path: '/auths/login',
+  //   query: { next: to.fullPath }
+  // }, {
+  //   replace: true,
+  //   external: false
+  // });
 }
 
 function hasRequiredRole(to, userRole) {

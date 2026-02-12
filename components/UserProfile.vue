@@ -1,26 +1,11 @@
 <template>
-  <div v-if="user" class="relative" ref="dropdown">
+  <div class="relative" ref="dropdown">
     <div @click="toggleDropdown" @mouseenter="showTooltip" @mouseleave="hideTooltip"
-      class=" transition-all duration-200 flex items-center justify-center cursor-pointer space-x-2 px-2 py-1 rounded-full bg-gray-100 hover:bg-gray-200">
-      <div class="flex items-center justify-center rounded-full">
-        <RTYAvatar :src="user?.ImagePath" :gender="user?.Gender" :active="user?.IsActive" size="25"/>
-      </div>
-      <span class="text-[15px] text-gray-700 truncate max-w-[100px] whitespace-nowrap text-ellipsis overflow-hidden">{{ tBy({ en: user.NameEnglish, km: user.Name }) }}</span>
-    </div>
-
-    <!-- Tooltip to show the profile -->
-    <div
-      class="absolute w-auto right-0 border transform -translate-x-1/2 mt-[29px] p-1 z-50 flex justify-self-center items-center rty-card-light-bg-color dark:rty-card-dark-bg-color shadow-lg shadow-cyan-200 text-xs rounded"
-      v-show="tooltipVisible">
-      <div class="flex w-full items-center space-x-2">
-        <div class="flex items-center justify-center rounded-full">
-          <RTYAvatar :src="user?.ImagePath" :gender="user?.Gender" :active="user?.IsActive"/>
-        </div>
-        <div>
-          <p class="font-bold ">{{ tBy({ en: user.NameEnglish, km: user.Name }) }}</p>
-          <p class="text-[13px]">{{ user.Email }}</p>
-        </div>
-      </div>
+      class="w-[34px] h-[34px] transition-all duration-200 flex items-center justify-center cursor-pointer space-x-2 px-2 py-1 rounded-full bg-gray-100 hover:bg-gray-200">
+      <RTYAvatar :src="user?.ImagePath" :gender="user?.Gender" :active="user?.IsActive" size="25"/>
+      <!-- <div class="flex items-center justify-center rounded-full p-0.5">
+      </div> -->
+      <!-- <span class="text-[15px] text-gray-700 truncate max-w-[100px] whitespace-nowrap text-ellipsis overflow-hidden">{{ tBy({ en: user?.NameEnglish, km: user?.Name }) }}</span> -->
     </div>
 
     <!-- Dropdown Menu -->
@@ -48,15 +33,15 @@
             <div class="flex flex-col justify-center items-center space-y-2 pb-5">
               <div
                 class="relative flex items-center justify-center">
-                <RTYAvatar :src="user?.ImagePath"  :gender="user.Gender" size="80"/>
+                <RTYAvatar :src="user?.ImagePath"  :gender="user?.Gender" size="80"/>
                 <div
                   class="absolute flex justify-center items-center border rounded-full bg-white text-blue-500 cursor-pointer p-1 -right-[3px] top-[50px] z-50 h-7 w-7">
                   <i class="ri-camera-2-line text-[18px]"></i>
                 </div>
               </div>
               <div class="flex flex-col items-center justify-center">
-                <p class="font-bold">{{ tBy({ en: user.NameEnglish, km: user.Name }) }}</p>
-                <p class="text-sm">{{ user.Email }}</p>
+                <p class="font-bold">{{ tBy({ en: user?.NameEnglish, km: user?.Name }) }}</p>
+                <p class="text-sm">{{ user?.Email }}</p>
               </div>
             </div>
           </div>

@@ -7,25 +7,25 @@
     ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
     @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
     <template #default="{ data }">
-      <header class="w-full items-center">
+      <header class="w-full items-center header-font">
         <div class="text-center mb-6 w-full flex justify-end">
-          <div>
-            <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia') }}</h1>
-            <h1 class="text-gray-600">{{ $t('nation_religion_king') }}</h1>
+          <div  class="flex flex-col gap-[15px]">
+            <h1 class="text-lg font-bold">{{ $t('kingdom_of_cambodia') }}</h1>
+            <h1 class="">{{ $t('nation_religion_king') }}</h1>
           </div>
         </div>
         <div class="text-center mb-6 w-full flex justify-start">
-          <div>
+          <div class="flex-col gap-6">
             <h1 class="text-lg font-bold">{{ $t('moeys') }}</h1>
-            <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
+            <h1 class="">{{ $t('school') }} {{ $t('school_name') }}</h1>
           </div>
         </div>
       </header>
 
-      <div class="flex flex-col justify-center items-center">
+      <div class="flex flex-col justify-center items-center  header-font">
         <div class="flex-1 gap-2 text-center items-center">
           <div class="text-center pb-4">
-            <h1 class="text-lg font-bold">{{ $t('student_score_record_list') }}</h1>
+            <h1 class="text-lg font-bold">{{ $t('attendance_record') }}</h1>
           </div>
           <div class="flex gap-[20px] justify-center">
             <div class="flex items-center">
@@ -64,13 +64,12 @@
         </div>
       </div>
 
-
       <div class="attendance-management">
         <!-- Header Section -->
         <div class="header-section">
-          <h1 class="page-title">
-            <i class="ri-user-3-fill"></i> Student Attendance Management
-          </h1>
+          <div class="page-title">
+            <i class="ri-user-3-fill"></i> <span> {{ $t('student_attendance_management') }}</span>
+          </div>
           <div class="date-display">
             <i class="ri-calendar-2-fill"></i> {{ currentDate }}
           </div>
@@ -82,7 +81,7 @@
           <div class="attendance-card">
             <div class="card-header">
               <h2>
-                <i class="ri-clipboard-fill"></i> Record Daily Attendance
+                <i class="ri-clipboard-fill"></i> {{ $t('record_daily_attendance') }}
               </h2>
             </div>
             <div class="card-body">
@@ -146,7 +145,7 @@
               <h2>
                 <i class="ri-list-check-3"></i> {{ $t('today_attendance_record') }}
               </h2>
-              <div class="card-actions">
+              <div class="card-actions flex items-center gap-2">
                 <UInput v-model="searchQuery" :placeholder="$t('searching...')" icon="ri-search-line"
                   class="search-input" />
                 <UButton icon="ri-refresh-line" @click="fetchTodaysAttendance" :loading="isLoading" color="gray"
@@ -211,6 +210,7 @@
             </div>
           </div>
         </div>
+
         <!-- Delete Confirmation Modal -->
         <UModal v-model="isDeleteModalOpen">
           <UCard>
@@ -234,7 +234,7 @@
         </UModal>
       </div>
 
-      <SystemStudentAttendanceList :attendanceType="attendanceTypes"/>
+      <SystemStudentAttendanceList :attendanceType="attendanceTypes" class="mt-[15px]"/>
 
       <div class="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
         <p class="font-semibold">{{ tBy({ en: "Note:", km: "ចំណាំ:" }) }}</p>
@@ -392,7 +392,6 @@ const fetchTodaysAttendance = async () => {
       method: "POST",
       data: { Date: today }  // 🔹 Send the date in request body
     })
-    console.log("Attendance Data:", data)
 
     if (data) {
       todaysAttendance.value = data.attendance
@@ -660,7 +659,7 @@ button {
 
 /* Base container styles */
 .attendance-management {
-  max-width: 80rem;
+  // max-width: 80rem;
   margin-left: auto;
   margin-right: auto;
   padding: 10px 0;
@@ -670,7 +669,7 @@ button {
 .header-section {
   display: flex;
   flex-direction: column;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   gap: 1rem;
 }
 
@@ -684,8 +683,8 @@ button {
 
 /* Page title */
 .page-title {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -694,7 +693,7 @@ button {
 
 @media (min-width: 768px) {
   .page-title {
-    font-size: 1.875rem;
+    font-size: 15px;
   }
 }
 
@@ -720,11 +719,15 @@ button {
   }
 }
 
-/* Card styles */
 .attendance-card {
+  padding: 15px;
   background-color: var(--bg-card);
   border-radius: 0.5rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 0 5px rgba(68, 67, 67, 0.08); // ← even soft shadow all around
+  // box-shadow:
+  // 0 1px 3px rgba(0, 0, 0, 0.12),
+  // 0 4px 6px rgba(0, 0, 0, 0.08);
+
   border: 1px solid var(--border-color);
   overflow: hidden;
 }
@@ -732,7 +735,7 @@ button {
 /* Card header */
 .card-header {
   border-bottom: 1px solid var(--border-color);
-  padding: 1rem 1.5rem;
+  padding: 0 0 1.5rem 0;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -747,7 +750,7 @@ button {
 }
 
 .card-header h2 {
-  font-size: 1.125rem;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
   display: flex;
@@ -759,6 +762,8 @@ button {
 .card-actions {
   display: flex;
   align-items: center;
+  justify-content: center; 
+  // justify-items: center;
   gap: 0.5rem;
   width: 100%;
 }
@@ -766,6 +771,10 @@ button {
 @media (min-width: 640px) {
   .card-actions {
     width: auto;
+      display: flex;
+  align-items: center;
+  // justify-content: center; 
+  justify-items: center;
   }
 }
 
@@ -773,10 +782,9 @@ button {
   min-width: 12.5rem;
 }
 
-/* Card body */
-.card-body {
-  padding: 1.5rem;
-}
+// .card-body {
+//   // padding: 1.5rem;
+// }
 
 /* Form styles */
 .form-grid {

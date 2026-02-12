@@ -21,7 +21,6 @@
                 </thead>
                 <tbody>
                     <tr v-for="(row, index) in tableData" :key="index">
-                        <!-- <td><input v-model="row.subject" @input="markAsEdited(row)" :disabled="row.isEditing" /></td> -->
                         <td><input v-model="row.subject" :disabled="row.isEditing" /></td>
                         <td><input v-model="row.room" :disabled="row.isEditing" /></td>
                         <td><input v-model="row.date" type="date" :disabled="row.isEditing" /></td>
@@ -39,14 +38,6 @@
             <button @click="addRow">Add Row</button>
             <button @click="saveAllData" :disabled="editedRows.size === 0">Save All</button>
         </template>
-
-        <!-- <template #footer>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-            <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">Close</button>
-        </template> -->
     </RTModal>
 </template>
 
@@ -100,11 +91,6 @@ const addRow = () => {
         id: null, subject: '', room: '', date: '', time: '', students: '', assistants: '', isEditing: true
     });
 };
-
-// // Track Edited Rows
-// const markAsEdited = (row) => {
-//   editedRows.value.add(row);
-// };
 
 // Save or Update Data
 const saveData = async (row, index) => {
@@ -210,20 +196,3 @@ button {
     padding: 5px 10px;
 }
 </style>
-
-<!-- 
-<RTYModal 
-  :show="isModalOpen" 
-  modalTitle="Custom Footer Modal"
-  :hideFooter="true"
-  @close="closeModal"
->
-  <template #default>
-    <p>Custom modal content...</p>
-  </template>
-
-  <template #footer>
-    <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-    <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">Close</button>
-  </template>
-</RTYModal> -->

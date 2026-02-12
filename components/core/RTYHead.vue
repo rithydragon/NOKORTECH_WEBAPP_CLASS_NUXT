@@ -1,4 +1,3 @@
-<!-- components/common/RTYHead.vue -->
 <script setup>
 import { computed, useRuntimeConfig, useRoute } from '#imports'
 
