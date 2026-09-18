@@ -9,14 +9,10 @@ export async function useHttp(endpoint, options = {}) {
   try {
     const { $config } = useNuxtApp();
     // const baseURL = 'http://localhost:65532';
-        const baseURL1 = process.env.NODE_ENV === 'production' ? 'https://nokortech-teacher-class-nodejs.onrender.com' : 'http://localhost:65532'
- const baseURL =
-          process.env.NODE_ENV === 'production'
-            ? 'https://www.nokortech.lmsapi.angkordragon.space'
-            : 'http://localhost:65532'
-    // const baseURL = process.env'https://nokortech-teacher-class-nodejs.onrender.com';
-    // const baseURL = 'https://www.nokortech.lmsapi.angkordragon.space' || 'http://localhost:65532';
-    // const baseURL = $config.public.apiBase ?? 'https://www.nokortech.lmsapi.angkordragon.space';
+    const baseURL =
+      process.env.NODE_ENV === 'production'
+        ? 'https://nokortech-teacher-class-nodejs.onrender.com'
+        : 'http://localhost:65532'
 
     // Get token from cookies with proper fallback
     const token = useCookie('rty_access_token').value ||
