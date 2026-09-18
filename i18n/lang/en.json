@@ -476,5 +476,6 @@
   "saturday": "Saturday",
   "daily_schedule": "Daily Schedule",
   "schedule":"Schedule",
-  "schedule_class":"Schedule Class"
+  "schedule_class":"Schedule Class",
+  "enrollment":"Enrollment"
 }

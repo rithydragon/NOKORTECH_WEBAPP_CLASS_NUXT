@@ -449,5 +449,6 @@
   "saturday": "ថ្ងៃសៅរ៍",
   "daily_schedule": "កាលវិភាគប្រចាំថ្ងៃ",
   "schedule": "កាលបវិភាគ",
-  "schedule_class":"កាលវិភាគថ្នាក់រៀន"
+  "schedule_class":"កាលវិភាគថ្នាក់រៀន",
+  "enrollment":"ការចុះឈ្មោះ"
 }
