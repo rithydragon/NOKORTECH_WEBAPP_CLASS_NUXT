@@ -178,7 +178,6 @@ const form = reactive({
 onMounted( async () =>{
   fetchAllData()
   await fetchSchedules()
-  console.log('Subject list ----------> ',subjects.value)
 })
 
 function formatTime(timeStr) {
@@ -192,7 +191,6 @@ function formatTime(timeStr) {
 }
 
 function openDrawer(){
-    console.log("Open drawer ------> ")
     isFormOpen.value = true
 }
 const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
@@ -285,7 +283,6 @@ async function getUserData() {
 async function getClassData() {
   const { data, error } = await useHttp('/api/class/class_list', { method: 'POST' });
   classList.value = data
-  console.log('🏁 Finished fetching class data.',data);
 }
 
 // Optional: Fetch all at once with debug
@@ -562,7 +559,7 @@ const manageAppointment = (appointment) => {
 
 definePageMeta({
   middleware: ['auth'],
-  layout: 'layout'
+  layout: 'navbar'
 })
 </script>
 

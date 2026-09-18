@@ -179,7 +179,6 @@ async function fetchCourseData() {
 
         if (data) {
             courseList.value = data;
-            console.log('✅ Courses data:', courseList.value);
         } else {
             console.warn('⚠️ No courses returned from API.');
             course.value = [];
@@ -211,7 +210,6 @@ async function fetchTimeData() {
             console.log('Error fetching time slots:', error);
         }
         timeList.value = data
-        console.log('Fetched Time Slots:', data);
     } catch (err) {
         console.log('Unexpected error fetching time slots:', err);
     }
@@ -296,7 +294,7 @@ const handleSave = (data) => {
 
 
 definePageMeta({
-    layout: 'layout',
+    layout: 'navbar',
     middleware: 'auth',
     pageTitle: 'RITHTHY'
     // requiresRole: ['SysAdmin'] // optional

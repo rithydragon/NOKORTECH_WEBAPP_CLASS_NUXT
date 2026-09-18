@@ -163,5 +163,5 @@ const deleteUser = async (user) => {
   }
 };
 
-definePageMeta({ layout: 'layout', middleware: 'auth' });
+definePageMeta({ layout: 'navbar', middleware: 'auth' });
 </script>

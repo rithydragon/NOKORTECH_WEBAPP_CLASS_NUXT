@@ -390,7 +390,7 @@ const handleAttendanceChange = async (student, day, selected) => {
     attendanceData.value = {};
   };
 
-  definePageMeta({middleware:'auth',layout:'layout'})
+  definePageMeta({middleware:'auth',layout:'navbar'})
   </script>
   <style lang="scss" scoped>
   

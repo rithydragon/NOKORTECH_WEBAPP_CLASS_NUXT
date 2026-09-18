@@ -249,7 +249,7 @@ watch(() => param.value?.user, async (userId) => {
 //     await getProfileData(to.params.id)
 //   }
 // })
-definePageMeta({ layout: 'layout', middleware: 'auth' })
+definePageMeta({ layout: 'navbar', middleware: 'auth' })
 </script>
 
 <style scoped>

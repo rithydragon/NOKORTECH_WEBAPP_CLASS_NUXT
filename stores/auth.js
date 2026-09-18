@@ -38,9 +38,12 @@ export const useAuthStore = defineStore('auth', {
         isAuthentication: (state) => {
             return !!useCookie('rty_access_token').value;
             !!state.user && !!state.rty_access_token
-        }
+        },
+        hasPermission: (state) => (permission) => {
+            if (state.user?.role === 'admin') return true
+            return state.user?.permissions?.includes(permission) || false
+        },
     },
-
     actions: {
         initDeviceId() {
             if (process.client) {

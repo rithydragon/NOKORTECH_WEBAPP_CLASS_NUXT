@@ -165,7 +165,6 @@ const studentData = async () => {
     console.log('Error fetching data:', error);
   } else {
     students.value = data;
-    console.log('Data ==============>:', data);
   }
   isLoading.value = false
 };

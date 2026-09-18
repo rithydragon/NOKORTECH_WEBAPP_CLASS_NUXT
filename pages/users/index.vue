@@ -14,6 +14,6 @@
   <script setup>
   const { data: users } = await useHttp('/api/user/list');
 
-definePageMeta({ layout: 'layout', middleware: 'auth', role: "teacher" });
+definePageMeta({ layout: 'navbar', middleware: 'auth', role: "teacher" });
 
   </script>

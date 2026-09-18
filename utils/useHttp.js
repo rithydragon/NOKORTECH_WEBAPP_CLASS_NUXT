@@ -63,7 +63,7 @@ export async function useHttp(endpoint, options = {}) {
     const route = useRoute();
     const isLoginPage = route.path.includes('/auths/login');
     const isTokenPresent = !!(useCookie('rty_access_token').value || useCookie('rty_auth_token').value);
-    const isPublicApi = endpoint.startsWith('/public') || endpoint.includes('/open');
+    const isPublicApi = endpoint?.startsWith('/public') || endpoint.includes('/open');
     const status = error.response?.status
 
     if (status === 401 && !isPublicApi && !isLoginPage && isTokenPresent && process.client) {

@@ -129,7 +129,7 @@ const editRow = (row) => {
 
 // Load Data on Component Mount
 onMounted(fetchTeachings);
-definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
+definePageMeta({ layout: 'navbar', middleware: ['auth'], role: "teacher" });
 </script>
 
 <style scoped>

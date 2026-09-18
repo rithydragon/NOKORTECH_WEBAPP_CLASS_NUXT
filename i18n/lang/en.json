@@ -475,5 +475,6 @@
   "friday": "Friday",
   "saturday": "Saturday",
   "daily_schedule": "Daily Schedule",
-  "schedule":"Schedule"
+  "schedule":"Schedule",
+  "schedule_class":"Schedule Class"
 }

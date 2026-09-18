@@ -394,7 +394,6 @@ const getStatusColor = (status) => {
 // onMounted(getUserData)
 
 const handleDataLoaded = (data) => {
-  console.log('Data loaded user management page -> :', data)
 }
 
 const handleError = (error) => {
@@ -412,5 +411,5 @@ const forceRefresh = () => {
 }
 
 
-definePageMeta({ layout: 'layout', middleware: 'auth' })
+definePageMeta({ layout: 'navbar', middleware: 'auth' })
 </script>

@@ -432,7 +432,7 @@ onMounted(() => {
 });
 
 definePageMeta({
-  layout:'layout',
+  layout:'navbar',
   middleware:'auth',
   title: 'User Profile',
   description: 'View user profile information',

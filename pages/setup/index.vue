@@ -21,7 +21,7 @@
 
 
 
-definePageMeta({layout:'layout',middleware:'auth'})
+definePageMeta({layout:'navbar',middleware:'auth'})
   </script>
   
   <style lang="scss" scoped>

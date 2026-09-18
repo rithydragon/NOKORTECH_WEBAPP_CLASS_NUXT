@@ -156,7 +156,6 @@ const studentData = async () => {
     console.log('Error fetching data:', error);
   } else {
     students.value = data;
-    console.log('Data ==============>:', data);
   }
   isLoading.value = false
 };
@@ -225,7 +224,7 @@ watch(async () => {
     await studentData()
 })
 
-definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
+definePageMeta({ layout: 'navbar', middleware: ['auth'], role: "teacher" });
 </script>
 
 

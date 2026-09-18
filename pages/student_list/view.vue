@@ -179,7 +179,7 @@ const goBack = () => {
 onMounted(async () => {
   await getInfo()
 })
-definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
+definePageMeta({ layout: 'navbar', middleware: ['auth'], role: "teacher" });
 </script>
 
 <style lang="scss">

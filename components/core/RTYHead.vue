@@ -137,12 +137,12 @@ watch(pageTitle, (newVal) => {
 
 
 // In RTYHead component
-onMounted(() => {
-  console.log('RTYHead mounted', {
-    title: pageTitle.value,
-    description: pageDescription.value
-  })
-})
+// onMounted(() => {
+//   console.log('RTYHead mounted', {
+//     title: pageTitle.value,
+//     description: pageDescription.value
+//   })
+// })
 
 // Optional: Watch for changes if you have dynamic routes
 watch(pageMeta, (newVal) => {

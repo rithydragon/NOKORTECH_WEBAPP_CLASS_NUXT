@@ -448,5 +448,6 @@
   "friday": "ថ្ងៃសុក្រ",
   "saturday": "ថ្ងៃសៅរ៍",
   "daily_schedule": "កាលវិភាគប្រចាំថ្ងៃ",
-  "schedule": "កាលបវិភាគ"
+  "schedule": "កាលបវិភាគ",
+  "schedule_class":"កាលវិភាគថ្នាក់រៀន"
 }

@@ -62,7 +62,6 @@ onMounted(async () => {
         console.log('✅ Loaded temp_web_server from cookie:', tempWeb.value)
       }
     }
-    console.log("Raw url from backend with cookie ---------", rawUrl)
 
     // const cookie = document.cookie
     //   .split('; ')

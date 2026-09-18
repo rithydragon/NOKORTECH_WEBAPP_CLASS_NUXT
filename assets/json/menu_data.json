@@ -1,0 +1,43 @@
+[
+  {
+    "permission": "ENROLLMENT",
+    "color": "#F67D62",
+    "id": "nav_enrollment",
+    "title": "enrollment",
+    "icon": "<i class='ri-article-line'></i>",
+    "href": "/Enrollment",
+    "showGlobal": true
+  },
+  {
+    "permission": "STUDENT",
+    "id": "nav_student",
+    "title": "student_list",
+    "icon": "<i class='ri-user-2-line'></i>",
+    "href": "/student_list",
+    "showGlobal": true
+  },
+  {
+    "permission": "SCHEDULE_CLASS",
+    "id": "nav_schedule_class",
+    "title": "schedule_class",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/dailySchedule",
+    "showGlobal": true
+  },
+  {
+    "permission": "COURSE_SETUP",
+    "id": "nav_setup",
+    "title": "setup",
+    "icon": "<i class='ri-settings-3-line'></i>",
+    "href": "/setup",
+    "showGlobal": true
+  },
+  {
+    "permission": "USER_MANAGEMENT",
+    "id": "nav_user_management",
+    "title": "user_management",
+    "icon": "<i class='ri-user-line'></i>",
+    "href": "/users/userManagement",
+    "showGlobal": true
+  }
+]
