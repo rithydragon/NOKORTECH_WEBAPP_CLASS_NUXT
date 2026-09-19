@@ -4,7 +4,7 @@ import getComponentPaths from "./utils/getComponentPaths";
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',  // Compatibility for future dates
-  devtools: { enabled: true },  // Enable Nuxt devtools for development
+  devtools: { enabled: false },  // Enable Nuxt devtools for development
   ssr: false,
   // Modules to include in your Nuxt project
   modules: [// Nuxt i18n for internationalization (multi-language support)
