@@ -5,6 +5,15 @@ const api = {
         }
     },
 
+    enrollment: {
+        list: '/api/enrollment/list',
+        info: '/api/enrollment/info',
+        create: '/api/enrollment/create',
+        update: '/api/enrollment/update',
+        delete: (id) => `/api/enrollment/delete?Id=${id}`,
+        options: '/api/enrollment/options',
+    },
+
     course:{
         list:'/api/course/list'
     },

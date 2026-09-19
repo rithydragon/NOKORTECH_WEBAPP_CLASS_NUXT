@@ -5,7 +5,7 @@
     "id": "nav_enrollment",
     "title": "enrollment",
     "icon": "<i class='ri-article-line'></i>",
-    "href": "/Enrollment",
+    "href": "/enrollment",
     "showGlobal": true
   },
   {

@@ -13,7 +13,6 @@ const isActive = (href) => route.path.startsWith(href)
 
 onMounted(async () => {
   menuList.value = menu.value
-  console.log("Menu List ===========> ", menuList.value)
 });
 
 onUnmounted(() => {
@@ -25,7 +24,7 @@ onUnmounted(() => {
   <ul class="app-menu">
     <li v-for="item in menuList" :key="item.id" class="app-menu__item">
       <NuxtLink
-        :to="item.href"
+        :to="localePath(item.href)"
         class="app-menu__link"
         :class="{ 'is-active': isActive(item.href) }"
         :aria-current="isActive(item.href) ? 'page' : undefined"

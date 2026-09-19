@@ -477,5 +477,22 @@
   "daily_schedule": "Daily Schedule",
   "schedule":"Schedule",
   "schedule_class":"Schedule Class",
-  "enrollment":"Enrollment"
+  "enrollment":"Enrollment",
+  "enrollment_list":"Enrollment List",
+  "new_enrollment":"New Enrollment",
+  "edit_enrollment":"Edit Enrollment",
+  "enrollment_detail":"Enrollment Detail",
+  "enrollment_code":"Enrollment Code",
+  "enrolled_date":"Enrolled Date",
+  "select_student":"Select Student",
+  "enrolled":"Enrolled",
+  "completed":"Completed",
+  "dropped":"Dropped",
+  "enrolled_students":"Enrolled Students",
+  "enrollment_created_successfully":"Enrollment created successfully!",
+  "enrollment_updated_successfully":"Enrollment updated successfully!",
+  "enrollment_deleted_successfully":"Enrollment deleted successfully!",
+  "enrollment_already_exists":"This student is already enrolled in this class.",
+  "fill_required_fields":"Please fill in all required fields.",
+  "unknown_action":"Unknown action"
 }

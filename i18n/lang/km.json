@@ -450,5 +450,22 @@
   "daily_schedule": "កាលវិភាគប្រចាំថ្ងៃ",
   "schedule": "កាលបវិភាគ",
   "schedule_class":"កាលវិភាគថ្នាក់រៀន",
-  "enrollment":"ការចុះឈ្មោះ"
+  "enrollment":"ការចុះឈ្មោះ",
+  "enrollment_list":"បញ្ជីការចុះឈ្មោះ",
+  "new_enrollment":"ចុះឈ្មោះថ្មី",
+  "edit_enrollment":"កែសម្រួលការចុះឈ្មោះ",
+  "enrollment_detail":"ព័ត៌មានលម្អិតអំពីការចុះឈ្មោះ",
+  "enrollment_code":"លេខកូដចុះឈ្មោះ",
+  "enrolled_date":"កាលបរិច្ឆេទចុះឈ្មោះ",
+  "select_student":"ជ្រើសរើសសិស្ស",
+  "enrolled":"បានចុះឈ្មោះ",
+  "completed":"បានបញ្ចប់",
+  "dropped":"បានបោះបង់",
+  "enrolled_students":"សិស្សដែលបានចុះឈ្មោះ",
+  "enrollment_created_successfully":"ការចុះឈ្មោះបានជោគជ័យ!",
+  "enrollment_updated_successfully":"ការកែសម្រួលចុះឈ្មោះបានជោគជ័យ!",
+  "enrollment_deleted_successfully":"ការលុបចុះឈ្មោះបានជោគជ័យ!",
+  "enrollment_already_exists":"សិស្សនេះបានចុះឈ្មោះក្នុងថ្នាក់នេះរួចហើយ។",
+  "fill_required_fields":"សូមបំពេញគ្រប់វាលដែលត្រូវការ។",
+  "unknown_action":"សកម្មភាពមិនស្គាល់"
 }
