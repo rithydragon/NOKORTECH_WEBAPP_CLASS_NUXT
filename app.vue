@@ -38,7 +38,7 @@ const darkMode = ref(true) // Default dark mode
 const tempWeb = useTempWeb()
 
 onMounted(async () => {
-  const baseURL = process.env.NODE_ENV === 'production' ? 'https://nokortech-teacher-class-nodejs.onrender.com' : 'http://localhost:65532'
+  const baseURL = process.env.NODE_ENV === 'production' ? 'https://nokortechcms.api.riththydragon.site' : 'http://localhost:65532'
   try {
     const res = await axios.get(baseURL+'/api/set_cookie', {
       withCredentials: true // 🔑 important for cookies
