@@ -11,7 +11,7 @@ export async function useHttp(endpoint, options = {}) {
     // const baseURL = 'http://localhost:65532';
     const baseURL =
       process.env.NODE_ENV === 'production'
-        ? 'https://nokortech-teacher-class-nodejs.onrender.com'
+        ? 'https://www.nokortechcms.api.riththydragon.site/'
         : 'http://localhost:65532'
 
     // Get token from cookies with proper fallback
