@@ -7,10 +7,10 @@ export async function useHttp(endpoint, options = {}) {
   } = options;
 
   try {
-    const baseURL =
-      process.env.NODE_ENV === 'production'
-        ? 'https://www.nokortechcms.api.riththydragon.site'
-        : 'http://localhost:65532'
+    // const baseURL =
+    //   process.env.NODE_ENV === 'production'
+    //     ? 'https://www.nokortechcms.api.riththydragon.site'
+    //     : 'http://localhost:65532'
 
     // Get token from cookies with proper fallback
     const token = useCookie('rty_access_token').value ||
@@ -27,7 +27,8 @@ export async function useHttp(endpoint, options = {}) {
     };
 
     // Build URL with query params for GET requests
-    let url = `${baseURL}${endpoint}`;
+    // let url = `${baseURL}${endpoint}`;
+    let url = getUrl(url)
     if (method.toUpperCase() === 'GET' && data && Object.keys(data).length > 0) {
       const params = new URLSearchParams();
       for (const [key, value] of Object.entries(data)) {
