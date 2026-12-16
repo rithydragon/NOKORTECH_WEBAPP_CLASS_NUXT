@@ -7,8 +7,6 @@ export async function useHttp(endpoint, options = {}) {
   } = options;
 
   try {
-    const { $config } = useNuxtApp();
-    // const baseURL = 'http://localhost:65532';
     const baseURL =
       process.env.NODE_ENV === 'production'
         ? 'https://www.nokortechcms.api.riththydragon.site'

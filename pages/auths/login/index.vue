@@ -41,11 +41,7 @@
             <p>{{ $t('loading_') }}</p>
           </div>
         </button>
-        <!-- <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p> -->
       </form>
-      <!-- <div class="login-footer">
-        <p>{{ $t('no_account') }} <a href="/auths/signup" class="footer-link">{{ $t('sign_up') }}</a></p>
-      </div> -->
     </div>
   </div>
 </template>
@@ -84,26 +80,13 @@ const validatePassword = () => {
 const isUsernameValid = computed(() => username.value.trim() !== '');
 const isPasswordValid = computed(() => password.value.trim() !== '');
 
-// const isUsernameValid = computed(() => /^[a-zA-Z0-9_]{3,15}$/.test(username.value.trim()));
-// const isPasswordValid = computed(() => password.value.length >= 8); // minimum 8 characters
-
 const isFormValid = computed(() => isUsernameValid.value && isPasswordValid.value);
-// const getDeviceId = (username) => {
-//   const key = `rty_device_id_${username}`;
-//   let deviceId = localStorage.getItem(key);
-//   if (!deviceId) {
-//     deviceId = crypto.randomUUID(); // or use uuidv4()
-//     localStorage.setItem(key, deviceId);
-//   }
-//   return deviceId;
-// };
 
 const handleLogin = async () => {
   if (!isFormValid.value) {
     toast.add({color:'red',title: t('fill_all_fields')});
     return;
   }
-  // const deviceId = getDeviceId(credentials.Username);
 
   const deviceId = useDeviceId()
 
@@ -117,21 +100,17 @@ const handleLogin = async () => {
       DeviceId: deviceId
     });
 
-    console.log("Success Payload  : ", success)
-
     if (success) {
       router.push('/'); // Redirect to profile page after successful login
       toast.add({ color: 'green', title: t('login_successful') })
-      // You can optionally delay the check
       setTimeout(() => auth.isAuthenticated, 1000);
-      // Retrieve the redirect path, if any
       // const redirectPath = localStorage.getItem('redirectPath') || '/';  // Default to home page if no path saved
       const redirectPath = route.query.next ? decodeURIComponent(route.query.next) : '/'
       await router.push(redirectPath)
-      // Redirect the user to the saved path
       router.push(redirectPath);
     } else {
-      toast.add({ color: 'red', title: t('invalid_username_password') })
+      toast.add({ color: 'red', title: t('Error to login!') })
+      // toast.add({ color: 'red', title: t('invalid_username_password') })
     }
 
     // Check authentication status after login

@@ -1,5 +1,11 @@
+
+const baseURL =
+    process.env.NODE_ENV === 'production'
+      ? 'https://www.nokortechcms.api.riththydragon.site'
+      : 'http://localhost:65532'
 export default {
-    BASE_URL: 'https://your-api-url.com/', // Base URL for the API
+    apiUrl: baseURL,
+    webUrl:'',
     apiPaths: {
       studentEnrollment: {
         list: 'api/student/list', // Path to get the list of students

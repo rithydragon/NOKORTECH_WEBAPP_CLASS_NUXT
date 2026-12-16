@@ -91,17 +91,12 @@ export const useAuthStore = defineStore('auth', {
         async login(credentials) {
             const toast = useToast()
             try {
-                // Clear any existing tokens first
-                // this.clearTokens();
                 const { data, error } = await useHttp('/api/auth/login', {
                     method: 'POST',
                     data: credentials,
-                    // credentials: 'include', // This is crucial
                 })
 
                 if (error) {
-                    console.log("Err------------", error)
-                    // toast.add({color:'red', title:error.Message})
                     return
                 }
 
