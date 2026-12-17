@@ -3,11 +3,11 @@ import str from '../helpers/str';
 import config from '../helpers/config';
 
 export default () => {
-  const gHelper = globalHelper();
+  // const gHelper = globalHelper();
 
   return {
-    str: { ...gHelper.str, ...str },
-    config: { ...gHelper.config, ...config },
-    api: { ...gHelper.api, ...apis }, 
+    str: { ...str },
+    config: { ...config },
+    api: { ...apis }, 
   };
 };

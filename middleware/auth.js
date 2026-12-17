@@ -1,105 +1,45 @@
-import { useAuthStore } from '~/stores/auth'
-const toast = useToast()
-
 // Define route patterns
-const publicRoutes = ['/auths/login', '/auths/register', '/auths/forgot_password'];
+const publicRoutes = ['/auths/login', '/auths/register', '/auths/forgot_password']
 const authRoutes = ['/auths/login', '/auths/register']
 
+function isTokenValid(userData, accessToken) {
+  if (!accessToken) return false
+  if (userData?.expires_at && Date.now() >= Number(userData.expires_at)) return false
+  return true
+}
+
 export default defineNuxtRouteMiddleware(async (to) => {
-  const auth = useAuthStore()
-  const token = useCookie('rty_access_token')?.value || auth.token
+  const userData = useUserData().value
+  console.log("User data middleware ---------- ", userData)
+  const accessToken = useCookie('rty_access_token').value || userData?.access_token
 
   // 1. Allow public routes, but redirect if already authenticated
-  if (publicRoutes.includes(to.path)) {
-    if (auth.isAuthenticated && authRoutes.includes(to.path)) {
-      return navigateTo('/')
+  if (to.meta?.public === true || publicRoutes.includes(to.path)) {
+    if (isTokenValid(userData, accessToken) && authRoutes.includes(to.path)) {
+      return navigateTo('/', { replace: true })
     }
     return
   }
 
-  // 2. Check if token exists
-
-  if (!token) {
-    return handleUnauthorized(to, 'Missing or expired token. Please login again.')
-  }
-
-  // 3. Check authentication state  // by DeepSeek
-  if (!auth.isAuthenticated) {
-    try {
-      // Attempt to refresh or validate the token
-      const refreshed = await auth.refreshToken();
-      if (!refreshed) {
-        return handleUnauthorized(to, 'Session expired. Please login again.');
+  // 2. Check access token; if missing/expired, try refreshing via composables/auth.js (useAuth)
+  if (!isTokenValid(userData, accessToken)) {
+    if (userData?.refresh_token || useCookie('rty_refresh_token')) {
+      const { data, error } = await useAuth()
+      if (error?.value || !data?.value?.access_token) {
+        clearUserData()
+        return handleUnauthorized(to, 'Session expired. Please login again.')
       }
-    } catch (error) {
-      return handleUnauthorized(to, 'Authentication check failed');
+    } else {
+      return handleUnauthorized(to, 'Missing or expired token. Please login again.')
     }
-  }
-
-  // 3. Check if user is still authenticated
-  try {
-    // await auth.verifyToken();
-    const isStillValid = await auth.checkAuthState()
-    if (!isStillValid) {
-      return handleUnauthorized(to, 'Session expired. Please login again.')
-    }
-
-    // 4. Check for role restrictions
-    if (to.meta.requiresRole && !hasRequiredRole(to, auth.user?.role)) {
-      toast.add({ color: 'red', title: 'Access denied: insufficient role' })
-      return navigateTo('/')
-    }
-
-  } catch (error) {
-    console.error('Auth check error:', error)
-    return handleUnauthorized(to, 'Authentication error. Please login again.')
-  }
-
-  // 5. Role-based authorization   // by DeepSeek
-  if (to.meta.requiresRole && !hasRequiredRole(to, auth.user?.role)) {
-    toast.add({ color: 'red', title: 'Insufficient permissions' });
-    return navigateTo(auth.user ? '/' : '/auths/login');
   }
 })
 
 function handleUnauthorized(to, message = 'Unauthorized') {
-  if (process.client) {
-    const toast = useToast()
-    // toast.add({ color: 'red', title: message })
+  if (import.meta.client) {
     console.warn('Unauthorized access:', message)
   }
-
   return navigateTo(`/auths/login?next=${encodeURIComponent(to.fullPath)}`, {
     replace: true,
   })
-
-  // // Clear invalid auth state // by DeepSeek
-  // const auth = useAuthStore();
-  // auth.$reset();
-
-  // // Remove token cookie
-  // const token = useCookie('auth_token');
-  // token.value = null;
-
-  // if (process.client) {
-  //   toast.add({ color: 'red', title: message });
-  // }
-
-  // return navigateTo({
-  //   path: '/auths/login',
-  //   query: { next: to.fullPath }
-  // }, {
-  //   replace: true,
-  //   external: false
-  // });
-}
-
-function hasRequiredRole(to, userRole) {
-  const requiredRole = to.meta?.requiresRole
-  if (!requiredRole) return true
-  if (!userRole) return false
-
-  return Array.isArray(requiredRole)
-    ? requiredRole.includes(userRole)
-    : requiredRole === userRole
 }

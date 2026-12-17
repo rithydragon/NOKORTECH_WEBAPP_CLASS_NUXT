@@ -1,4 +1,4 @@
-export async function useHttp(endpoint, options = {}) {
+export async function useHttp1(endpoint, options = {}) {
   const {
     method = 'GET',
     data = {},
@@ -7,18 +7,9 @@ export async function useHttp(endpoint, options = {}) {
   } = options;
 
   try {
-    // const baseURL =
-    //   process.env.NODE_ENV === 'production'
-    //     ? 'https://www.nokortechcms.api.riththydragon.site'
-    //     : 'http://localhost:65532'
-
-    // Get token from cookies with proper fallback
     const token = useCookie('rty_access_token').value ||
       useCookie('rty_auth_token').value ||
       '';
-
-    // const token = useCookie('rty_access_token').value |
-
     // Prepare headers
     const defaultHeaders = {
       'Content-Type': 'application/json',

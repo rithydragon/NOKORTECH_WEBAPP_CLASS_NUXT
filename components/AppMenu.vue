@@ -1,28 +1,16 @@
 <script setup>
-import { onMounted } from 'vue'
-defineProps({
+const props = defineProps({
+  menu: { type: Array, default: () => [] },
   collapsed: { type: Boolean, default: false },
 })
 
 const route = useRoute()
-const menu = useMenu();
-const menuList = ref([])
-console.log("Menu ===================> ", menu)
-
 const isActive = (href) => route.path.startsWith(href)
-
-onMounted(async () => {
-  menuList.value = menu.value
-});
-
-onUnmounted(() => {
-  menuList.value = []
-})
 </script>
 
 <template>
   <ul class="app-menu">
-    <li v-for="item in menuList" :key="item.id" class="app-menu__item">
+    <li v-for="item in props.menu" :key="item.id" class="app-menu__item">
       <NuxtLink
         :to="localePath(item.href)"
         class="app-menu__link"

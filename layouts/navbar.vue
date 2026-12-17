@@ -37,5 +37,6 @@ const route = useRoute()
   flex: 1;
   overflow-y: auto;
   padding-top: 10px;
+  background-color: var(--color-background);
 }
 </style>

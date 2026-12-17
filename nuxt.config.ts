@@ -1,11 +1,11 @@
 import { version } from "vue";  // Vue version import
-import componentsConfig from "./stores/components.config";  // Your custom component configuration
 import getComponentPaths from "./utils/getComponentPaths";
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',  // Compatibility for future dates
   devtools: { enabled: false },  // Enable Nuxt devtools for development
   ssr: false,
+  // spaLoadingTemplate: true, // in ssr: false only with app/spa-loading-template.html
   // Modules to include in your Nuxt project
   modules: [// Nuxt i18n for internationalization (multi-language support)
     '@nuxtjs/i18n', '@nuxt/ui', '@nuxtjs/tailwindcss'],
@@ -13,9 +13,9 @@ export default defineNuxtConfig({
   // imports: {
   //   dirs: ["./stores/**"],
   // },
-  component: getComponentPaths(),
+  components: getComponentPaths(),
   imports: {
-    dirs: ['stores', 'utils'],
+    dirs: ['stores','composables', 'utils'],
   },
   // Development server configuration
   devServer: {
@@ -27,9 +27,9 @@ export default defineNuxtConfig({
     server: {
       host: '0.0.0.0',
       port: 3001,
-      hmr: {
-        clientPort: 4582
-      },
+      // hmr: {
+      //   clientPort: 4582
+      // },
       fs: {
         strict: true
       }
@@ -38,12 +38,6 @@ export default defineNuxtConfig({
       __DEV__: true
     }
   },
-  // Nuxt project structure settings
-  srcDir: ".",  // Defines the root directory
-  dir: {
-    app: "app",  // Defines the "app" directory for your components, pages, etc.
-  },
-
   image: {
     // Configure your image provider (e.g., Cloudinary, Local, etc.)
     provider: 'static', // Use 'static' for local images
@@ -55,7 +49,6 @@ export default defineNuxtConfig({
   router: {
     middleware: ['auth'], // Apply auth middleware globally
   },
-  // Global CSS files to include in your project
   css: ['./assets/styles/global.scss', './assets/css/tailwind.css'],
 
   // App-related configurations (page transitions, meta tags, etc.)
@@ -63,7 +56,7 @@ export default defineNuxtConfig({
     rootId: 'nokortech',  // Custom root element ID
     rootTag: 'nokortech-main',  // Custom root element tag
     baseUrl: '/',  // Base URL for routing
-    buildAssetsDir: '_nokortech',  // Directory for build assets
+    buildAssetsDir: '/_nuxt/',
     pageTransition: { name: 'page', mode: 'out-in' },  // Page transition animation
     layoutTransition: { name: 'layout', mode: 'out-in' },  // Layout transition animation
     head: {
@@ -104,19 +97,6 @@ export default defineNuxtConfig({
           `,
           type: 'text/javascript'
         },
-        //  {
-        //   src: 'https://www.googletagmanager.com/gtag/js?id=G-RJ3S7CKQ98',
-        //   async: true,
-        // },
-        // {
-        //   children: `
-        //     window.dataLayer = window.dataLayer || [];
-        //     function gtag(){dataLayer.push(arguments);}
-        //     gtag('js', new Date());
-        //     gtag('config', 'G-RJ3S7CKQ98');
-        //   `,
-        //   type: 'text/javascript'
-        // },
         { src: `https://code.jquery.com/jquery-3.7.1.min.js` },
         {
           src: `https://maps.googleapis.com/maps/api/js?key=AIzaSyAHSFxjmOZavhWhhNDP4CXWLEi_bxvx0Rs`,
@@ -125,30 +105,9 @@ export default defineNuxtConfig({
           src: "https://cdn.jsdelivr.net/npm/@easylogic/colorpicker@1.10.5/dist/colorpicker.min.js",
           defer: true,
         },
-        // { src: 'https://cdnjs.cloudflare.com/ajax/libs/jquery-treetable/3.2.0/jquery.treetable.min.js' },
-        // { src: 'https://cdn.jsdelivr.net/npm/jquery-treetable@3.2.0/jquery.treetable.js' },
       ],
     }
   },
-
-  // i18n (Internationalization) Configuration
-  // locale: 'en',  // Default language for your app
-  // i18n: {
-  //   locales: [
-  //     { code: 'en', name: 'English', iso: 'en-US', file: 'en.json' },
-  //     { code: 'km', name: 'Khmer', iso: 'km-KH', file: 'km.json' },
-  //   ],
-  //   lazy: true,  // Lazy load language files
-  //   langDir: 'lang/',  // Directory where language files are stored
-  //   defaultLocale: 'en',  // Set default locale to English
-  //   strategy: 'no_prefix',  // Use no prefix strategy for the language routes
-  //   // strategy: 'prefix_except_default', // or prefix_and_default
-  //   detectBrowserLanguage: {
-  //     useCookie: true,
-  //     cookieKey: 'i18n_redirected',
-  //     redirectOn: 'root'
-  //   }
-  // },
 
   i18n: {
     locales: [
@@ -170,8 +129,8 @@ export default defineNuxtConfig({
         headers: {
           'Access-Control-Allow-Credentials': 'true',
           'Access-Control-Allow-Origin': process.env.NODE_ENV === 'development'
-            ? 'https://www.nokortech.lmsapi.angkordragon.space'
-            : 'https://www.nokortech.lmsapi.angkordragon.space'
+            ? 'https://nokortechclass.app.riththydragon.site'
+            : 'https://nokortechclass.app.riththydragon.site'
         }
       }
     }
@@ -181,8 +140,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       appName: process.env.APP_NAME || 'NOKOR TECH',
-      baseUrl: process.env.BASE_URL || 'https://www.nokortech.lmsapi.angkordragon.space',
-      apiBase: process.env.API_BASE_URL || 'https://www.nokortech.lmsapi.angkordragon.space',  // API base URL
+      baseUrl: process.env.BASE_URL || 'https://nokortechclass.app.riththydragon.site',
+      apiBase: process.env.API_BASE_URL || 'https://nokortechclass.app.riththydragon.site',  // API base URL
       version: version,  // Vue version dynamically injected
       dateFormat: 'MMM dd, YYYY',  // Date format
       timeFormat: 'hh:mm:ss aa',  // Time format
@@ -198,18 +157,8 @@ export default defineNuxtConfig({
     viewer: true,  // Enable the Tailwind CSS viewer (useful for debugging)
   },
 
-  // Color Mode 
-
   colorMode: {
     preference: 'light',  // Default color mode (light/dark)
     fallback: 'light',  // Fallback color mode if no preference is detected
   },
 })
-
-
-
-// Need Help Deciding?
-
-// Want URLs like /en, /km, /en/about → use strategy: 'prefix'
-
-// Want single language routes (no /en, no /km) → use strategy: 'no_prefix', but do not route to /en or /km

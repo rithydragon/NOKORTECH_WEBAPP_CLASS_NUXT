@@ -1,9 +1,11 @@
 export default {
-    userCatch: "oc_user_catch",
-    deviceId: "oc_device_id",
-    dbCode: "oc_database",
+    userCatch: "rty_user_catch",
+    deviceId: "rty_device_id",
+    dbCode: "rty_database",
+    refresh_key:'rty_access_token',
     langCode: "i18n_redirected",
     fbMessagingToken: "fb_messaging_token",
+    basicKey:'gdfsdafreagafsdgdgggggggggggggaseasfeagrtyt7664wtrwgfdu6',
   
     humanResource: {
       employee: {

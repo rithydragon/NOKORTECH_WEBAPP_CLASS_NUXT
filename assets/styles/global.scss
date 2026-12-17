@@ -14,7 +14,7 @@
 html, body {
   font-family: var(--font-400);
   font-weight: 500;
-  background-color: var(--general-bg-color);
+  background-color: var(--color-background);
   color: var(--general-text-color) ;
   font-size: 16px;
   height: 100%;
@@ -22,10 +22,10 @@ html, body {
 }
 
 /* Dark Mode styles */
-body.dark {
-  background-color: var(--general-bg-color);
-  color: var(--general-text-color);
-}
+// body.dark {
+//   background-color: var(--general-bg-color);
+//   color: var(--general-text-color);
+// }
 
 html {
   opacity: 1;

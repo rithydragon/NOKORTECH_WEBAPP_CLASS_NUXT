@@ -3,7 +3,6 @@ import { useAuthStore } from '~/stores/auth'
 
 const route = useRoute()
 const authStore = useAuthStore()
-const menu = useMenu()
 
 const user = ref(null)
 const collapsed = ref(false)
@@ -16,13 +15,17 @@ function toggleCollapsed() {
 }
 
 onMounted(async () => {
-  const stored = localStorage.getItem('sidebarCollapsed')
-  if (stored !== null) collapsed.value = JSON.parse(stored)
+  if (import.meta.client) {
+    try {
+      const stored = localStorage.getItem('sidebarCollapsed')
+      if (stored !== null) collapsed.value = Boolean(JSON.parse(stored))
+    } catch {
+      // ignore malformed localStorage value
+    }
+  }
 
-  if (!authStore.isAuthenticated()) return
+  if (!useUserData().value?.access_token && !useCookie('rty_access_token')) return
 
-  menu.value
-  
   try {
     user.value = await authStore.getUserProfile()
   } catch (error) {
@@ -63,7 +66,7 @@ onMounted(async () => {
 
       <div class="app-sidebar__divider" />
 
-      <AppMenu :collapsed="collapsed" />
+      <AppMenu :menu="menu" :collapsed="collapsed" />
     </nav>
 
     <div class="app-sidebar__footer">
@@ -72,7 +75,7 @@ onMounted(async () => {
   </aside>
 </template>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .app-sidebar {
   --sidebar-w-expanded: 260px;
   --sidebar-w-collapsed: 76px;
@@ -89,6 +92,15 @@ onMounted(async () => {
 
   &.is-collapsed {
     width: var(--sidebar-w-collapsed);
+
+    .app-sidebar__brand {
+      justify-content: center;
+      padding: 16px 10px;
+    }
+
+    .app-sidebar__brand-link {
+      display: none;
+    }
   }
 }
 

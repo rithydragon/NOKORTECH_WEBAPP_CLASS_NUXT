@@ -1,8 +1,8 @@
 
-// composables/useDeviceId.ts
+// composables/getDeviceId.ts
 import { v4 as uuidv4 } from 'uuid';
 
-export const useDeviceId = () => {
+export const getDeviceId = () => {
   const DEVICE_KEY = 'rty_device_id';
   
   // Check if the deviceId is available in cookies
@@ -46,10 +46,10 @@ function getCookie(name: string): string | null {
   return null;
 }
 
-// // composables/useDeviceId.ts
+// // composables/getDeviceId.ts
 // import { v4 as uuidv4 } from 'uuid'
 
-// export const useDeviceId = () => {
+// export const getDeviceId = () => {
 //   const DEVICE_KEY = 'rty_device_id'
   
 //   // Check if the deviceId is available in cookies
