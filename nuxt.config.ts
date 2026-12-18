@@ -118,7 +118,7 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
     // langDir: resolve(__dirname, 'lang'), // ✅ Absolute path This should be relative to the project root
     langDir: 'lang', // <--- This should be relative to the project root
-    strategy: 'no_prefix',  // This avoids issues with the default prefix strategy
+    strategy: 'prefix_except_default',
     // strategy: 'prefix',  // ⬅️ Change this
   },
   // If using Nitro server
