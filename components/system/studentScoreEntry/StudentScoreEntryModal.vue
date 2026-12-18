@@ -239,8 +239,8 @@ const isModalOpenScore = ref(false);
 const isModalOpenScoreDetail = ref(false);
 const studentData = ref(null);
 const isLoading = ref(false)
-
 const toast = useToast()
+
 defineProps({
     isModalOpen: Boolean,
     modalMode: String,
@@ -344,10 +344,11 @@ const btnAction = [
 const fetchTeachings = async () => {
     try {
         isLoading.value = true;
-        const { data } = await useHttp("/api/student/list", {
+        const { data,error } = await useHttp("/api/student/list", {
             method: 'POST'
         });
-        studentScoreResult.value = data
+        if(error.value) throw error.value
+        studentScoreResult.value = data.value
         // // Ensure data is an array before mapping
         // const resultData = Array.isArray(data) ? data : [];
         
@@ -366,7 +367,7 @@ const fetchTeachings = async () => {
         // }));
         
     } catch (error) {
-        console.log("Error fetching data:", error);
+      toast.add({title:error?.Message || 'Error get data'})
     } finally {
         isLoading.value = false;
     }

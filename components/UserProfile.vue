@@ -11,7 +11,7 @@
         :src="user?.ImagePath"
         :gender="user?.Gender"
         :active="user?.IsActive"
-        size="32"
+        size="25"
       />
     </button>
 
@@ -188,22 +188,12 @@ onBeforeUnmount(() => {
   align-items: center;
 }
 
-.avatar-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--color-border);
-  background: var(--bg-wrapper);
-  cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.15s ease;
-
-  &:hover {
-    border-color: var(--primary-color);
-    transform: scale(1.03);
-  }
-}
+// .avatar-trigger {
+//   display: inline-flex;
+//   align-items: center;
+//   justify-content: center;
+//   cursor: pointer;
+// }
 
 .profile-dropdown {
   position: absolute;

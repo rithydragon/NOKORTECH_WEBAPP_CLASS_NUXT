@@ -1,764 +1,503 @@
 <template>
-    <RTPageWrapper>
-        <RTYHead :title="$t('home_page')" description="Welcome to our website" :keywords="['website', 'nuxt']" />
-        <h2 class="text-lg font-semibold">{{ $t('teaching') }}</h2>
-        <div class="rty-card p-4 rounded-lg shadow mt-4">
+  <RTPageWrapper>
+    <RTYHead
+      :title="$t('home_page')"
+      description="Welcome to our website"
+      :keywords="['website', 'nuxt']"
+    />
 
-            <button @click="reloadTeachingList">Reload</button>
-            <div class="form-header">
-                <select v-model="filters.Room" class="form-select">
-                    <option value="">{{ $t('select_room') }}</option>
-                    <option v-for="room in roomList" :key="room.ID" :value="room.ID">
-                    {{ room.ROOM_NAME }}
-                    </option>
-                </select>
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-semibold">{{ $t('teaching') }}</h2>
+        <p class="text-sm text-muted">
+          {{ teachingList.length }} {{ $t('record') }}
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <RBtn
+          icon="i-lucide-refresh-cw"
+          color="neutral"
+          variant="outline"
+          :loading="isLoading"
+          @click="reloadTeachingList"
+        >
+          {{ $t('reload') }}
+        </RBtn>
+        <RBtn icon="i-lucide-plus" @click="openForm()">
+          {{ $t('add') }}
+        </RBtn>
+      </div>
+    </div>
 
-                <select v-model="filters.Time" class="form-select">
-                    <option value="">{{ $t('select_time') }}</option>
-                    <option v-for="time in timeList" :key="time.ID" :value="time.ID">
-                    {{ time.TIME_SLOT }}
-                    </option>
-                </select>
+    <!-- Filters -->
+    <section class="rty-card filter-card mt-4">
+      <USelect
+        v-for="f in filterFields"
+        :key="f.key"
+        v-model="filters[f.key]"
+        :items="f.items.value"
+        :placeholder="f.placeholder"
+        class="w-full"
+      />
+      <RBtn
+        icon="i-lucide-x"
+        color="neutral"
+        variant="ghost"
+        :disabled="!activeFilters"
+        @click="resetFilters"
+      >
+        {{ $t('reset') }}
+      </RBtn>
+    </section>
 
-                <select v-model="filters.Course" class="form-select">
-                    <option value="">{{ $t('select_course') }}</option>
-                    <option
-                    v-for="course in courseList"
-                    :key="course.Id"
-                    :value="course.Id"
-                    >
-                    {{ tBy({ en: course.Title, km: course.EnglishTitle }) }}
-                    </option>
-                </select>
-            </div>
+    <!-- Table -->
+    <section class="rty-card mt-4">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th v-for="c in columns" :key="c">{{ $t(c) }}</th>
+              <th class="text-right">{{ $t('action') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-if="isLoading">
+              <tr v-for="n in 5" :key="n">
+                <td v-for="c in columns.length + 1" :key="c">
+                  <USkeleton class="h-4 w-full" />
+                </td>
+              </tr>
+            </template>
 
-            <UProgress v-if="isLoading" size="sm" color="primary" orientation="horizontal" />
-            <table v-else class="w-full border-collapse border mt-4">
-                <thead>
-                    <tr class="rty-card text-left">
-                        <th class="border p-2">{{ $t('subject') }}</th>
-                        <th class="border p-2">{{ $t('room') }}</th>
-                        <th class="border p-2">{{ $t('batch') }}</th>
-                        <th class="border p-2">{{ $t('time') }}</th>
-                        <th class="border p-2">{{ $t('year') }}</th>
-                        <th class="border p-2">{{ $t('semester') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-if="teachingList?.length" v-for="(item, index) in teachingList" :key="index"
-                        class="text-left">
-                        <td class="border p-2">{{ item.CourseTitle }}</td>
-                        <td class="border p-2">{{ item.RoomName }}</td>
-                        <td class="border p-2">{{ tBy({ en: item.BatchEnglishName, km: item.BatchName }) }}</td>
-                        <td class="border p-2">{{ item.Duration }}</td>
-                        <td class="border p-2">{{ tBy({ en: item.AcademicEnglishName, km: item.AcademicName }) }}</td>
-                        <td class="border p-2">{{ item.SemesterName }}</td>
-                    </tr>
-                    <tr v-else class="w-full">
-                        <td colspan="6" class="text-center p-4">
-                            <SpinningLoading v-if="isLoading" class="" />
+            <template v-else-if="teachingList.length">
+              <tr v-for="(item, i) in teachingList" :key="item.Id ?? i">
+                <td class="font-medium">{{ item.CourseTitle }}</td>
+                <td>
+                  <UBadge
+                    color="neutral"
+                    variant="outline"
+                    :label="item.RoomName"
+                  />
+                </td>
+                <td>
+                  {{ tBy({ en: item.BatchEnglishName, km: item.BatchName }) }}
+                </td>
+                <td>{{ item.Duration }}</td>
+                <td>
+                  {{ tBy({
+                    en: item.AcademicEnglishName,
+                    km: item.AcademicName,
+                  }) }}
+                </td>
+                <td>{{ item.SemesterName }}</td>
+                <td>
+                  <div class="flex justify-end gap-1">
+                    <RBtn
+                      icon="i-lucide-pencil"
+                      color="neutral"
+                      variant="ghost"
+                      size="sm"
+                      @click="openForm(item)"
+                    />
+                    <RBtn
+                      icon="i-lucide-trash-2"
+                      color="error"
+                      variant="ghost"
+                      size="sm"
+                      @click="askDelete(item)"
+                    />
+                  </div>
+                </td>
+              </tr>
+            </template>
 
-                            <div v-else class="no-data flex gap-2 items-center">
-                                <i class="ri-database-2-fill"></i>
-                                <span>{{ $t('no_data') }}</span>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <tr v-else>
+              <td :colspan="columns.length + 1">
+                <div class="empty-state">
+                  <RIcon name="i-lucide-database" class="size-8" />
+                  <span>{{ $t('no_data') }}</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Original actions -->
+    <div class="mt-4 flex flex-wrap justify-center gap-2">
+      <RBtn
+        v-for="a in actions"
+        :key="a.key"
+        :icon="a.icon"
+        color="neutral"
+        variant="ghost"
+        @click="openModal(a.key, $t(a.label))"
+      >
+        {{ $t(a.label) }}
+      </RBtn>
+    </div>
+
+    <!-- Create / Edit -->
+    <UModal
+      v-model:open="formOpen"
+      :title="form.Id ? $t('edit') : $t('add')"
+    >
+      <template #body>
+        <div class="grid gap-4">
+          <UFormField
+            v-for="f in filterFields"
+            :key="f.key"
+            :label="f.label"
+            required
+          >
+            <USelect
+              v-model="form[f.key]"
+              :items="f.items.value"
+              :placeholder="f.placeholder"
+              class="w-full"
+            />
+          </UFormField>
         </div>
-        <div class="p-2 flex justify-center gap-2">
-            <button @click="openModalSSRCD($t('score_entry'))" class="bg-yellow-300 px-2 py-1 rounded">{{
-                $t('score_entry') }}</button>
-            <!-- <button @click="openModalSL($t('student_list'))" class="bg-blue-400 text-white px-2 py-1 rounded">{{
-                $t('student_list') }}</button> -->
-            <button @click="openModalSATT($t('attendance_entry'))" class="bg-gray-300 px-2 py-1 rounded">{{
-                $t('attendance_entry') }}</button>
-            <button @click="openModalTimeRCD($t('time_record'))" class="bg-gray-300 px-2 py-1 rounded">{{
-                $t('time_record') }}</button>
-            <!-- <button @click="openModalACH($t('archive'))" class="bg-red-400 text-white px-2 py-1 rounded">{{
-                $t('archive') }}</button> -->
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <RBtn color="neutral" variant="outline" @click="formOpen = false">
+            {{ $t('cancel') }}
+          </RBtn>
+          <RBtn
+            icon="i-lucide-save"
+            :loading="isSaving"
+            :disabled="!canSave"
+            @click="saveForm"
+          >
+            {{ $t('save') }}
+          </RBtn>
         </div>
-    </RTPageWrapper>
-    <SystemStudentScoreEntryModal v-if="isModalOpenStudentScoreRecord" v-model="isModalOpenStudentScoreRecord" :isModalOpen="isModalOpenStudentScoreRecord"
-        :modalMode="modalMode" :modalData="modalData" :confirmMessage="'Are you sure?'"
-        @close="isModalOpenStudentScoreRecord = false" @save="handleSave" />
-    <SystemStudentListModal v-if="isModalOpenStudentList" :isModalOpen="isModalOpenStudentList" :modalMode="modalMode" :modalData="modalData"
-        :confirmMessage="'Are you sure?'" @close="isModalOpenStudentList = false" />
-    <SystemStudentAttendanceModal v-if="isModalOpenStudentAttendance" :isModalOpen="isModalOpenStudentAttendance" :modalMode="modalMode"
-        :modalData="modalData" :confirmMessage="'Are you sure?'" @close="isModalOpenStudentAttendance = false" />
-    <SystemTimeScheduleModal v-if="isModalOpenTimeSchedule" :isModalOpen="isModalOpenTimeSchedule" :modalMode="modalMode" :modalData="modalData"
-        :confirmMessage="'Are you sure?'" @close="isModalOpenTimeSchedule = false" />
-    <!-- <SystemArchiveModal v-if="isModalOpenStudentArchive" :isModalOpen="isModalOpenStudentArchive" :modalMode="modalMode" :modalData="modalData"
-        :confirmMessage="'Are you sure?'" @close="isModalOpenStudentArchive = false" /> -->
+      </template>
+    </UModal>
+
+    <!-- Delete confirm -->
+    <UModal
+      v-model:open="deleteOpen"
+      :title="$t('delete')"
+      :description="confirmMessage"
+    >
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <RBtn color="neutral" variant="outline" @click="deleteOpen = false">
+            {{ $t('cancel') }}
+          </RBtn>
+          <RBtn
+            color="error"
+            icon="i-lucide-trash-2"
+            :loading="isSaving"
+            @click="confirmDelete"
+          >
+            {{ $t('delete') }}
+          </RBtn>
+        </div>
+      </template>
+    </UModal>
+
+    <!-- Original modals -->
+    <StudentScoreEntryModal
+      v-if="modals.score"
+      v-model="modals.score"
+      :isModalOpen="modals.score"
+      :modalMode="modalMode"
+      :modalData="modalData"
+      :confirmMessage="confirmMessage"
+      @close="modals.score = false"
+      @save="handleSave"
+    />
+    <StudentListModal
+      v-if="modals.list"
+      :isModalOpen="modals.list"
+      :modalMode="modalMode"
+      :modalData="modalData"
+      :confirmMessage="confirmMessage"
+      @close="modals.list = false"
+    />
+    <StudentAttendanceModal
+      v-if="modals.attendance"
+      :isModalOpen="modals.attendance"
+      :modalMode="modalMode"
+      :modalData="modalData"
+      :confirmMessage="confirmMessage"
+      @close="modals.attendance = false"
+    />
+    <TimeScheduleModal
+      v-if="modals.time"
+      :isModalOpen="modals.time"
+      :modalMode="modalMode"
+      :modalData="modalData"
+      :confirmMessage="confirmMessage"
+      @close="modals.time = false"
+    />
+  </RTPageWrapper>
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue';
+definePageMeta({
+  layout: 'navbar',
+  middleware: 'auth',
+  pageTitle: 'RITHTHY',
+})
 
-// Modal states
-const isModalOpenStudentList = ref(false);
-const isModalOpenStudentScoreRecord = ref(false);
-const isModalOpenStudentAttendance = ref(false);
-const isModalOpenTimeSchedule = ref(false);
-const isModalOpenStudentArchive = ref(false);
+const { t } = useI18n()
+const toast = useToast()
 
-const roomId = ref(null)
-const courseId = ref(null)
-const timeId = ref(null)
-
+// ---------- State ----------
+const isLoading = ref(false)
+const isSaving = ref(false)
 const teachingList = ref([])
-const courseList = ref([]);
-const isLoading = ref(false);
+const courseList = ref([])
 const roomList = ref([])
 const timeList = ref([])
 
-// Filters
-const filters = reactive({
-    Course: "",
-    Room: "",
-    Time: "",
-    
-});
+const filters = reactive({ Room: null, Time: null, Course: null })
 
-const reloadTeachingList = async () => {
-    isLoading.value = true
-    try {
-        await teachingData()
-    } catch (error) {
-        console.log('Failed to fetch teaching list:', error)
-    } finally {
-        isLoading.value = false
-    }
-}
+const columns = [
+  'subject', 'room', 'batch', 'time', 'year', 'semester',
+]
 
-// Fetch teaching data function
+const actions = [
+  { key: 'score', label: 'score_entry', icon: 'i-lucide-pencil-line' },
+  { key: 'attendance', label: 'attendance_entry', icon: 'i-lucide-user-check' },
+  { key: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' },
+]
+
+// ---------- Select options (original fields) ----------
+const toItems = (list, valueKey, labelFn) =>
+  computed(() =>
+    (list.value ?? []).map((x) => ({
+      value: x[valueKey],
+      label: labelFn(x),
+    })),
+  )
+
+const filterFields = [
+  {
+    key: 'Room',
+    label: t('room'),
+    placeholder: t('select_room'),
+    items: toItems(roomList, 'ID', (x) => x.ROOM_NAME),
+  },
+  {
+    key: 'Time',
+    label: t('time'),
+    placeholder: t('select_time'),
+    items: toItems(timeList, 'ID', (x) => x.TIME_SLOT),
+  },
+  {
+    key: 'Course',
+    label: t('subject'),
+    placeholder: t('select_course'),
+    items: toItems(courseList, 'Id', (x) =>
+      tBy({ en: x.Title, km: x.EnglishTitle }),
+    ),
+  },
+]
+
+const activeFilters = computed(
+  () => Object.values(filters).filter(Boolean).length,
+)
+
+// ---------- Read (original flow) ----------
 async function teachingData() {
-    isLoading.value = true;
-
-    try {
-        const { data, error } = await useHttp('/api/teaching/list', {
-            method: 'POST',
-            data: {
-                Room: filters.Room || null,
-                Time: filters.Time || null,
-                Course: filters.Course || null,
-            },
-        });
-        if (error) {
-            throw new Error(error.message || 'Failed to fetch teaching data');
-        }
-        if (data.length === 0) {
-            console.log('No data returned from API');
-            teachingList.value = [];
-            return;
-        }
-
-        if (data) {
-            teachingList.value = data
-        }
-
-    } catch (err) {
-        console.log('Error fetching teaching data:', err);
-        teachingList.value = []; // Reset on error
-        throw err;
-    } finally {
-        isLoading.value = false;
-    }
+  isLoading.value = true
+  try {
+    const { data, error } = await useHttp('/api/teaching/list', {
+      method: 'POST',
+      data: {
+        Room: filters.Room || null,
+        Time: filters.Time || null,
+        Course: filters.Course || null,
+      },
+    })
+    if (error.value) throw error.value
+    teachingList.value = data.value ?? []
+  } catch (err) {
+    teachingList.value = []
+    console.log('Failed to fetch teaching list:', err)
+  } finally {
+    isLoading.value = false
+  }
 }
 
-// Fetch course data function
-async function fetchCourseData() {
-    try {
-        const { data, error } = await useHttp('/api/course/list', { method: 'POST' });
+const reloadTeachingList = teachingData
 
-        if (error) {
-            console.log('❌ Error fetching courses:', error);
-            return;
-        }
-
-        if (data) {
-            courseList.value = data;
-        } else {
-            console.warn('⚠️ No courses returned from API.');
-            course.value = [];
-        }
-    } catch (err) {
-        console.log('❗Unexpected error fetching courses:', err);
-    }
+async function fetchList(url, target, options = {}) {
+  try {
+    const { data, error } = await useHttp(url, options)
+    if (error.value) throw error.value
+    target.value = data.value ?? []
+  } catch (err) {
+    console.log(`Unexpected error fetching ${url}:`, err)
+  }
 }
 
-
-// Fetching Room Data in Nuxt 3 Component
-async function fetchRoomData() {
-    try {
-        const { data, error } = await useHttp('/api/room/list');
-        if (error) {
-            console.log('Error fetching rooms:', error);
-        }
-        roomList.value = data
-    } catch (err) {
-        console.log('Unexpected error fetching rooms:', err);
-    }
-}
-
-// Fetching Time Data in Nuxt 3 Component
-async function fetchTimeData() {
-    try {
-        const { data, error } = await useHttp('/api/time/list');
-        if (error) {
-            console.log('Error fetching time slots:', error);
-        }
-        timeList.value = data
-    } catch (err) {
-        console.log('Unexpected error fetching time slots:', err);
-    }
-}
-
-// Initialize component
-onMounted(async () => {
-  await Promise.all([
-    teachingData(),
-    fetchCourseData(),
-    fetchRoomData(),
-    fetchTimeData()
-  ])
-});
-
-// ✅ Reset filter function
 const resetFilters = () => {
-    roomId.value = null
-    courseId.value = null
-    timeId.value = null
-    reloadTeachingList()
+  filters.Room = null
+  filters.Time = null
+  filters.Course = null
 }
 
-// Use watch() for auto-reload:
-watch([roomId, courseId, timeId], () => {
-    reloadTeachingList()
+watch(filters, teachingData)
+
+onMounted(() =>
+  Promise.all([
+    teachingData(),
+    fetchList('/api/course/list', courseList, { method: 'POST' }),
+    fetchList('/api/room/list', roomList),
+    fetchList('/api/time/list', timeList),
+  ]),
+)
+
+// ---------- Create / Update ----------
+const formOpen = ref(false)
+const emptyForm = () => ({
+  Id: null, Room: null, Time: null, Course: null,
 })
+const form = reactive(emptyForm())
 
+const canSave = computed(
+  () => form.Room && form.Time && form.Course,
+)
 
-watch(
-    () => [filters.Room, filters.Time, filters.Course],
-    () => {
-        teachingData(); // Call API when any filter changes
-    }
-);
+function openForm(item) {
+  Object.assign(form, emptyForm())
+  if (item) {
+    Object.assign(form, {
+      Id: item.Id,
+      Room: item.RoomId ?? item.Room,
+      Time: item.TimeId ?? item.Time,
+      Course: item.CourseId ?? item.Course,
+    })
+  }
+  formOpen.value = true
+}
 
+async function mutate(url, payload, okMessage) {
+  isSaving.value = true
+  try {
+    const { error } = await useHttp(url, {
+      method: 'POST',
+      data: payload,
+    })
+    if (error.value) throw error.value
+    toast.add({ title: okMessage, color: 'success' })
+    await teachingData()
+    return true
+  } catch (err) {
+    console.log(`Request failed ${url}:`, err)
+    toast.add({ title: t('something_went_wrong'), color: 'error' })
+    return false
+  } finally {
+    isSaving.value = false
+  }
+}
 
-// Modal logic
-const isModalOpen = ref(false);
-const modalMode = ref('');
-const modalData = ref({});
+async function saveForm() {
+  if (!canSave.value) return
+  const url = form.Id
+    ? '/api/teaching/update'
+    : '/api/teaching/create'
+  const ok = await mutate(url, { ...form }, t('saved'))
+  if (ok) formOpen.value = false
+}
 
-const openModal = (mode) => {
-    modalMode.value = mode;
-    isModalOpen.value = true;
-};
+// ---------- Delete ----------
+const deleteOpen = ref(false)
+const deleteTarget = ref(null)
 
-const openModalSL = (mode) => {
-    console.log(mode)
-    modalMode.value = mode;
-    isModalOpenStudentList.value = true;
-};
+function askDelete(item) {
+  deleteTarget.value = item
+  deleteOpen.value = true
+}
 
-const openModalSSRCD = (mode) => {
-    console.log(mode)
-    modalMode.value = mode;
-    isModalOpenStudentScoreRecord.value = true;
-};
+async function confirmDelete() {
+  const ok = await mutate(
+    '/api/teaching/delete',
+    { Id: deleteTarget.value.Id },
+    t('deleted'),
+  )
+  if (ok) deleteOpen.value = false
+}
 
-const openModalSATT = (mode) => {
-    console.log(mode)
-    modalMode.value = mode;
-    isModalOpenStudentAttendance.value = true;
-};
+// ---------- Original modals ----------
+const modals = reactive({
+  score: false,
+  list: false,
+  attendance: false,
+  time: false,
+})
+const modalMode = ref('')
+const modalData = ref({})
+const confirmMessage = 'Are you sure?'
 
-const openModalACH = (mode) => {
-    console.log(mode)
-    modalMode.value = mode;
-    isModalOpenStudentArchive.value = true;
-};
-
-const openModalTimeRCD = (mode) => {
-    console.log(mode)
-    modalMode.value = mode;
-    isModalOpenTimeSchedule.value = true;
-};
+const openModal = (key, mode) => {
+  modalMode.value = mode
+  modals[key] = true
+}
 
 const handleSave = (data) => {
-    console.log("Saving data:", data);
-    isModalOpen.value = false;
-};
-
-
-definePageMeta({
-    layout: 'navbar',
-    middleware: 'auth',
-    pageTitle: 'RITHTHY'
-    // requiresRole: ['SysAdmin'] // optional
-});
-const localData = [
-    {
-        "Id": 112,
-        "Code": "CLS1001",
-        "Room": "Room A101",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "08:00 AM - 10:00 AM",
-        "Schedule": "Mon-Wed-Fri",
-        "MaxEnrollment": 30,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "MUSIC201",
-        "CourseTitle": "Music Theory",
-        "CourseTitleEnglish": "Music Theory",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 113,
-        "Code": "CLS1002",
-        "Room": "Room A102",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "10:00 AM - 12:00 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 25,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "BIO301",
-        "CourseTitle": "Biology Advanced",
-        "CourseTitleEnglish": "Biology Advanced",
-        "CourseStatus": "inactive",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 114,
-        "Code": "CLS1003",
-        "Room": "Room B201",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "01:00 PM - 03:00 PM",
-        "Schedule": "Mon-Wed",
-        "MaxEnrollment": 35,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "PHYS101",
-        "CourseTitle": "Physics Fundamentals",
-        "CourseTitleEnglish": "Physics Fundamentals",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 115,
-        "Code": "CLS1004",
-        "Room": "Room B202",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "03:00 PM - 05:00 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 40,
-        "Status": "Disable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "BIO301",
-        "CourseTitle": "Biology Advanced",
-        "CourseTitleEnglish": "Biology Advanced",
-        "CourseStatus": "inactive",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 116,
-        "Code": "CLS1005",
-        "Room": "Room C301",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "09:00 AM - 11:00 AM",
-        "Schedule": "Mon-Fri",
-        "MaxEnrollment": 30,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "CHEM101",
-        "CourseTitle": "Intro to Chemistry",
-        "CourseTitleEnglish": "Intro to Chemistry",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 117,
-        "Code": "CLS1006",
-        "Room": "Room C302",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "02:00 PM - 04:00 PM",
-        "Schedule": "Wed-Fri",
-        "MaxEnrollment": 20,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "ENG102",
-        "CourseTitle": "English Grammar",
-        "CourseTitleEnglish": "English Grammar",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 118,
-        "Code": "CLS1007",
-        "Room": "Room D101",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "08:30 AM - 10:30 AM",
-        "Schedule": "Mon-Wed-Fri",
-        "MaxEnrollment": 50,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "HIST201",
-        "CourseTitle": "World History",
-        "CourseTitleEnglish": "World History",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 119,
-        "Code": "CLS1008",
-        "Room": "Room D102",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "11:00 AM - 01:00 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 45,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "ECON301",
-        "CourseTitle": "Macroeconomics",
-        "CourseTitleEnglish": "Macroeconomics",
-        "CourseStatus": "inactive",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 120,
-        "Code": "CLS1009",
-        "Room": "Room E201",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "01:30 PM - 03:30 PM",
-        "Schedule": "Mon-Wed",
-        "MaxEnrollment": 30,
-        "Status": "Disable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "ART101",
-        "CourseTitle": "Introduction to Art",
-        "CourseTitleEnglish": "Introduction to Art",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 121,
-        "Code": "CLS1010",
-        "Room": "Room E202",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "03:00 PM - 05:00 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 40,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "MUSIC201",
-        "CourseTitle": "Music Theory",
-        "CourseTitleEnglish": "Music Theory",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 122,
-        "Code": "CLS1011",
-        "Room": "Room F301",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "07:30 AM - 09:30 AM",
-        "Schedule": "Mon-Fri",
-        "MaxEnrollment": 35,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "BIO301",
-        "CourseTitle": "Biology Advanced",
-        "CourseTitleEnglish": "Biology Advanced",
-        "CourseStatus": "inactive",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 123,
-        "Code": "CLS1012",
-        "Room": "Room F302",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "09:30 AM - 11:30 AM",
-        "Schedule": "Wed-Fri",
-        "MaxEnrollment": 20,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "MATH201",
-        "CourseTitle": "Advanced Mathematics",
-        "CourseTitleEnglish": "Advanced Mathematics",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 124,
-        "Code": "CLS1013",
-        "Room": "Room G101",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "10:30 AM - 12:30 PM",
-        "Schedule": "Mon-Wed-Fri",
-        "MaxEnrollment": 25,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "HIST201",
-        "CourseTitle": "World History",
-        "CourseTitleEnglish": "World History",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 125,
-        "Code": "CLS1014",
-        "Room": "Room G102",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "12:30 PM - 02:30 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 30,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "ART101",
-        "CourseTitle": "Introduction to Art",
-        "CourseTitleEnglish": "Introduction to Art",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 126,
-        "Code": "CLS1015",
-        "Room": "Room H201",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "02:30 PM - 04:30 PM",
-        "Schedule": "Mon-Wed",
-        "MaxEnrollment": 45,
-        "Status": "Disable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "MATH201",
-        "CourseTitle": "Advanced Mathematics",
-        "CourseTitleEnglish": "Advanced Mathematics",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 127,
-        "Code": "CLS1016",
-        "Room": "Room H202",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "03:00 PM - 05:00 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 40,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "CS101",
-        "CourseTitle": "Computer Science Basics",
-        "CourseTitleEnglish": "Computer Science Basics",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 128,
-        "Code": "CLS1017",
-        "Room": "Room I301",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "08:00 AM - 10:00 AM",
-        "Schedule": "Mon-Fri",
-        "MaxEnrollment": 30,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "BIO301",
-        "CourseTitle": "Biology Advanced",
-        "CourseTitleEnglish": "Biology Advanced",
-        "CourseStatus": "inactive",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 129,
-        "Code": "CLS1018",
-        "Room": "Room I302",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "10:00 AM - 12:00 PM",
-        "Schedule": "Wed-Fri",
-        "MaxEnrollment": 25,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "PHYS101",
-        "CourseTitle": "Physics Fundamentals",
-        "CourseTitleEnglish": "Physics Fundamentals",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 130,
-        "Code": "CLS1019",
-        "Room": "Room J101",
-        "Semester": 1,
-        "Year": "2025",
-        "Time": "01:00 PM - 03:00 PM",
-        "Schedule": "Mon-Wed-Fri",
-        "MaxEnrollment": 35,
-        "Status": "Enable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "HIST201",
-        "CourseTitle": "World History",
-        "CourseTitleEnglish": "World History",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    },
-    {
-        "Id": 131,
-        "Code": "CLS1020",
-        "Room": "Room J102",
-        "Semester": 2,
-        "Year": "2025",
-        "Time": "03:00 PM - 05:00 PM",
-        "Schedule": "Tue-Thu",
-        "MaxEnrollment": 40,
-        "Status": "Disable",
-        "CreatedDate": "2025-03-01T10:41:50.000Z",
-        "UpdatedDate": "2025-03-01T10:41:50.000Z",
-        "CourseCode": "ENG102",
-        "CourseTitle": "English Grammar",
-        "CourseTitleEnglish": "English Grammar",
-        "CourseStatus": "active",
-        "InstructorName": "ប៉ុណ្ណា សេន",
-        "InstructorNameEnglish": "ប៉ុណ្ណា សេន",
-        "CreatedBy": "សុខ លី"
-    }
-]
+  console.log('Saving data:', data)
+  modals.score = false
+}
 </script>
 
 <style lang="scss" scoped>
 @use "@/assets/styles/rtytable.scss" as rtytable;
 
-.no-data {
-    color: var(--secondary-color) !important;
-}
-
-th,
-td {
-    text-align: left;
-}
-
-
-// Example: styles/form.scss (or your component's <style lang="scss"> section)
-.form-header {
+.filter-card {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 0.75rem;
 
-  .form-select {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid #d1d5db; // light gray border
-    border-radius: 0.5rem;
-    background-color: #fff;
-    font-size: 1rem;
-    color: #111827; // dark gray text
-    transition: all 0.2s ease-in-out;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' fill='none' stroke='%236366f1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' class='feather feather-chevron-down' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 1rem center;
-    background-size: 1rem;
-
-    &:hover {
-      border-color: #6366f1; // indigo
-    }
-
-    &:focus {
-      outline: none;
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-    }
-
-    option {
-      padding: 0.5rem;
-      background-color: #fff;
-      color: #111827;
-
-      &:hover {
-        background-color: #f3f4f6; // gray-100 (limited effect on native select)
-      }
-    }
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
   }
 }
 
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
 
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--ui-text-muted);
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--ui-border);
+    transition: background 0.15s;
+
+    &:last-child { border-bottom: 0; }
+    &:hover { background: var(--ui-bg-elevated); }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 0;
+  color: var(--ui-text-muted);
+}
 </style>

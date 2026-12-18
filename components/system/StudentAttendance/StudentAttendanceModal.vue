@@ -349,21 +349,26 @@ onMounted(async () => {
 });
 
 async function fetchStudents() {
-  const { data, error } = await useHttp('/api/student/list', {
-    method: 'POST'
-  });
-  studentList.value = data
+  try{
+    const { data, error } = await useHttp('/api/student/list', {
+      method: 'POST'
+    });
+    if(error.value) throw error.value
+    studentList.value = data.value
+  }catch(err){
+    toast.add({ title: err?.Message || "Error get data"})
+  }
 }
 
 async function fetchAttendanceTypes() {
-  const { data, error } = await useHttp('/api/attendance_type/list', {
-    method: 'POST',
-  });
-
-  if (data) {
+  try{
+    const { data, error } = await useHttp('/api/attendance_type/list', {
+      method: 'POST',
+    });
+    if(error.value) throw error.value
     attendanceTypes.value = data;
-  } else {
-    console.log("Failed to fetch attendance types:", error);
+  }catch(e){
+    toast.add({title: e?.Message || "Error get data"})
   }
 }
 

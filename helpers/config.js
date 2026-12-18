@@ -1,7 +1,7 @@
 
 const baseURL =
     process.env.NODE_ENV === 'production'
-      ? 'https://www.nokortechcms.api.riththydragon.site'
+      ? 'https://nokortechcms.api.riththydragon.site'
       : 'http://localhost:65532'
 export default {
     apiUrl: baseURL,

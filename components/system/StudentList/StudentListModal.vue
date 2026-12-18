@@ -141,7 +141,15 @@ const selectedStudentId = ref(null);
 const students = ref({})
 const userData = ref({})
 const isLoading = ref(false)
+const toast = useToast()
 
+defineProps({
+    isModalOpen: Boolean,
+    modalMode: String,
+    modalData: Object,
+    confirmMessage: String,
+});
+const emit = defineEmits(["close", "submit", "confirm"]);
 
 const btnAction = [
   { label: t('view'), type: 'view', icon: 'view', disabled: false },
@@ -156,17 +164,18 @@ const genderStatus = (d) => {
     return d == 'Female' ? 'female' : 'male'
 }
 const studentData = async () => {
-    isLoading.value = true
+  isLoading.value = true
+  try{
     const { data, error } = await useHttp('/api/student/list',{
         method:'POST'
     });
-
-  if (error) {
-    console.log('Error fetching data:', error);
-  } else {
-    students.value = data;
+    if (error.value) throw error.value 
+    else students.value = data.value;
+    isLoading.value = false
+  }catch(e){
+    toast.add({title:e?.Message || 'Error get data'})
+    isLoading.value = false
   }
-  isLoading.value = false
 };
 
 function viewScore(data,studentId){
@@ -182,19 +191,9 @@ async function reloadData() {
     isModalOpenScore.value = true;
   };
 
-const toast = useToast()
-defineProps({
-    isModalOpen: Boolean,
-    modalMode: String,
-    modalData: Object,
-    confirmMessage: String,
-});
-
-
 function exportExcel(a) {
     console.log(a)
 }
-
 
 const actionList = [
   { type: 'view', size: 'medium' },
@@ -212,7 +211,6 @@ function view(studentId){
     isModalOpenScore.value = true;
 };
 
-const emit = defineEmits(["close", "submit", "confirm"]);
 
 // Methods for handling events
 const closeModal = () => emit("close");
