@@ -106,16 +106,6 @@
         @update:per-page="handlePageSizeChange"
       />
   </div>
-    
-
-    <!-- Pagination Component -->
-    <!-- <RTYPagination 
-    v-if="options?.pagination !== false" 
-    v-model:current-page="currentPage" 
-    v-model:per-page="pageSize"
-      :total-items="filteredData?.length" 
-      :per-page-options="options?.pageSizeOptions || [10, 25, 50,100]"
-      :max-visible-pages="10" @page-changed="getData" class="mt-6" /> -->
   </div>
 </template>
 
@@ -241,55 +231,6 @@ props.columns?.forEach(col => {
 const getData = async () => {
   loading.value = true
   try {
-    // let apiConfig = {}
-
-    // if (typeof props.api === 'string') {
-    //   apiConfig = {
-    //     url: props.api,
-    //     method: 'GET'
-    //   }
-    // } else {
-    //   apiConfig = {
-    //     method: 'GET',
-    //     ...props.api
-    //   }
-    // }
-
-          // const config = {
-    //   ...apiConfig,
-    //   ...props.requestConfig,
-    //   params: {
-    //     page: currentPage.value,
-    //     pageSize: pageSize.value,
-    //     ...(sortKey.value && { 
-    //       sort: sortKey.value,
-    //       order: sortOrder.value 
-    //     }),
-    //     search: searchQuery.value,
-    //     ...(props.requestConfig.params || {})
-    //   },
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     ...(props.requestConfig.headers || {})
-    //   }
-    // }
-
-    // const { data, error } = await useHttp(config.url, config)
-    // console.log("Data from API: ", data)
-
-    // if (error) {
-    //   throw error
-    // }
-
-    // if (!data) {
-    //   throw new Error(`HTTP error! status: ${data.status}`)
-    // }
-
-    // tableData.value = data.items || data.data || data
-    // totalItems.value = data.total || data.length
-    // emit('loaded', tableData.value)
-
-
     let apiConfig = {
       method: 'GET',
       params: {
@@ -335,26 +276,6 @@ const getData = async () => {
       }
       pagination.pageSize = data.pageSize ?? data.size
     }
-
-        // Process response  ||  show /hide pagination based on response
-  // tableData.value = data.data || data.items || [];
-  // pagination.totalItems = data.totalItems || data.total || 0;
-  // pagination.totalPages = Math.ceil(pagination.totalItems / pagination.pageSize);
-
-    // // Update pagination from backend
-    // if (data.pagination) {
-    //   pagination.totalItems = data.pagination.totalItems
-    //   pagination.totalPages = data.pagination.totalPages
-    //   pagination.currentPage = data.pagination.currentPage
-    //   pagination.pageSize = data.pagination.pageSize
-    // } else {
-    //   // Fallback if pagination data is at root level
-    //   pagination.totalItems = data.totalItems ?? data.totalElements ?? data.total
-    //   pagination.totalPages = data.totalPages ?? data.totalPages
-    //   pagination.currentPage = data.currentPage ?? data.number + 1
-    //   pagination.pageSize = data.pageSize ?? data.size
-    // }
-
     emit('loaded', {
       data: tableData.value,
       pagination
@@ -364,31 +285,6 @@ const getData = async () => {
     console.log('Error fetching data:', error)
     emit('error', error)
     tableData.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-// Fetch data from API
-const getDataqq = async () => {
-  loading.value = true
-  try {
-    const response = await useHttp(props.api, {
-      method: 'POST',
-      params: {
-        page: currentPage.value,
-        pageSize: pageSize.value,
-        sort: sortKey.value,
-        order: sortOrder.value,
-        search: searchQuery.value
-      }
-    })
-    tableData.value = response.data
-    emit('loaded', tableData.value)
-    totalPages.value = response.totalPages || Math.ceil(response.total / pageSize.value)
-  } catch (error) {
-    tableData.value = []
-    console.log('Error fetching data:', error)
   } finally {
     loading.value = false
   }
@@ -508,10 +404,7 @@ const processedColumns = computed(() => {
   }))
 })
 
-// Filter visible columns
-const visibleProcessedColumns = computed(() => {
-  return processedColumns.value.filter(col => visibleColumns.value[col.key])
-})
+
 // Column visibility dropdown items
 const columnVisibilityItems = computed(() => {
   return processedColumns.value
@@ -521,8 +414,6 @@ const columnVisibilityItems = computed(() => {
       label: col.label
     }))
 })
-
-
 
 // Data processing with api url
 const filteredData22 = computed(() => {

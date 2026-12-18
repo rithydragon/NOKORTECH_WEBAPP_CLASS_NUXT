@@ -100,6 +100,7 @@ const props = defineProps({
   initialScores: Array
 });
 
+const toast = useToast()
 const { confirm } = useConfirm(); // Make sure to import useConfirm
 const { notify } = useNotification()
 // Success notification
@@ -151,18 +152,12 @@ const markAsEdited = (row) => {
   editedRows.value.add(row);
 };
 
-const editRow1 = (row) => {
-  rowBackup.value = { ...row }; // optional: backup original in case of cancel
-  row.IsEditing = true;
-};
-
 // Edit existing row
 const editRow = (row) => {
   row.originalData = { ...row };
   editedRows.value.add(row); // Add to edited rows set
   row.IsEditing = true;
 };
-
 
 // Cancel editing
 const cancelEdit = (row, index) => {
@@ -177,27 +172,26 @@ const cancelEdit = (row, index) => {
 
 // / Save score to API
 const saveScore = async (row, index) => {
-  console.log("Save data --0000000-", { ...row, StudentId: studentData.value?.Id })
   try {
     const payload = {
       ...row,
       StudentId: studentData.value?.Id
     };
-    console.log("Save data --====================-", payload)
-    const { data } = await useHttp(
+    const { data,error } = await useHttp(
       row.Id ? '/api/student_score/update' : '/api/student_score/create',
       {
         method: 'POST',
-        body: payload
+        data: payload
       }
     );
-    showNotification('Create successfully!')
-    if (data) {
+    if(error.value) throw error.value
+    if (data.value) {
       Object.assign(row, {
         ...data.data,
         IsEditing: false,
         IsNew: false
       });
+      showNotification('Create successfully!')
       delete row.originalData;
     }
     showNotification(row.Id ? 'Update successfully!' : 'Create successfully!')
@@ -215,19 +209,13 @@ const saveAndClose = async () => {
 };
 
 const saveAllData = async () => {
-  console.log("Save all data 1111111111111", editedRows.value?.size)
   if (editedRows.value?.size === 0) {
     alert('No changes to save!');
     return;
   }
-  console.log('Edited rows:', Array.from(editedRows.value));
-  console.log('Edited rows size:', editedRows.value.size);
-
   if (editedRows.value.size === 0) return;
-
   try {
     isLoading.value = true; // Optional loading state
-
     const allData = Array.from(editedRows.value).map(row => ({
       Id: row.Id ?? null,
       StudentId: studentData.value?.Id || null,
@@ -245,55 +233,30 @@ const saveAllData = async () => {
 
     const dataToUpdate = allData.filter(item => item.Id); // Existing items
     const dataToCreate = allData.filter(item => !item.Id); // New items (no Id)
-
-    console.log("Data to save all update all: ", dataToUpdate)
-    console.log("Data to save all create all : ", dataToCreate)
-
     // Update existing records
     if (dataToUpdate.length > 0) {
       const { data, error } = await useHttp('/student_score/update_all', {
         method: 'POST',
         data: dataToUpdate
       });
-      if (error) throw error;
+      if (error.value) throw error;
     }
-
-
     // Create new records
     if (dataToCreate.length > 0) {
       const { data, error } = await useHttp('/student_score/create_all', {
         method: 'POST',
         data: dataToCreate
       });
-      if (error) throw error;
+      if (error.value) throw error;
     }
-
-    console.log('All changes (create/update) saved successfully');
     editedRows.value.clear();
     await reloadTable();
   } catch (err) {
-    console.log('Save all error:', err);
-    alert(`Failed to save: ${err.message || 'Unknown error'}`);
+    alert(`Failed to save: ${err.Message || 'Unknown error'}`);
   } finally {
     isLoading.value = false; // Reset loading state
   }
 };
-
-const validateBeforeSave = (row) => {
-  if (row.Score === undefined || row.Score === null) {
-    return 'Score is required';
-  }
-  if (isNaN(Number(row.Score))) {
-    return 'Score must be a number';
-  }
-  if (row.CourseId) {
-    return 'Course selection is required';
-  }
-  // Add
-  return null;
-};
-
-
 
 // Data fetching //Draw data to table
 const getStudentScoring = async () => {
@@ -303,14 +266,8 @@ const getStudentScoring = async () => {
       data: { StudentId: studentData.value?.Id }
     });
 
-    if (error) {
-      console.log('Student scoring fetch error:', error);
-      return [];
-    }
-
-    console.log('Fetched scores ------------????????????:', data);
-
-    tableData.value = data?.data?.map(item => ({
+    if (error.value) throw error.value
+    tableData.value = data.value?.data?.map(item => ({
       Id: item.Id || null,
       StudentId: studentData.value?.Id || null,
       SubjectId: item.SubjectId > 0 ? item.SubjectId : studentData.value?.SubjectId || null,
@@ -325,18 +282,14 @@ const getStudentScoring = async () => {
       IsEditing: false,
       Note: item.Note || ''
     })) || [];
-    console.log("Course Data ---------------- ", studentData.value)
   } catch (err) {
-    console.log('Teaching fetch error:', err);
+    toast.add({title: err?.Message || 'Error get student scoring'})
     return [];
   }
 };
 
 
 const actionDelete = async (row, index) => {
-  console.log("Delete row data  index -----: ", index)
-  console.log("Delete row data  -----: ", row)
-
   const isConfirmed = await confirm({
     type: 'warning',
     title: t('do_you_want_to_delete_score_data_that_have_note', { value1: row.Score, value2: row.Note || '...' }),
@@ -350,8 +303,8 @@ const actionDelete = async (row, index) => {
         method: 'GET',
         data: { Id: row?.Id }
       });
-
-      if (data) {
+      if(error.value) throw error.value
+      if (data.value) {
         tableData.value = tableData.value.filter(item => item.Id !== row.Id);
         // tableData.value.splice(index, 1);
       } else {
@@ -360,44 +313,29 @@ const actionDelete = async (row, index) => {
       showNotification('Delete successfully!')
       reloadTable()
     } catch (err) {
-      console.log('Delete error:', err);
+      toast.add({ title: err?.Message || 'Delete error' })
     }
   }
-
-  // if (!confirm('Are you sure you want to delete this score?')) {
-
-  // }
 };
 
 const reloadTable = async () => {
   try {
     isLoading.value = true
-    await getStudentScoring();    // Your function that loads data from API
+    await getStudentScoring();
   } catch (error) {
-    console.log("❌ Failed to reload scores:", error);
   } finally {
     isLoading.value = false;
   }
 };
 
-
 async function courseData() {
   try {
     const { data, error } = await useHttp('/api/course/list', { method: 'POST' });
-
-    if (error) {
-      console.log('❌ Error fetching courses:', error);
-      return;
-    }
-
-    if (data) {
-      courseList.value = data;
-    } else {
-      console.warn('⚠️ No courses returned from API.');
-      course.value = [];
-    }
+    if (error.value) throw error.value
+    else courseList.value = data;
   } catch (err) {
-    console.log('❗Unexpected error fetching courses:', err);
+    course.value = [];
+    toast.add({title:err?.Message || 'Error get list'})
   }
 }
 
@@ -406,20 +344,11 @@ const closeModal = () => {
   emit('close');
 };
 
-
-
 const onCourseChange = (row) => {
   // Mark the row as edited if needed
   if (!editedRows.value.has(row)) {
     editedRows.value.add(row);
   }
-};
-
-const checkForUnsavedChanges = () => {
-  if (editedRows.value.size > 0) {
-    return confirm('You have unsaved changes. Really close?');
-  }
-  return true;
 };
 
 const notification = reactive({
@@ -431,14 +360,6 @@ const showNotification = (message, type = 'success') => {
   notification.type = type
   setTimeout(() => notification.message = '', 3000)
 }
-
-// showNotification(
-//       error.response?.data?.message || 
-//       error.message || 
-//       'Upload failed. Please try again.',
-//       'error'
-//     );
-
 
 onMounted(async () => {
   await courseData();
@@ -478,7 +399,7 @@ definePageMeta({
 .table-wrapper {
   width: 100%;
   border-collapse: collapse;
-  background-color: #ffffff;
+  background-color: var(--bg-wrapper);
   border-radius: 10px;
   overflow: visible;
   position: relative;
@@ -486,8 +407,8 @@ definePageMeta({
   font-family: 'Segoe UI', sans-serif;
 
   thead {
-    background-color: #f3f4f6;
-    color: #374151;
+    background-color: var(--bg-wrapper);
+    color: var(--color-text);
     font-weight: 600;
     text-transform: uppercase;
     font-size: 12px;
@@ -504,7 +425,7 @@ definePageMeta({
     transition: background-color 0.2s;
 
     &:hover {
-      background-color: #f9fafb;
+      background-color: var(--bg-content);
     }
 
     td {
@@ -521,13 +442,13 @@ definePageMeta({
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font-size: 14px;
-    background-color: #fff;
+    background-color: var(--bg-wrapper);
     color: #111827;
     outline: none;
     transition: border-color 0.2s;
 
     &:disabled {
-      background-color: #f3f4f6;
+      background-color: var(--bg-wrapper);
       cursor: not-allowed;
     }
 
