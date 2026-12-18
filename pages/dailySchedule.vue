@@ -191,7 +191,7 @@ function formatTime(timeStr) {
 }
 
 function openDrawer(){
-    isFormOpen.value = true
+    isFormOpen.value = !isFormOpen.value
 }
 const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 

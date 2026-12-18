@@ -192,7 +192,7 @@
               @error="handleImageError"
               v-if="user.ImagePath"
             /> -->
-            <RTYAvata 
+            <RTYAvatar
               :src="user.ImagePath || '/images/profile_male.png'"
               :alt="user.Name"
               size="128"

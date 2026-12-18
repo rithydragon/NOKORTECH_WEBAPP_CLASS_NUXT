@@ -66,49 +66,7 @@
             
             <RTYReloadBtn @click="reloadData()"/>
             <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
-            <!-- <table border="1" class="rty-table">
-                <thead>
-                    <tr>
-                        <th>{{ $t('no_num') }}</th>
-                        <th></th>
-                        <th>{{ $t('name') }}</th>
-                        <th>{{ $t('name_latin') }}</th>
-                        <th>{{ $t('gender') }}</th>
-                        <th>{{ $t('dob') }}</th>
-                        <th>{{ $t('midterm') }}</th>
-                        <th>{{ $t('final') }}</th>
-                        <th>{{ $t('total') }}</th>
-                        <th>{{ $t('note') }}</th>
-                        <th>{{ $t('action') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="overflow-y-auto">
-                    <tr v-for="(row, index) in studentScoreResult" :key="index">
-                        <td>{{ index + 1 }}</td>
-                        <td>
-                            <div class="flex items-center gap-2">
-                                <RTYAvatar :src="row?.ImagePath || ''" size="30" :gender="row?.Gender" :active="row?.Status" />
-                                <span class="color-sub-text">{{ row?.StudentCode }}</span>
-                            </div>
-                        </td>
-                        <td>{{ row.StudentName }}</td>
-                        <td>{{ row.StudentNameEnglish }}</td>
-                        <td>{{ row.Gender }}</td>
-                        <td>{{ rtydate(row.DOB).format() }}</td>
-                        <td>{{ row.MidtermTotal }}</td>
-                        <td>{{ row.FinalTotal }}</td>
-                        <td>{{ row.OverallTotal }}</td>
-                        <td>
-                            {{
-                                row.total > 50 ? 'A' :
-                                row.total < 5 ? 'Failed' : row.total < 50 ? 'D' : 'Better' }} 
-                            </td>
-                        <td>
-                            <RTYTblBtn :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
-                        </td>
-                    </tr>
-                </tbody>
-            </table> -->
+            
 <div class="student-table-container">
     <table class="creative-table">
       <thead>
@@ -227,8 +185,8 @@
             <RTYButtons :actions="buttonActions" />
         </template>
     </RTModal>
-    <ScoreRecord v-if="isModalOpenScore" v-model="isModalOpenScore" :student="studentData" @close="closeModalScore" />
-    <ScoreDetail v-if="isModalOpenScoreDetail" v-model="isModalOpenScoreDetail" :student="studentData" @close="closeModalScoreDetail" />
+    <ScoreRecord v-model="isModalOpenScore" :student="studentData" @close="closeModalScore" />
+    <ScoreDetail  v-model="isModalOpenScoreDetail" :student="studentData" @close="closeModalScoreDetail" />
 </template>
 
 <script setup>
