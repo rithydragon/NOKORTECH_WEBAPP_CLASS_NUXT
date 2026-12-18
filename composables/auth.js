@@ -41,7 +41,7 @@ export const useAuth = async (args = {}) => {
     const response = await axios({
       url: getUrl(isNew ? "api/rtsauth/register" : "api/rtsauth/oauth"),
       headers: {
-        Authorization: `basic ${config.basicKey}`,
+        Authorization: `basic ${str.basicKey}`,
         "Content-Type": "application/json",
         rty_device_id: deviceId,
         rty_lang:locale,

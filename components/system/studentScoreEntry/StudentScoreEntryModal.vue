@@ -227,9 +227,8 @@
             <RTYButtons :actions="buttonActions" />
         </template>
     </RTModal>
-    <SystemStudentScoreEntryScoreRecord v-if="isModalOpenScore" v-model="isModalOpenScore" :student="studentData" @close="closeModalScore" />
-    <SystemStudentScoreEntryScoreDetail v-if="isModalOpenScoreDetail" v-model="isModalOpenScoreDetail" :student="studentData" @close="closeModalScoreDetail" />
-
+    <ScoreRecord v-if="isModalOpenScore" v-model="isModalOpenScore" :student="studentData" @close="closeModalScore" />
+    <ScoreDetail v-if="isModalOpenScoreDetail" v-model="isModalOpenScoreDetail" :student="studentData" @close="closeModalScoreDetail" />
 </template>
 
 <script setup>

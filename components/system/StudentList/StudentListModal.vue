@@ -130,7 +130,7 @@
       </div>
     </template>
   </RTModal>
-  <SystemStudentListStudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
+  <StudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
 </template>
 
 <script setup>

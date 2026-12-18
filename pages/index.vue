@@ -31,14 +31,31 @@
 
     <!-- Filters -->
     <section class="rty-card filter-card mt-4">
-      <USelect
-        v-for="f in filterFields"
-        :key="f.key"
-        v-model="filters[f.key]"
-        :items="f.items.value"
-        :placeholder="f.placeholder"
-        class="w-full"
-      />
+      <select v-model="filters.Room" class="form-select">
+        <option value="">{{ $t('select_room') }}</option>
+        <option v-for="room in roomList" :key="room.ID" :value="room.ID">
+          {{ room.ROOM_NAME }}
+        </option>
+      </select>
+
+      <select v-model="filters.Time" class="form-select">
+        <option value="">{{ $t('select_time') }}</option>
+        <option v-for="time in timeList" :key="time.ID" :value="time.ID">
+          {{ time.TIME_SLOT }}
+        </option>
+      </select>
+
+      <select v-model="filters.Course" class="form-select">
+        <option value="">{{ $t('select_course') }}</option>
+        <option
+          v-for="course in courseList"
+          :key="course.Id"
+          :value="course.Id"
+        >
+          {{ tBy({ en: course.Title, km: course.EnglishTitle }) }}
+        </option>
+      </select>
+
       <RBtn
         icon="i-lucide-x"
         color="neutral"
@@ -145,19 +162,35 @@
     >
       <template #body>
         <div class="grid gap-4">
-          <UFormField
-            v-for="f in filterFields"
-            :key="f.key"
-            :label="f.label"
-            required
-          >
-            <USelect
-              v-model="form[f.key]"
-              :items="f.items.value"
-              :placeholder="f.placeholder"
-              class="w-full"
-            />
-          </UFormField>
+          <label class="form-field">
+            <span>{{ $t('room') }}</span>
+            <select v-model="form.Room" class="form-select">
+              <option value="">{{ $t('select_room') }}</option>
+              <option v-for="r in roomList" :key="r.ID" :value="r.ID">
+                {{ r.ROOM_NAME }}
+              </option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>{{ $t('time') }}</span>
+            <select v-model="form.Time" class="form-select">
+              <option value="">{{ $t('select_time') }}</option>
+              <option v-for="t in timeList" :key="t.ID" :value="t.ID">
+                {{ t.TIME_SLOT }}
+              </option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>{{ $t('subject') }}</span>
+            <select v-model="form.Course" class="form-select">
+              <option value="">{{ $t('select_course') }}</option>
+              <option v-for="c in courseList" :key="c.Id" :value="c.Id">
+                {{ tBy({ en: c.Title, km: c.EnglishTitle }) }}
+              </option>
+            </select>
+          </label>
         </div>
       </template>
       <template #footer>
@@ -256,7 +289,8 @@ const courseList = ref([])
 const roomList = ref([])
 const timeList = ref([])
 
-const filters = reactive({ Room: null, Time: null, Course: null })
+// "" = no filter (matches the native <option value="">)
+const filters = reactive({ Room: '', Time: '', Course: '' })
 
 const columns = [
   'subject', 'room', 'batch', 'time', 'year', 'semester',
@@ -266,38 +300,6 @@ const actions = [
   { key: 'score', label: 'score_entry', icon: 'i-lucide-pencil-line' },
   { key: 'attendance', label: 'attendance_entry', icon: 'i-lucide-user-check' },
   { key: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' },
-]
-
-// ---------- Select options (original fields) ----------
-const toItems = (list, valueKey, labelFn) =>
-  computed(() =>
-    (list.value ?? []).map((x) => ({
-      value: x[valueKey],
-      label: labelFn(x),
-    })),
-  )
-
-const filterFields = [
-  {
-    key: 'Room',
-    label: t('room'),
-    placeholder: t('select_room'),
-    items: toItems(roomList, 'ID', (x) => x.ROOM_NAME),
-  },
-  {
-    key: 'Time',
-    label: t('time'),
-    placeholder: t('select_time'),
-    items: toItems(timeList, 'ID', (x) => x.TIME_SLOT),
-  },
-  {
-    key: 'Course',
-    label: t('subject'),
-    placeholder: t('select_course'),
-    items: toItems(courseList, 'Id', (x) =>
-      tBy({ en: x.Title, km: x.EnglishTitle }),
-    ),
-  },
 ]
 
 const activeFilters = computed(
@@ -339,9 +341,9 @@ async function fetchList(url, target, options = {}) {
 }
 
 const resetFilters = () => {
-  filters.Room = null
-  filters.Time = null
-  filters.Course = null
+  filters.Room = ''
+  filters.Time = ''
+  filters.Course = ''
 }
 
 watch(filters, teachingData)
@@ -358,7 +360,7 @@ onMounted(() =>
 // ---------- Create / Update ----------
 const formOpen = ref(false)
 const emptyForm = () => ({
-  Id: null, Room: null, Time: null, Course: null,
+  Id: null, Room: '', Time: '', Course: '',
 })
 const form = reactive(emptyForm())
 
@@ -371,9 +373,9 @@ function openForm(item) {
   if (item) {
     Object.assign(form, {
       Id: item.Id,
-      Room: item.RoomId ?? item.Room,
-      Time: item.TimeId ?? item.Time,
-      Course: item.CourseId ?? item.Course,
+      Room: item.RoomId ?? item.Room ?? '',
+      Time: item.TimeId ?? item.Time ?? '',
+      Course: item.CourseId ?? item.Course ?? '',
     })
   }
   formOpen.value = true
@@ -461,6 +463,38 @@ const handleSave = (data) => {
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form-select {
+  width: 100%;
+  padding: 0.6rem 2.25rem 0.6rem 0.875rem;
+  font-size: 0.9rem;
+  color: var(--ui-text);
+  background-color: var(--ui-bg);
+  border: 1px solid var(--ui-border-accented, var(--ui-border));
+  border-radius: 0.5rem;
+  color-scheme: light dark;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' fill='none' stroke='%236366f1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+
+  &:hover { border-color: var(--ui-primary); }
+
+  &:focus {
+    outline: none;
+    border-color: var(--ui-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 25%, transparent);
   }
 }
 
