@@ -3,7 +3,6 @@
     <button
       type="button"
       class="avatar-trigger"
-      aria-haspopup="menu"
       :aria-expanded="dropdownOpen"
       @click="toggleDropdown"
     >
@@ -187,13 +186,6 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
 }
-
-// .avatar-trigger {
-//   display: inline-flex;
-//   align-items: center;
-//   justify-content: center;
-//   cursor: pointer;
-// }
 
 .profile-dropdown {
   position: absolute;

@@ -7,139 +7,79 @@
     />
 
     <div class="flex items-center justify-between">
-      <div>
-        <h2 class="text-xl font-semibold">{{ $t('teaching') }}</h2>
-        <p class="text-sm text-muted">
-          {{ teachingList.length }} {{ $t('record') }}
-        </p>
-      </div>
-      <div class="flex gap-2">
-        <RBtn
-          icon="i-lucide-refresh-cw"
-          color="neutral"
-          variant="outline"
-          :loading="isLoading"
-          @click="reloadTeachingList"
-        >
-          {{ $t('reload') }}
-        </RBtn>
-        <RBtn icon="i-lucide-plus" @click="openForm()">
-          {{ $t('add') }}
-        </RBtn>
-      </div>
+      <h2 class="text-xl font-semibold">{{ $t('teaching') }}</h2>
+      <RBtn icon="i-lucide-plus" @click="openForm()">
+        {{ $t('add') }}
+      </RBtn>
     </div>
 
-    <!-- Filters -->
-    <section class="rty-card filter-card mt-4">
-      <select v-model="filters.Room" class="form-select">
-        <option value="">{{ $t('select_room') }}</option>
-        <option v-for="room in roomList" :key="room.ID" :value="room.ID">
-          {{ room.ROOM_NAME }}
-        </option>
-      </select>
+    <RTable
+      ref="tableRef"
+      :api="api"
+      :columns="columns"
+      :options="options"
+    >
+      <!-- Filters -->
+      <template #headerTable>
+        <section class="rty-card filter-card mt-4">
+          <select v-model="filters.Room" class="form-select">
+            <option value="">{{ $t('select_room') }}</option>
+            <option v-for="r in roomList" :key="r.ID" :value="r.ID">
+              {{ r.ROOM_NAME }}
+            </option>
+          </select>
 
-      <select v-model="filters.Time" class="form-select">
-        <option value="">{{ $t('select_time') }}</option>
-        <option v-for="time in timeList" :key="time.ID" :value="time.ID">
-          {{ time.TIME_SLOT }}
-        </option>
-      </select>
+          <select v-model="filters.Time" class="form-select">
+            <option value="">{{ $t('select_time') }}</option>
+            <option v-for="x in timeList" :key="x.ID" :value="x.ID">
+              {{ x.TIME_SLOT }}
+            </option>
+          </select>
 
-      <select v-model="filters.Course" class="form-select">
-        <option value="">{{ $t('select_course') }}</option>
-        <option
-          v-for="course in courseList"
-          :key="course.Id"
-          :value="course.Id"
-        >
-          {{ tBy({ en: course.Title, km: course.EnglishTitle }) }}
-        </option>
-      </select>
+          <select v-model="filters.Course" class="form-select">
+            <option value="">{{ $t('select_course') }}</option>
+            <option v-for="c in courseList" :key="c.Id" :value="c.Id">
+              {{ tBy({ en: c.Title, km: c.EnglishTitle }) }}
+            </option>
+          </select>
 
-      <RBtn
-        icon="i-lucide-x"
-        color="neutral"
-        variant="ghost"
-        :disabled="!activeFilters"
-        @click="resetFilters"
-      >
-        {{ $t('reset') }}
-      </RBtn>
-    </section>
+          <RBtn
+            icon="i-lucide-x"
+            color="neutral"
+            variant="ghost"
+            :disabled="!activeFilters"
+            @click="resetFilters"
+          >
+            {{ $t('reset') }}
+          </RBtn>
+        </section>
+      </template>
 
-    <!-- Table -->
-    <section class="rty-card mt-4">
-      <div class="overflow-x-auto">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th v-for="c in columns" :key="c">{{ $t(c) }}</th>
-              <th class="text-right">{{ $t('action') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template v-if="isLoading">
-              <tr v-for="n in 5" :key="n">
-                <td v-for="c in columns.length + 1" :key="c">
-                  <USkeleton class="h-4 w-full" />
-                </td>
-              </tr>
-            </template>
+      <!-- Cell: slot name = cell-<column data/id> -->
+      <template #cell-RoomName="{ value }">
+        <UBadge color="neutral" variant="outline" :label="value" />
+      </template>
 
-            <template v-else-if="teachingList.length">
-              <tr v-for="(item, i) in teachingList" :key="item.Id ?? i">
-                <td class="font-medium">{{ item.CourseTitle }}</td>
-                <td>
-                  <UBadge
-                    color="neutral"
-                    variant="outline"
-                    :label="item.RoomName"
-                  />
-                </td>
-                <td>
-                  {{ tBy({ en: item.BatchEnglishName, km: item.BatchName }) }}
-                </td>
-                <td>{{ item.Duration }}</td>
-                <td>
-                  {{ tBy({
-                    en: item.AcademicEnglishName,
-                    km: item.AcademicName,
-                  }) }}
-                </td>
-                <td>{{ item.SemesterName }}</td>
-                <td>
-                  <div class="flex justify-end gap-1">
-                    <RBtn
-                      icon="i-lucide-pencil"
-                      color="neutral"
-                      variant="ghost"
-                      size="sm"
-                      @click="openForm(item)"
-                    />
-                    <RBtn
-                      icon="i-lucide-trash-2"
-                      color="error"
-                      variant="ghost"
-                      size="sm"
-                      @click="askDelete(item)"
-                    />
-                  </div>
-                </td>
-              </tr>
-            </template>
-
-            <tr v-else>
-              <td :colspan="columns.length + 1">
-                <div class="empty-state">
-                  <RIcon name="i-lucide-database" class="size-8" />
-                  <span>{{ $t('no_data') }}</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <!-- Row actions -->
+      <template #actions="{ rowData }">
+        <div class="flex justify-end gap-1">
+          <RBtn
+            icon="i-lucide-pencil"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            @click="openForm(rowData)"
+          />
+          <RBtn
+            icon="i-lucide-trash-2"
+            color="error"
+            variant="ghost"
+            size="sm"
+            @click="askDelete(rowData)"
+          />
+        </div>
+      </template>
+    </RTable>
 
     <!-- Original actions -->
     <div class="mt-4 flex flex-wrap justify-center gap-2">
@@ -176,8 +116,8 @@
             <span>{{ $t('time') }}</span>
             <select v-model="form.Time" class="form-select">
               <option value="">{{ $t('select_time') }}</option>
-              <option v-for="t in timeList" :key="t.ID" :value="t.ID">
-                {{ t.TIME_SLOT }}
+              <option v-for="x in timeList" :key="x.ID" :value="x.ID">
+                {{ x.TIME_SLOT }}
               </option>
             </select>
           </label>
@@ -282,19 +222,17 @@ const { t } = useI18n()
 const toast = useToast()
 
 // ---------- State ----------
-const isLoading = ref(false)
+const tableRef = ref(null)
 const isSaving = ref(false)
-const teachingList = ref([])
 const courseList = ref([])
 const roomList = ref([])
 const timeList = ref([])
 
 // "" = no filter (matches the native <option value="">)
 const filters = reactive({ Room: '', Time: '', Course: '' })
-
-const columns = [
-  'subject', 'room', 'batch', 'time', 'year', 'semester',
-]
+const activeFilters = computed(
+  () => Object.values(filters).filter(Boolean).length,
+)
 
 const actions = [
   { key: 'score', label: 'score_entry', icon: 'i-lucide-pencil-line' },
@@ -302,34 +240,62 @@ const actions = [
   { key: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' },
 ]
 
-const activeFilters = computed(
-  () => Object.values(filters).filter(Boolean).length,
-)
+// ---------- RTable config ----------
+// api.filter is merged into the request body next to
+// Pages / Records / Search / OrderBy / OrderDir
+const api = computed(() => ({
+  url: '/api/teaching/list',
+  method: 'POST',
+  filter: {
+    Room: filters.Room || null,
+    Time: filters.Time || null,
+    Course: filters.Course || null,
+  },
+}))
 
-// ---------- Read (original flow) ----------
-async function teachingData() {
-  isLoading.value = true
-  try {
-    const { data, error } = await useHttp('/api/teaching/list', {
-      method: 'POST',
-      data: {
-        Room: filters.Room || null,
-        Time: filters.Time || null,
-        Course: filters.Course || null,
-      },
-    })
-    if (error.value) throw error.value
-    teachingList.value = data.value ?? []
-  } catch (err) {
-    teachingList.value = []
-    console.log('Failed to fetch teaching list:', err)
-  } finally {
-    isLoading.value = false
-  }
+const options = {
+  order: { idx: 0, dir: '' },
+  lengthMenu: [10, 25, 50, 100],
 }
 
-const reloadTeachingList = teachingData
+// Computed so titles follow the active locale
+const columns = computed(() => [
+  { title: t('subject'), data: 'CourseTitle', className: 'min-width all' },
+  { title: t('room'), data: 'RoomName', className: 'min-width all'  },
+  {
+    id: 'batch',
+    title: t('batch'),
+    data: null,
+    format: (_, r) =>
+      tBy({ en: r.BatchEnglishName, km: r.BatchName }),
+  },
+  { title: t('time'), data: 'Duration' },
+  {
+    id: 'year',
+    title: t('year'),
+    data: null,
+    format: (_, r) =>
+      tBy({ en: r.AcademicEnglishName, km: r.AcademicName }),
+  },
+  { title: t('semester'), data: 'SemesterName' },
+])
 
+const resetFilters = () => {
+  filters.Room = ''
+  filters.Time = ''
+  filters.Course = ''
+}
+
+// RTable doesn't watch `api`, so apply filters explicitly.
+// filter() resets to page 1 and forces a reload.
+watch(filters, async () => {
+  await nextTick()
+  tableRef.value?.filter()
+})
+
+const reload = () => tableRef.value?.reload()
+
+// ---------- Select options ----------
 async function fetchList(url, target, options = {}) {
   try {
     const { data, error } = await useHttp(url, options)
@@ -340,17 +306,8 @@ async function fetchList(url, target, options = {}) {
   }
 }
 
-const resetFilters = () => {
-  filters.Room = ''
-  filters.Time = ''
-  filters.Course = ''
-}
-
-watch(filters, teachingData)
-
 onMounted(() =>
   Promise.all([
-    teachingData(),
     fetchList('/api/course/list', courseList, { method: 'POST' }),
     fetchList('/api/room/list', roomList),
     fetchList('/api/time/list', timeList),
@@ -390,7 +347,7 @@ async function mutate(url, payload, okMessage) {
     })
     if (error.value) throw error.value
     toast.add({ title: okMessage, color: 'success' })
-    await teachingData()
+    await reload()
     return true
   } catch (err) {
     console.log(`Request failed ${url}:`, err)
@@ -451,8 +408,6 @@ const handleSave = (data) => {
 </script>
 
 <style lang="scss" scoped>
-@use "@/assets/styles/rtytable.scss" as rtytable;
-
 .filter-card {
   display: grid;
   grid-template-columns: repeat(3, 1fr) auto;
@@ -494,44 +449,8 @@ const handleSave = (data) => {
   &:focus {
     outline: none;
     border-color: var(--ui-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 25%, transparent);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--ui-primary) 25%, transparent);
   }
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-
-  th,
-  td {
-    padding: 0.75rem 1rem;
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  thead th {
-    font-weight: 600;
-    font-size: 0.75rem;
-    color: var(--ui-text-muted);
-    border-bottom: 1px solid var(--ui-border);
-  }
-
-  tbody tr {
-    border-bottom: 1px solid var(--ui-border);
-    transition: background 0.15s;
-
-    &:last-child { border-bottom: 0; }
-    &:hover { background: var(--ui-bg-elevated); }
-  }
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 2.5rem 0;
-  color: var(--ui-text-muted);
 }
 </style>

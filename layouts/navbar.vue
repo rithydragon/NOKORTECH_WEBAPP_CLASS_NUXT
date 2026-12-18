@@ -1,7 +1,6 @@
 <template>
   <div class="app-shell">
     <AppSidebar />
-
     <div class="app-shell__main">
       <RTHeader />
       <div class="app-shell__content">
@@ -15,14 +14,22 @@
 
 <script setup>
 const route = useRoute()
+const dataMenu = useMenuStore()
+
+mounted(async () => {
+  if (!dataMenu.getData.length) await dataMenu.get()
+})
+
+onUnmounted(() => {
+  dataMenu.selected = null
+})
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .app-shell {
   display: flex;
   height: 100vh;
   overflow: hidden;
-  background: var(--general-bg-color);
 }
 
 .app-shell__main {
@@ -37,6 +44,6 @@ const route = useRoute()
   flex: 1;
   overflow-y: auto;
   padding-top: 10px;
-  background-color: var(--color-background);
+  background: var(--c-bg);
 }
 </style>

@@ -49,7 +49,7 @@ export default defineNuxtConfig({
   router: {
     middleware: ['auth'], // Apply auth middleware globally
   },
-  css: ['./assets/styles/global.scss', './assets/css/tailwind.css'],
+  css: ['./assets/css/tailwind.css'],
 
   // App-related configurations (page transitions, meta tags, etc.)
   app: {

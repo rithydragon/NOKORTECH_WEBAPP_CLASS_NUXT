@@ -159,10 +159,9 @@
       </div>
     </div>
   </RTPageWrapper>
-  <SystemUserPrivillegeChangePassword v-model="showChangePasswordModal" :user="userData" :open="fn => { ActionOpenChangePassword = fn }" />
-  <SystemUserPrivillegeResetPassword v-model="showResetPasswordModal" :user="userData" :open="fn => { ActionOpenChangePassword = fn }" />
+  <ChangePassword v-model="showChangePasswordModal" :user="userData" :open="fn => { ActionOpenChangePassword = fn }" />
+  <ResetPassword v-model="showResetPasswordModal" :user="userData" :open="fn => { ActionOpenChangePassword = fn }" />
 </template>
-<!-- :open="() => { ActionOpenChangePassword('Open') }" -->
 
 <script setup>
 const route = useRoute()

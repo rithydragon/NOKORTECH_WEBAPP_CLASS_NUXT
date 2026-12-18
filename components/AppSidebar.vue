@@ -1,12 +1,11 @@
 <script setup>
 import { useAuthStore } from '~/stores/auth'
-
 const route = useRoute()
 const authStore = useAuthStore()
-
+const menuData = useMenuStore()
 const user = ref(null)
 const collapsed = ref(false)
-
+const { t, te, locales } = useI18n()
 function toggleCollapsed() {
   collapsed.value = !collapsed.value
   if (import.meta.client) {
@@ -32,6 +31,19 @@ onMounted(async () => {
     console.error('Failed to load user profile:', error)
   }
 })
+
+const stripLocale = (path) => {
+  const segs = String(path || "").split("?")[0].split("/").filter(Boolean)
+  if (locales.value.some((l) => (l.code ?? l) === segs[0])) segs.shift()
+  return segs
+}
+const lower = (v) => String(v || "").toLowerCase()
+const base = computed(() => (stripLocale(route.path)[0] || "").toLowerCase()) // "file_explorer_management"
+
+watch([base, () => menuData.getData], () => {
+  const g = (menuData.getData || []).find((g) => lower(g.title) === base.value);
+  if (g && menuData.selected !== g.title) menuData.setSelected(g.title);
+}, { immediate: true });
 </script>
 
 <template>
@@ -66,7 +78,7 @@ onMounted(async () => {
 
       <div class="app-sidebar__divider" />
 
-      <AppMenu :menu="menu" :collapsed="collapsed" />
+      <AppMenu :menu="menuData.getData" :collapsed="collapsed" />
     </nav>
 
     <div class="app-sidebar__footer">
@@ -85,8 +97,8 @@ onMounted(async () => {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-wrapper);
-  border-right: 1px solid var(--nokor-w-b-4);
+  background: var(--bg-content) !important;
+  border: 0 !important;
   transition: width 0.25s ease;
   overflow: hidden;
 

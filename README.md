@@ -1,207 +1,127 @@
+# NOKORTECH LMS (Web App)
 
-# Setup
+A Nuxt 3 web application for managing classes and teaching operations. This project provides an admin-facing interface for academic workflows such as authentication, class/department setup, enrollment, attendance, schedules, scoring, user management, and related school operations.
+
+## Features
+
+- Authentication and protected routes
+- Class, department, and teaching management
+- Student enrollment, attendance, daily schedule, and scoring entry
+- User/profile management and role/privilege pages
+- Library and Telegram setup modules
+- Multi-language support (English and Khmer)
+- Responsive UI built with Tailwind CSS and Nuxt UI
+
+## Tech Stack
+
+- [Nuxt 3](https://nuxt.com/) (Vue 3, SPA mode: `ssr: false`)
+- [Pinia](https://pinia.vuejs.org/) for state management
+- [Nuxt UI](https://ui.nuxt.com/) + [Tailwind CSS](https://tailwindcss.com/)
+- [@nuxtjs/i18n](https://i18n.nuxtjs.org/) for localization
+- [Axios](https://axios-http.com/) for API requests
+- Chart.js, VueUse, Headless UI, and other utility libraries (see `package.json`)
+
+## Prerequisites
+
+- Node.js 18+ (LTS recommended)
+- npm (or another Node package manager)
+
+## Getting Started
+
+1. Clone the repository:
+
 ```bash
-# Setup first
-npx nuxi@latest init <project-name>
-npx nuxi@latest init  NOKORTECH_LMS_WEBAPP_NUXT
-# 
-
+git clone <your-repo-url>
+cd NOKORTECH_WEBAPP_CLASS_NUXT
 ```
-npm i --save-dev @types/node
 
-# Library
+2. Install dependencies:
+
 ```bash
-# Nuxt UI
-npx nuxi@latest module add ui
-npm install pinia
-npm install @headlessui/vue
-npm install crypto-js
-# Chart
-npm install chart.js
-npm install universal-cookie
-# or
-yarn add universal-cookie
+npm install
 ```
-npm install crypto-js
-npm install compressorjs //image compressor
-# Packages &Modules
+
+3. Create a `.env` file in the project root:
+```env
+APP_NAME=NOKOR TECH
+BASE_URL=http://localhost:3000
+API_BASE_URL=http://localhost:3000
+```
+
+> Adjust `BASE_URL` and `API_BASE_URL` to point to your backend/API environment.
+
+4. Start the development server:
+
 ```bash
-
-# language switch package 
-npm install @nuxtjs/i18n --save
-npm install vue-i18n
-npm install axios js-cookie
-# Icon
-npm install remixicon --save
-npm install browser-sync --save
-
-# Sass language style
-npm install --save-dev sass sass-loader
-
-# Install Font
-npx nuxi@latest module add google-fonts
-
-# API
-npm install axios
-npm install pinia cookie-universal-nuxt jwt-decode
-# Pinia: State management.
-# cookie-universal-nuxt: Store authentication tokens.
-# jwt-decode: Decode JWT tokens to get user roles.
-
-npm install tailwindcss @tailwindcss/vite
-
-# Cookies
-npm install js-cookie --save
-
-# Vue Route
-npm install vue-router
-
-# Content
-npm install @nuxt/content
-
-npm install  vue-final-modal @vueuse/core image-compression
-npm install @headlessui/vue
+npm run dev
 ```
-npm install @nuxt/image
-<!-- npm install tailwindcss@latest @tailwindcss/postcss7-compat autoprefixer@latest -->
-npm install @vuepic/vue-
-npm install v-calendar@next date-fns  #In nuxtUI daterange picker
-npm install v-calendar date-fns
-npm install date-fns
 
-npm install -D tailwindcss postcss autoprefixer
-npm install vue-cropperjs cropperjs
+The app runs at `http://localhost:3000` by default (configured in `nuxt.config.ts`).
 
+## Available Scripts
 
-npm install xlsx file-saver
-# Styles
 ```bash
-# Create tailwind.config.js file
-npx tailwindcss init
-
-# modules
-npm install -D @nuxtjs/tailwindcss
-npm install @tailwindcss/forms
-npm install -D tailwindcss postcss autoprefixer
-
-# 
-node .output/server/index.mjs  //ecosystem.config.cjs
-
-
-
-npm install vue3-cropper
-npm install vue-cropperjs cropperjs
+npm run dev        # Start development server
+npm run build      # Build for production
+npm run preview    # Preview production build locally
+npm run generate   # Generate static output (if applicable)
 ```
 
+## Project Structure
 
-# Upgrade
+```text
+assets/        # Global styles and assets
+components/    # Reusable Vue components
+composables/   # Reusable composition functions
+i18n/          # Localization config/messages
+layouts/       # App layouts
+middleware/    # Route middleware (e.g. auth)
+pages/         # File-based routes/views
+plugins/       # Nuxt plugins
+public/        # Static public files
+server/        # Server-side code (Nitro)
+stores/        # Pinia stores
+utils/         # Utility helpers
+nuxt.config.ts # Nuxt configuration
+```
+
+## Configuration
+
+Runtime configuration is defined in `nuxt.config.ts`:
+
+- `APP_NAME` - application display name
+- `BASE_URL` - public app/base URL
+- `API_BASE_URL` - backend API base URL
+
+Other integrations (analytics, fonts, icons, etc.) are also configured in `nuxt.config.ts`. Review and replace project-specific values before publishing or deploying your own instance.
+
+## Deployment
+
+Build the application:
+
 ```bash
-# Upgrade Nuxt
-npx nuxi@latest upgrade --force
-
+npm run build
 ```
 
+Run the production server:
 
-
-## Navigate page
-const { queryParams } = useQueryParams()
-
-// Navigate with data
-queryParams('/target-page', { 
-  userId: 123, 
-  token: 'secure-token' 
-})
-
-// Alternative syntax
-queryParams({
-  path: '/dashboard',
-  data: { dashboardView: 'analytics' }
-})
-
-
-## Target page
-const { queryParams } = useQueryParams()
-
-// Get decrypted data
-const param = queryParams().data
-
-console.log(param) // { userId: 123, token: 'secure-token' }
-
-// Use in template
-<template>
-  <div v-if="param">
-    User ID: {{ param.userId }}
-    <button @click="navigateWithNewData">Update</button>
-  </div>
-</template>
-
-<script setup>
-const { queryParams } = useQueryParams()
-
-function navigateWithNewData() {
-  // You can reuse the same function to navigate
-  queryParams('/other-page', { newData: 'value' })
-}
-</script>
-
-
-// Example with more options
-const compressedFile = await compressImage(file, {
-  quality: 0.6,           // Quality level (0-1)
-  maxWidth: 1024,         // Maximum width
-  maxHeight: 1024,        // Maximum height
-  convertSize: Infinity,   // Don't auto-convert to JPEG
-  mimeType: 'auto',       // Keep original mime type
-  resize: 'cover'         // Resize mode ('cover', 'contain', etc.)
-});
-
-const showNotification = (message, type = 'success') => {
-  notification.message = message
-  notification.type = type
-  setTimeout(() => notification.message = '', 3000)
-}
-
-    <!-- Notification -->
-    <transition name="fade">
-      <div 
-        v-if="notification.message"
-        class="notification"
-        :class="notification.type"
-      >
-        {{ notification.message }}
-      </div>
-    </transition>
-
-
-    // In components or composables
-const { notify } = useNotification()
-
-// Success notification
-notify('Profile updated successfully!')
-
-// Error notification
-notify('Failed to save changes', 'error')
-
-// Warning notification
-notify('This action cannot be undone', 'warning')
-
-// Info notification
-notify('New messages available', 'info')
-
-## Reload page
-recommend from deepseek
+```bash
+node .output/server/index.mjs
 ```
-//Global reload page 
-export default defineNuxtRouteMiddleware((to, from) => {
-  // Only run on client side
-  if (process.client) {
-    window.location.href = to.fullPath
-  }
-})
-to nuxt config
-export default defineNuxtConfig({
-  router: {
-    middleware: ['reload']
-  }
-})
-```
+
+A PM2 example configuration is included in `ecosystem.config.cjs`.
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feat/your-feature`)
+3. Commit your changes
+4. Push to your branch and open a Pull Request
+
+Please keep changes focused and include a clear description of the problem and solution.
+
+## License
+
+No license file is currently included in this repository. If you plan to distribute this project as open source, add a `LICENSE` file (for example, MIT, Apache-2.0, or GPL-3.0) and update this section.

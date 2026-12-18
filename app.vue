@@ -6,8 +6,8 @@
     </div>
   </NuxtLayout>
   <Toast />
-  <RTYConfirm />
-  <GlobalLoader ref="loader" />
+  <RConfirm />
+  <RLoading :loading="loading" :fullscreen="true" />
   <UNotifications :ui="{ wrapper: 'z-[1000]' }" />
   <InternetNetworkStatus />
   <Analytics/> <!-- vercel analytics -->

@@ -187,13 +187,9 @@ const handleLogin = async () => {
       password: password.value,
       remember: remember.value,
     })
-
     if (error.value) throw error.value
-
-    if (isNotEmpty(data.value)) {
-      toast.add({ color: 'green', title: t('login_successful') })
-      await router.push(resolveRedirectPath())
-    }
+    toast.add({ color: 'green', title: t('login_successful') })
+    await router.push(resolveRedirectPath())
   } catch (error) {
     const msg = error?.Message || error?.message || t('login_failed')
     errorMessage.value = msg

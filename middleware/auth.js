@@ -10,7 +10,6 @@ function isTokenValid(userData, accessToken) {
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const userData = useUserData().value
-  console.log("User data middleware ---------- ", userData)
   const accessToken = useCookie('rty_access_token').value || userData?.access_token
 
   // 1. Allow public routes, but redirect if already authenticated

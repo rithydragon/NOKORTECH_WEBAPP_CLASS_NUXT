@@ -3,10 +3,8 @@
   <RTPageWrapper>
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-2xl font-bold">{{ $t('enrollment_list') }}</h1>
-      <UButton :label="$t('new_enrollment')" icon="i-heroicons-plus" class="rounded-[12px]" @click="actionClickCreate" />
     </div>
-
-    <RTYTable
+    <RTable
       ref="dataTable"
       :api="{ url: '/api/enrollment/list', method: 'POST' }"
       :columns="columns"
@@ -68,7 +66,7 @@
       <template #actions="{ data }">
         <RTYTblBtn :actions="btnAction" @onClick="(action) => handleAction(action, data)" />
       </template>
-    </RTYTable>
+    </RTable>
 
     <!-- Create/Edit Slideover -->
     <RTSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_enrollment') : $t('edit_enrollment')">
@@ -186,7 +184,7 @@
 
 <script setup>
 const { t } = useI18n()
-const { confirm } = useConfirm()
+const  confirm  = useConfirmStore()
 const { notify } = useNotification()
 
 const dataTable = ref()
@@ -232,15 +230,15 @@ const courseOptions = computed(() =>
 )
 
 const columns = [
-  { key: 'enrollmentCode', data: 'EnrollmentCode', label: t('enrollment_code') },
-  { key: 'student', data: 'StudentName', label: t('student'), slot: true },
-  { key: 'class', data: 'ClassCode', label: t('class') },
-  { key: 'course', data: 'CourseTitle', label: t('course'), slot: true },
-  { key: 'enrolledDate', data: 'EnrolledDate', label: t('enrolled_date'), slot: true },
-  { key: 'status', data: 'Status', label: t('status'), slot: true },
-  { key: 'createdBy', data: 'CreatedBy', label: t('created_by'), slot: true },
-  { key: 'updatedBy', data: 'UpdatedBy', label: t('updated_by'), slot: true },
-  { key: 'actions', data: 'actions', label: t('action') },
+  { data: 'EnrollmentCode', title: t('enrollment_code') },
+  { data: 'StudentName', title: t('student'), slot: true },
+  { data: 'ClassCode', title: t('class') },
+  { data: 'CourseTitle', title: t('course'), slot: true },
+  { data: 'EnrolledDate', title: t('enrolled_date'), slot: true },
+  { data: 'Status', title: t('status'), slot: true },
+  { data: 'CreatedBy', title: t('created_by'), slot: true },
+  { data: 'UpdatedBy', title: t('updated_by'), slot: true },
+  { data: 'actions', title: t('action') },
 ]
 
 const btnAction = [
@@ -327,7 +325,7 @@ const viewEnrollment = (data) => {
 
 const handleSubmit = async () => {
   if (!model.value.StudentId || !model.value.ClassId || !model.value.CourseId) {
-    notify(t('fill_required_fields'), 'warning')
+    toast.add({title:t('fill_required_fields'),color:'warning'})
     return
   }
 
@@ -338,10 +336,10 @@ const handleSubmit = async () => {
       { method: 'POST', data: model.value }
     )
 
-    if (error) {
+    if (error.value) {
       const message = error?.message || error?.data?.message || error
       if (String(message).toLowerCase().includes('already')) {
-        notify(t('enrollment_already_exists'), 'warning')
+        toast.add({title:t('enrollment_already_exists'),color:'warning'})
       } else {
         notify(t('save_error'), 'error')
       }
@@ -360,22 +358,21 @@ const handleSubmit = async () => {
 }
 
 const actionDelete = async (data) => {
-  const isConfirmed = await confirm({
+  confirm.show({
     type: 'warning',
     title: t('do_you_want_to_delete', { value: `${data.EnrollmentCode || data.StudentName || ''}` }),
     description: t('this_action_cannot_be_undone'),
     confirmText: t('delete'),
-  })
-
-  if (isConfirmed) {
-    const { error } = await useHttp(`/api/enrollment/delete?Id=${data.Id}`)
-    if (error) {
-      notify(t('save_error'), 'error')
-      return
+    onConfirm: async() => {
+      const { error } = await useHttp(`/api/enrollment/delete?Id=${data.Id}`)
+      if (error.value) {
+        toast.add({title:t('save_error'),color:'red'})
+        return
+      }
+      toast.add({title:t('enrollment_deleted_successfully'),color:'green'})
+      await reloadTable()
     }
-    notify(t('enrollment_deleted_successfully'), 'success')
-    await reloadTable()
-  }
+  })
 }
 
 const reloadTable = async () => {
@@ -414,7 +411,7 @@ onMounted(() => {
 definePageMeta({ layout: 'navbar', middleware: 'auth' })
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .status-badge {
   display: inline-block;
   padding: 4px 10px;

@@ -1,7 +1,5 @@
 <template>
   <Teleport to="body">
-    <!-- `fade` mode: .fade-enter-active / .fade-leave-active run keyframes on the root and on the card.
-         Explicit durations so Vue never ends the transition early on a child's animationend. -->
     <Transition name="r-confirm-fade" :duration="{ enter: 340, leave: 220 }">
       <div
         v-if="!!confirmStore.data"
@@ -12,7 +10,6 @@
       >
         <!-- persistent=true means Esc must NOT close the dialog -->
         <div class="r-confirm__overlay" aria-hidden="true" />
-
         <div class="r-confirm__content" @pointerdown.stop @click.stop>
           <div
             ref="cardRef"
