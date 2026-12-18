@@ -4,7 +4,7 @@
     <div class="w-full">
       <!-- Student Info -->
       <div class="flex items-center gap-3 mb-4">
-        <RTYAvatar size="40" :gender="student?.StudentGender" :active="student?.StudentStatus" />
+        <RAvatar size="40" :gender="student?.StudentGender" :active="student?.StudentStatus" />
         <div>
           <p>{{ tBy({ en: student?.StudentNameEnglish, km: student?.StudentName }) }}</p>
           <p class="text-gray-500 text-sm">{{ student?.StudentCode }}</p>
@@ -108,7 +108,7 @@
       </div>
     </div>
     <template #footer>
-      <RTYButtons :actions="[{ type: 'close', label: t('close'), icon: 'ri-close-line', onClick: closeModal }]" />
+      <RBtns :actions="[{ type: 'close', label: t('close'), icon: 'ri-close-line', onClick: closeModal }]" />
     </template>
   </RModal>
 </template>

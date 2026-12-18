@@ -2,7 +2,7 @@
   <div class="app-shell">
     <AppSidebar />
     <div class="app-shell__main">
-      <RTHeader />
+      <AppHeader />
       <div class="app-shell__content">
         <div :key="route.fullPath">
           <slot />

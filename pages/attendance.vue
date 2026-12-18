@@ -1,134 +1,82 @@
 <template>
-<RTYPageWrapper>
-    <div class="attendance-container">
-      <UCard>
-        <template #header>
-          <div class="flex justify-between items-center">
-            <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
-            <div class="flex gap-2">
-              <USelect 
-                v-model="selectedCourse" 
-                :options="courses" 
-                option-attribute="Title"
-                value-attribute="Id"
-                placeholder="Select Course"
-              />
-              <RTYDateRangePicker  v-model="dateRange"  @update:modelValue="handleDateChange" />
-              <UButton 
-                color="primary" 
-                @click="fetchAttendance"
-              >
-                Load
-              </UButton>
-            </div>
-          </div>
-        </template>
-  
-   <div class="overflow-x-auto attendance-wrapper">
-    <table class="attendance-table">
-      <thead>
-        <tr>
-          <th class="sticky-left student-header sticky text-left whitespace-nowrap left-0 z-50 !min-w-[50px]">
-            {{ $t('student_name') }}
-          </th>
-          <th
-            v-for="day in visibleDays"
-            :key="day"
-            :class="{ disabled: disabledDays.includes(day) }"
-          >
-            {{ day }}
-          </th>
-          <th class="sticky-right" style="width: 100px;">{{ $t('action') }} </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="student in students" :key="student?.Id">
-          <td class="sticky-left student-name">
-            <RTYTooltip :text="tBy({ en: student?.StudentNameEnglish, km: student?.StudentName })">
-              <RTYTruncateText
-                :text="tBy({ en: student?.StudentNameEnglish, km: student?.StudentName })"
-              />
-            </RTYTooltip>
-          </td>
-          <td
-            v-for="day in visibleDays"
-            :key="`${student?.Id}-${day}`"
-            class="select-cell"
-          >
-            <!-- <RTYStatusSelect
-              v-model="students[student.Id]"
-              :options="statusOptions"
-              :disabled="disabledDays?.includes(day)"
-              @change="updateAttendance(student?.Id, day, $event)"
-            /> -->
-            <!-- :options="statusOptions"  -->
-            <!-- <RTYStatusSelect
-              v-model="studentAttTypeId"
-              :options="attendanceTypeList"
-              :disabled="disabledDays?.includes(day)"
-              @change="updateAttendance(student, $event)"
+<RPageWrapper>
+  <RContent>
+    <UCard>
+      <template #header>
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
+          <div class="flex gap-2">
+            <USelect 
+              v-model="selectedCourse" 
+              :options="courses" 
+              option-attribute="Title"
+              value-attribute="Id"
+              placeholder="Select Course"
+            />
+            <RTYDateRangePicker  v-model="dateRange"  @update:modelValue="handleDateChange" />
+            <UButton 
+              color="primary" 
+              @click="fetchAttendance"
             >
-          
-            <template #leading="{ item }">
-              <span
-                class="w-2 h-2 rounded-full mr-2"
-                :style="{ backgroundColor: item?.color || '#ccc' }"
-              ></span>
-            </template>
-
-         
-            <template #option="{ item }">
-              <div class="flex items-center gap-2">
-                <span
-                  class="w-2 h-2 rounded-full"
-                  :style="{ backgroundColor: item?.color || '#ccc' }"
-                ></span>
-                <span>{{ item.label }}</span>
-              </div>
-            </template>
-          </RTYStatusSelect> -->
-
-            <!-- <RTYSelect
-              v-model="studentStatus"
-              :api="{ url: '/api/attendance_type/list', method: 'POST' }"
-              @change="updateAttendance(student, day, $event)"
-            /> -->
-            <!-- <select
-              :disabled="disabledDays?.includes(day)"
-              @change="handleAttendanceChange(student, day, $event)"
-            >
-              <option value="">Select</option>
-              <option
-                v-for="type in attendanceTypeList"
-                :key="type.raw.Id"
-                :value="type.raw.Id"
-              >
-                {{ type.raw.Name }}
-              </option>
-            </select> -->
-          <AttendanceSelect
-            v-model="attendanceId"
-            :options="attendanceTypeList"
-            @change="(selected) => handleAttendanceChange(student, day, selected)"
-          />
-          </td>
-          <td class="sticky-right">
-            <RTYTblBtn :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-        <template #footer>
-          <div class="flex justify-end gap-2">
-            <UButton color="gray" @click="resetForm">Reset</UButton>
-            <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
+              Load
+            </UButton>
           </div>
-        </template>
-      </UCard>
-    </div>
+        </div>
+      </template>
 
-    </RTYPageWrapper>
+      <div class="overflow-x-auto attendance-wrapper">
+        <table class="attendance-table">
+          <thead>
+            <tr>
+              <th class="sticky-left student-header sticky text-left whitespace-nowrap left-0 z-50 !min-w-[50px]">
+                {{ $t('student_name') }}
+              </th>
+              <th
+                v-for="day in visibleDays"
+                :key="day"
+                :class="{ disabled: disabledDays.includes(day) }"
+              >
+                {{ day }}
+              </th>
+              <th class="sticky-right" style="width: 100px;">{{ $t('action') }} </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="student in students" :key="student?.Id">
+              <td class="sticky-left student-name">
+                <RTooltip :text="tBy({ en: student?.StudentNameEnglish, km: student?.StudentName })">
+                  <RTYTruncateText
+                    :text="tBy({ en: student?.StudentNameEnglish, km: student?.StudentName })"
+                  />
+                </RTooltip>
+              </td>
+              <td
+                v-for="day in visibleDays"
+                :key="`${student?.Id}-${day}`"
+                class="select-cell"
+              >
+              <AttendanceSelect
+                v-model="attendanceId"
+                :options="attendanceTypeList"
+                @change="(selected) => handleAttendanceChange(student, day, selected)"
+              />
+              </td>
+              <td class="sticky-right">
+                <RTblBtns :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <UButton color="gray" @click="resetForm">Reset</UButton>
+          <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
+        </div>
+      </template>
+    </UCard>
+    </RContent>
+    </RPageWrapper>
   </template>
 
   <script setup>

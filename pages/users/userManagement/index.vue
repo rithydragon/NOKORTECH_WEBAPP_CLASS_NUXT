@@ -1,115 +1,114 @@
 <template>
   <RTYHead :title="$t('user_management')" />
-  <RTPageWrapper>
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold">{{ $t('user_management') }}</h1>
-    </div>
-
-    <RTable ref="dataTable" :api="{ url: '/api/user/list', method: 'POST' }" :columns="columns" 
-      @update:data="handleFilters" >
-      <!-- Custom Header -->
-      <template #headerRight>
-        <UButton :label="$t('add')" icon="i-heroicons-plus" @click="actionClickCreate" />
-      </template>
-
-      <template #UserActive="{ rowData }">
-        <div class="flex items-center gap-2">
-          <RTYAvatar size="30" :gender="rowData?.Gender" :active="rowData?.UserActive" />
-          <span class="color-sub-text">@{{ rowData.Username ? rowData.Username : '' }}</span>
-        </div>
-      </template>
-
-      <template #CreatedBy="{ rowData }">
-        <div class="flex flex-col">
-          <span>@{{ rowData.CreatedBy ? rowData.CreatedBy : '...' }}</span>
-          <span class="color-sub-text">{{ rtydate(rowData.CreatedAt).format('MMM dd, yyyy HH:MM A') }}</span>
-        </div>
-      </template>
-
-      <template #UpdatedBy="{ rowData }">
-        <div class="flex flex-col">
-          <span>@{{ rowData.UpdatedBy ? rowData.UpdatedBy : '...' }}</span>
-          <span class="color-sub-text">{{ rtydate(rowData.UpdatedAt).format('MMM dd, yyyy hh:mm A') }}</span>
-        </div>
-      </template>
-
-      <template #actions="{ rowData }">
-        <RTYTblBtn :actions="btnAction" @onClick="(action) => handleAction(action, rowData)" />
-      </template>
-    </RTable>
-
-    <!-- Slideover for Create/Edit -->
-    <RTSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_user') : $t('edit_user')">
-      <div class="space-y-4">
-        <UFormGroup label="User Code" required>
-          <UInput v-model="model.UserCode" :disabled="operationType === 'edit'" />
-        </UFormGroup>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <UFormGroup label="Name" required>
-            <UInput v-model="model.Name" />
-          </UFormGroup>
-
-          <UFormGroup label="Name (English)">
-            <UInput v-model="model.NameEnglish" />
-          </UFormGroup>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <UFormGroup label="Username" required>
-            <UInput v-model="model.Username" />
-          </UFormGroup>
-
-          <UFormGroup label="Email" required>
-            <UInput v-model="model.Email" type="email" />
-          </UFormGroup>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <UFormGroup v-if="isCreate" label="Password" required>
-            <UInput v-model="model.Password" type="password" required />
-          </UFormGroup>
-          <UFormGroup label="Gender">
-            <USelect v-model="model.Gender" :options="['Male', 'Female', 'Custom']" />
-          </UFormGroup>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <UFormGroup label="User Type">
-            <USelect v-model="model.UserType"
-              :options="['Admin', 'User', 'Manager', 'General', 'System', 'Student', 'Teacher']" />
-          </UFormGroup>
-
-          <UFormGroup label="Date of Birth">
-            <UInput v-model="model.DateOfBirth" type="date" />
-          </UFormGroup>
-        </div>
-
-        <UFormGroup label="Place of Birth">
-          <UInput v-model="model.PlaceOfBirth" />
-        </UFormGroup>
-
-        <UFormGroup label="Address">
-          <UTextarea v-model="model.Address" rows="3" />
-        </UFormGroup>
-
-        <UFormGroup label="Phone Number">
-          <UInput v-model="model.PhoneNumber" type="tel" />
-        </UFormGroup>
+  <RPageWrapper>
+    <RContent>
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">{{ $t('user_management') }}</h1>
       </div>
+      <RTable ref="dataTable" :api="{ url: '/api/user/list', method: 'POST' }" :columns="columns" 
+        @update:data="handleFilters" >
+        <!-- Custom Header -->
+        <template #headerRight>
+          <UButton :label="$t('add')" icon="i-heroicons-plus" @click="actionClickCreate" />
+        </template>
 
-      <template #footer>
-        <button class="bg-gray-500 text-white px-4 py-2 rounded-[12px] mr-2" @click="closeSlideover">
-          {{ $t('close') }}
-        </button>
-        <button @click="handleSubmit" class="bg-blue-500 text-white px-4 py-2 rounded-[12px]">
-          {{ $t('confirm') }}
-        </button>
-      </template>
-    </RTSlideover>
-    <button>
-    </button>
-  </RTPageWrapper>
+        <template #UserActive="{ rowData }">
+          <div class="flex items-center gap-2">
+            <RAvatar size="30" :gender="rowData?.Gender" :active="rowData?.UserActive" />
+            <span class="color-sub-text">@{{ rowData.Username ? rowData.Username : '' }}</span>
+          </div>
+        </template>
+
+        <template #CreatedBy="{ rowData }">
+          <div class="flex flex-col">
+            <span>@{{ rowData.CreatedBy ? rowData.CreatedBy : '...' }}</span>
+            <span class="color-sub-text">{{ rtydate(rowData.CreatedAt).format('MMM dd, yyyy HH:MM A') }}</span>
+          </div>
+        </template>
+
+        <template #UpdatedBy="{ rowData }">
+          <div class="flex flex-col">
+            <span>@{{ rowData.UpdatedBy ? rowData.UpdatedBy : '...' }}</span>
+            <span class="color-sub-text">{{ rtydate(rowData.UpdatedAt).format('MMM dd, yyyy hh:mm A') }}</span>
+          </div>
+        </template>
+
+        <template #actions="{ rowData }">
+          <RTblBtns :actions="btnAction" @onClick="(action) => handleAction(action, rowData)" />
+        </template>
+      </RTable>
+
+      <!-- Slideover for Create/Edit -->
+      <RSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_user') : $t('edit_user')">
+        <div class="space-y-4">
+          <UFormGroup label="User Code" required>
+            <UInput v-model="model.UserCode" :disabled="operationType === 'edit'" />
+          </UFormGroup>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UFormGroup label="Name" required>
+              <UInput v-model="model.Name" />
+            </UFormGroup>
+
+            <UFormGroup label="Name (English)">
+              <UInput v-model="model.NameEnglish" />
+            </UFormGroup>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UFormGroup label="Username" required>
+              <UInput v-model="model.Username" />
+            </UFormGroup>
+
+            <UFormGroup label="Email" required>
+              <UInput v-model="model.Email" type="email" />
+            </UFormGroup>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UFormGroup v-if="isCreate" label="Password" required>
+              <UInput v-model="model.Password" type="password" required />
+            </UFormGroup>
+            <UFormGroup label="Gender">
+              <USelect v-model="model.Gender" :options="['Male', 'Female', 'Custom']" />
+            </UFormGroup>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UFormGroup label="User Type">
+              <USelect v-model="model.UserType"
+                :options="['Admin', 'User', 'Manager', 'General', 'System', 'Student', 'Teacher']" />
+            </UFormGroup>
+
+            <UFormGroup label="Date of Birth">
+              <UInput v-model="model.DateOfBirth" type="date" />
+            </UFormGroup>
+          </div>
+
+          <UFormGroup label="Place of Birth">
+            <UInput v-model="model.PlaceOfBirth" />
+          </UFormGroup>
+
+          <UFormGroup label="Address">
+            <UTextarea v-model="model.Address" rows="3" />
+          </UFormGroup>
+
+          <UFormGroup label="Phone Number">
+            <UInput v-model="model.PhoneNumber" type="tel" />
+          </UFormGroup>
+        </div>
+
+        <template #footer>
+          <button class="bg-gray-500 text-white px-4 py-2 rounded-[12px] mr-2" @click="closeSlideover">
+            {{ $t('close') }}
+          </button>
+          <button @click="handleSubmit" class="bg-blue-500 text-white px-4 py-2 rounded-[12px]">
+            {{ $t('confirm') }}
+          </button>
+        </template>
+      </RSlideover>
+    </RContent>
+  </RPageWrapper>
 </template>
 
 <script setup>

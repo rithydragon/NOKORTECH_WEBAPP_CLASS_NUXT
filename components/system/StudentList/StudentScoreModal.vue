@@ -1,9 +1,9 @@
 <template>
-  <RTYModal v-model="isModalOpen" :prevent-close="true" mode="view" @close="closeModal">
+  <RModal v-model="isModalOpen" :prevent-close="true" mode="view" @close="closeModal">
     <div>
       <h2 class="text-2xl font-bold mb-4">{{ $t('student_score') }}</h2>
       <div class="flex items-center gap-3 mb-4">
-        <RTYAvatar size="40" :gender="userData?.StudentGender" :active="userData?.StudentStatus"/>
+        <RAvatar size="40" :gender="userData?.StudentGender" :active="userData?.StudentStatus"/>
         <div>
           <p>{{ tBy({ en: userData.StudentNameEnglish, km: userData.StudentName }) }}</p>
           <p class="text-gray-500 text-sm">{{ userData?.StudentCode }}</p>
@@ -47,7 +47,7 @@
         {{ $t('no_scores_found') }}
       </p>
     </div>
-  </RTYModal>
+  </RModal>
 </template>
 
 <script setup>

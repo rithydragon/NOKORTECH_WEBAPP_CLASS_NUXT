@@ -43,7 +43,7 @@ onMounted(async () => {
             <div class="flex flex-col md:flex-row gap-8">
               <!-- Left Sidebar -->
               <div class="md:w-1/3">
-                <SystemUserProfileAvatarUpload class="mb-6" />
+                <AvatarUpload class="mb-6" />
                 
                 <div class="space-y-1">
                   <button
@@ -63,14 +63,14 @@ onMounted(async () => {
 
               <!-- Right Content -->
               <div class="md:w-2/3">
-                <SystemUserProfileProfileForm 
+                <ProfileForm 
                   v-if="activeTab === 'profile'" 
                 />
-                <SystemUserProfilePasswordForm 
+                <PasswordForm 
                   v-else-if="activeTab === 'password'" 
                 />
                 <div v-else-if="activeTab === 'profile_detail'"> 
-                  <NuxtLink to="/userProfileInfo" class="text-blue-500 hover:underline" > {{ $t('view_profile_detail') }} </NuxtLink>
+                  <RLink to="/userProfileInfo" class="text-blue-500 hover:underline" > {{ $t('view_profile_detail') }} </RLink>
                 </div>
               </div>
             </div>

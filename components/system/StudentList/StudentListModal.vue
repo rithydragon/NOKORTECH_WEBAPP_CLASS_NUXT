@@ -1,5 +1,5 @@
 <template>
-    <RTModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
+    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
       actionLabel="Save" :actionButtons="[
           { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
           { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
@@ -41,7 +41,7 @@
                 </div>
             </div>
         </div>
-        <RTYReloadBtn @click="reloadData()" />
+        <RBtnReload @click="reloadData()" />
         <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
       <div class="student-table-container">
         <table class="creative-table">
@@ -64,7 +64,7 @@
               <td>{{ index + 1 }}</td>
               <td>
                 <div class="avatar-cell">
-                  <RTYAvatar
+                  <RAvatar
                     :src="student?.ImagePath || ''"
                     size="30"
                     :gender="student?.StudentGender"
@@ -91,7 +91,7 @@
                 <span> {{ student.Note ? student.Note : '...' }} </span>
               </td>
               <td class="action-cell">
-                <RTYTblBtn :actions="actionList" @click="viewScore(student, student.Id)" />
+                <RTblBtns :actions="actionList" @click="viewScore(student, student.Id)" />
               </td>
             </tr>
           </tbody>
@@ -129,7 +129,7 @@
           <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{$t('save')}}</button>
       </div>
     </template>
-  </RTModal>
+  </RModal>
   <StudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
 </template>
 

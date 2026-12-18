@@ -1,5 +1,5 @@
 <template>
-    <RTModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
+    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
         actionLabel="Save" :actionButtons="[
             { label: 'Cancel', event: 'close', class: 'bg-gray-500 text-white' },
             { label: 'Delete', event: 'delete', class: 'bg-red-500 text-white' },
@@ -38,7 +38,7 @@
             <button @click="addRow">Add Row</button>
             <button @click="saveAllData" :disabled="editedRows.size === 0">Save All</button>
         </template>
-    </RTModal>
+    </RModal>
 </template>
 
 <script setup>

@@ -7,7 +7,7 @@ defineProps({
 
 <template>
   <div v-if="user?.Username" class="sidebar-user" :class="{ 'is-collapsed': collapsed }">
-    <RTYAvatar :src="user.ImagePath" :active="user.IsActive" :gender="user.Gender" size="38" />
+    <RAvatar :src="user.ImagePath" :active="user.IsActive" :gender="user.Gender" size="38" />
 
     <div v-if="!collapsed" class="sidebar-user__meta">
       <p class="sidebar-user__name">{{ tBy({ en: user.NameEnglish, km: user.Name }) }}</p>

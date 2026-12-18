@@ -563,7 +563,7 @@ $modal-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275) !default;
 </style>
 <!-- 
 Basic Close Prevention:
-<RTModal
+<RModal
   v-model="showModal"
   modal-title="Important Action"
   :prevent-close="true"
@@ -574,15 +574,15 @@ Basic Close Prevention:
       Complete Action
     </button>
   </template>
-</RTModal>
+</RModal>
 
 Custom Before-Close Check:
-<RTModal
+<RModal
   v-model="showModal"
   modal-title="Unsaved Changes"
   :before-close="checkForUnsavedChanges"
 >
-</RTModal>
+</RModal>
 
 <script setup>
 const checkForUnsavedChanges = () => {
@@ -594,18 +594,18 @@ const checkForUnsavedChanges = () => {
 </script>
 
 Conditional Close Prevention:
-<RTModal
+<RModal
   v-model="showModal"
   modal-title="Form Submission"
   :prevent-close="formIsDirty"
   @close="handleCloseAttempt"
 >
-</RTModal> -->
+</RModal> -->
 <!-- 
 <template>
   <button @click="showModal = true">Open Modal</button>
   
-  <RTModal
+  <RModal
     v-model="showModal"
     modal-title="Student Details"
     size="lg"
@@ -619,7 +619,7 @@ Conditional Close Prevention:
     <div class="p-4">
       <p>Modal content goes here</p>
     </div>
-  </RTModal>
+  </RModal>
 </template>
 
 <script setup>

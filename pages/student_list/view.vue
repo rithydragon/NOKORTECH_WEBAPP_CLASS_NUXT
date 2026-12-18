@@ -1,5 +1,6 @@
 <template>
-  <RTPageWrapper class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+  <RPageWrapper>
+    <RContent>
     <!-- Header -->
     <header class="bg-white dark:bg-gray-800 shadow-sm">
       <div class="flex items-center">
@@ -113,7 +114,8 @@
         </div>
       </div>
     </main>
-  </RTPageWrapper>
+    </RContent>
+  </RPageWrapper>
 </template>
 
 <script setup>

@@ -9,7 +9,6 @@
           @mouseleave="hideTooltip" 
           class="p-0 cursor-pointer transition-all duration-200"
         >
-          <!-- Conditionally switch icons on hover -->
           <i 
             :class="isDarkMode ? (isHovered ?  'ri-sun-line text-icon-standard':'ri-moon-line text-icon-standard') : (isHovered ?  'ri-moon-line text-icon-standard':'ri-sun-line text-icon-standard')" 
             :style="{ transform: tooltipVisible ? 'scale(1.1)' : 'scale(1)' }"
@@ -32,7 +31,6 @@
 
 <script setup>
 import { ref, watch, onMounted } from 'vue';
-
 const isDarkMode = ref(false);
 const tooltipVisible = ref(false);
 const isHovered = ref(false); // Track hover state

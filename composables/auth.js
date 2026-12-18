@@ -3,7 +3,6 @@ import axios from "axios";
 import { useOnline,useUserData,getDeviceId} from '#imports'
 
 export const useAuth = async (args = {}) => {
-  useToast().add({ title:"Start useAuth!"})
   const REFRESH_DEAD = ['INVALID_REFRESH_TOKEN', 'SESSION_ENDED']
   const { remember, isNew, ...credentials } = args
   const isActionLogin = isNotEmpty(credentials.username) || isNotEmpty(credentials.password)

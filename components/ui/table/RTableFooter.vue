@@ -5,7 +5,7 @@
       <slot name="footerLeft" />
       <div v-if="options?.info" class="pg__info">
         <!-- {{ moreFn?.showing(Number(perPage),Number(total)) }} -->
-        <span class="pg__info-label">{{ t('total_record') }}</span>
+        <span class="pg__info-label">{{ $t('total_record') }}</span>
         <strong class="pg__info-count">: <AnimatedValue :value="total" :num-font-size="12" :loading="loading"/></strong>
         <!-- <span v-if="total > 0" class="pg__info-range">{{ fmt(from) }}–{{ fmt(to) }}</span> -->
       </div>
@@ -18,7 +18,7 @@
     <div v-if="options?.paging" ref="paginationTBL" class="pg__right">
       <!-- <RSelectRecord v-model="selected" mode="nuxtui" @select="emit('selectRecords', selected)" /> -->
       <RSelectRecord v-model="selected" mode="nuxtui" :total="total" @select="emit('selectRecords', selected)" />
-      <nav class="pg__nav" :aria-label="t('pagination')">
+      <nav class="pg__nav" :aria-label="$t('pagination')">
         <UPagination
           :page="current"
           :total="total"
@@ -39,7 +39,7 @@
           -->
           <template #first>
             <span class="pg__slot">
-              <RTooltip :text="t('first_page')">
+              <RTooltip :text="$t('first_page')">
                 <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-double-left-20-solid" :aria-label="t('first_page')" :disabled="loading || current <= 1" @click="go(1)" />
               </RTooltip>
             </span>
@@ -47,22 +47,22 @@
 
           <template #prev>
             <span class="pg__slot">
-              <RTooltip :text="t('previous_page')">
-                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-left-20-solid" :aria-label="t('previous_page')" :disabled="loading || current <= 1" @click="go(current - 1)" />
+              <RTooltip :text="$t('previous_page')">
+                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-left-20-solid" :aria-label="$t('previous_page')" :disabled="loading || current <= 1" @click="go(current - 1)" />
               </RTooltip>
             </span>
           </template>
 
           <template #item="{ item }">
             <span class="pg__slot">
-              <RTooltip :text="`${t('page')} ${fmt(item.value)}`">
+              <RTooltip :text="`${$t('page')} ${fmt(item.value)}`">
                 <UButton
                   class="pg__btn pg__btn--page"
                   :class="{ 'is-active': item.value === current }"
                   color="neutral"
                   variant="outline"
                   :label="fmt(item.value)"
-                  :aria-label="`${t('page')} ${fmt(item.value)}`"
+                  :aria-label="`${$t('page')} ${fmt(item.value)}`"
                   :aria-current="item.value === current ? 'page' : undefined"
                   :disabled="loading"
                   @click="go(item.value)"
@@ -73,16 +73,16 @@
 
           <template #next>
             <span class="pg__slot">
-              <RTooltip :text="t('next_page')">
-                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-right-20-solid" :aria-label="t('next_page')" :disabled="loading || current >= lastPage" @click="go(current + 1)" />
+              <RTooltip :text="$t('next_page')">
+                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-right-20-solid" :aria-label="$t('next_page')" :disabled="loading || current >= lastPage" @click="go(current + 1)" />
               </RTooltip>
             </span>
           </template>
 
           <template #last>
             <span class="pg__slot">
-              <RTooltip :text="t('last_page')">
-                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-double-right-20-solid" :aria-label="t('last_page')" :disabled="loading || current >= lastPage" @click="go(lastPage)" />
+              <RTooltip :text="$t('last_page')">
+                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-double-right-20-solid" :aria-label="$t('last_page')" :disabled="loading || current >= lastPage" @click="go(lastPage)" />
               </RTooltip>
             </span>
           </template>

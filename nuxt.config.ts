@@ -1,164 +1,188 @@
-import { version } from "vue";  // Vue version import
-import getComponentPaths from "./utils/getComponentPaths";
+
+import { version } from 'vue'
+import getComponentPaths from './utils/getComponentPaths'
 
 export default defineNuxtConfig({
-  compatibilityDate: '2024-11-01',  // Compatibility for future dates
-  devtools: { enabled: false },  // Enable Nuxt devtools for development
-  ssr: false,
-  // spaLoadingTemplate: true, // in ssr: false only with app/spa-loading-template.html
-  // Modules to include in your Nuxt project
-  modules: [// Nuxt i18n for internationalization (multi-language support)
-    '@nuxtjs/i18n', '@nuxt/ui', '@nuxtjs/tailwindcss'],
-  // modules: [...moduleList, ...["@nuxtjs/i18n"]],?
-  // imports: {
-  //   dirs: ["./stores/**"],
-  // },
-  components: getComponentPaths(),
-  imports: {
-    dirs: ['stores','composables', 'utils'],
+  compatibilityDate: '2024-11-01',
+
+  devtools: {
+    enabled: false
   },
-  // Development server configuration
+
+  ssr: false,
+
+  modules: [
+    '@nuxtjs/i18n',
+    '@nuxt/ui',
+    '@nuxtjs/tailwindcss'
+  ],
+
+  components: getComponentPaths(),
+
+  imports: {
+    dirs: ['stores', 'composables', 'utils']
+  },
+
   devServer: {
     host: '0.0.0.0',
-    port: 3000,  // Port for dev server
+    port: 3000
   },
+
   vite: {
-    assetsInclude: ['**/*.woff', '**/*.woff2', '**/*.ttf'],
-    server: {
-      host: '0.0.0.0',
-      port: 3001,
-      // hmr: {
-      //   clientPort: 4582
-      // },
-      fs: {
-        strict: true
-      }
-    },
-    define: {
-      __DEV__: true
-    }
+    assetsInclude: [
+      '**/*.woff',
+      '**/*.woff2',
+      '**/*.ttf'
+    ]
   },
+
   image: {
-    // Configure your image provider (e.g., Cloudinary, Local, etc.)
-    provider: 'static', // Use 'static' for local images
+    provider: 'static'
   },
 
-  // Plugins to use in your Nuxt project (if any)
-  plugins: ['~/plugins/plugin.js'],
+  plugins: [
+    '~/plugins/plugin.js'
+  ],
 
-  router: {
-    middleware: ['auth'], // Apply auth middleware globally
-  },
-  css: ['./assets/css/tailwind.css'],
+  css: [
+    './assets/styles/main.scss',
+    './assets/css/tailwind.css'
+  ],
 
-  // App-related configurations (page transitions, meta tags, etc.)
   app: {
-    rootId: 'nokortech',  // Custom root element ID
-    rootTag: 'nokortech-main',  // Custom root element tag
-    baseUrl: '/',  // Base URL for routing
-    buildAssetsDir: '/_nuxt/',
-    pageTransition: { name: 'page', mode: 'out-in' },  // Page transition animation
-    layoutTransition: { name: 'layout', mode: 'out-in' },  // Layout transition animation
-    head: {
-      title: 'NOKORTECH LMS',  // Default title for your app
-      htmlAttrs: {
-        lang: 'en',  // Language attribute for the HTML element
-      },
-      bodyAttrs: {
-        class: 'nokortech-com-body',  // Custom class for body element
-      },
-      meta: [
-        { charset: 'utf-8' },  // Character encoding
-        { name: 'viewport', content: 'width=device-width' },  // Viewport meta tag
-        { hid: 'description', name: 'description', content: 'NokorTech LMS Class Teaching Control' },  // Meta description
-      ],
-      link: [
-        { rel: 'icon', href: '/NOKORTECH-LOGO.png', type: 'image/png', sizes: '32x32' },  // Favicon
-        { rel: 'stylesheet', href: 'https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.css' },  // Remix icons
-        { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/heroicons@2.2.0/+esm' },  // Hero icons
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },  // Preconnect to Google Fonts
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com' },  // Preconnect to Google Fonts (needed for secure loading)
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Moul&display=swap' },  // Preconnect to Google Fonts (needed for secure loading)
-        { rel: 'stylesheet', href: "https://fonts.googleapis.com/css2?family=Siemreap&display=swap" },  // Preconnect to Google Fonts (needed for secure loading)
-      ],
-      script: [
-        { src: `https://www.googletagmanager.com/gtag/js?id=G-ZS76E07PCP`, async: true },
-        {
-          children: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            // gtag('config', 'G-ZS76E07PCP');
-            // Primary account
-            gtag('config', 'G-ZS76E07PCP');
+    rootId: 'nokortech',
+    rootTag: 'nokortech-main',
+    baseURL: '/',
 
-            // Secondary account
-            gtag('config', 'G-RJ3S7CKQ98');
-          `,
-          type: 'text/javascript'
-        },
-        { src: `https://code.jquery.com/jquery-3.7.1.min.js` },
+    pageTransition: {
+      name: 'page',
+      mode: 'out-in'
+    },
+
+    layoutTransition: {
+      name: 'layout',
+      mode: 'out-in'
+    },
+
+    head: {
+      title: 'NOKORTECH LMS',
+
+      htmlAttrs: {
+        lang: 'en'
+      },
+
+      bodyAttrs: {
+        class: 'nokortech-com-body'
+      },
+
+      meta: [
+        { charset: 'utf-8' },
         {
-          src: `https://maps.googleapis.com/maps/api/js?key=AIzaSyAHSFxjmOZavhWhhNDP4CXWLEi_bxvx0Rs`,
+          name: 'viewport',
+          content: 'width=device-width, initial-scale=1'
         },
         {
-          src: "https://cdn.jsdelivr.net/npm/@easylogic/colorpicker@1.10.5/dist/colorpicker.min.js",
-          defer: true,
-        },
+          name: 'description',
+          content: 'NokorTech LMS Class Teaching Control'
+        }
       ],
+
+      link: [
+        {
+          rel: 'icon',
+          href: '/NOKORTECH-LOGO.png',
+          type: 'image/png'
+        },
+        {
+          rel: 'stylesheet',
+          href: 'https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.css'
+        },
+        {
+          rel: 'preconnect',
+          href: 'https://fonts.googleapis.com'
+        },
+        {
+          rel: 'preconnect',
+          href: 'https://fonts.gstatic.com'
+        },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Moul&display=swap'
+        },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Siemreap&display=swap'
+        }
+      ]
     }
   },
 
   i18n: {
     locales: [
-      { code: 'en', name: 'English', iso: 'en-US', file: 'en.json',flag: 'https://flagcdn.com/w320/gb.png' },
-      { code: 'km', name: 'Khmer',iso: 'km-KH', file: 'km.json' , flag:'https://flagcdn.com/w320/kh.png'}
+      {
+        code: 'en',
+        name: 'English',
+        iso: 'en-US',
+        file: 'en.json',
+        flag: 'https://flagcdn.com/w320/gb.png'
+      },
+      {
+        code: 'km',
+        name: 'Khmer',
+        iso: 'km-KH',
+        file: 'km.json',
+        flag: 'https://flagcdn.com/w320/kh.png'
+      }
     ],
+
     lazy: true,
     defaultLocale: 'en',
-    // langDir: resolve(__dirname, 'lang'), // ✅ Absolute path This should be relative to the project root
-    langDir: 'lang', // <--- This should be relative to the project root
-    strategy: 'prefix_except_default',
-    // strategy: 'prefix',  // ⬅️ Change this
+    langDir: 'lang',
+    strategy: 'prefix_except_default'
   },
-  // If using Nitro server
+
   nitro: {
     routeRules: {
       '/api/**': {
         cors: true,
         headers: {
           'Access-Control-Allow-Credentials': 'true',
-          'Access-Control-Allow-Origin': process.env.NODE_ENV === 'development'
-            ? 'https://nokortechclass.app.riththydragon.site'
-            : 'https://nokortechclass.app.riththydragon.site'
+          'Access-Control-Allow-Origin':
+            'https://nokortechclass.app.riththydragon.site'
         }
       }
     }
   },
 
-  // Runtime configuration
   runtimeConfig: {
     public: {
       appName: process.env.APP_NAME || 'NOKOR TECH',
-      baseUrl: process.env.BASE_URL || 'https://nokortechclass.app.riththydragon.site',
-      apiBase: process.env.API_BASE_URL || 'https://nokortechclass.app.riththydragon.site',  // API base URL
-      version: version,  // Vue version dynamically injected
-      dateFormat: 'MMM dd, YYYY',  // Date format
-      timeFormat: 'hh:mm:ss aa',  // Time format
-    },
+
+      baseUrl:
+        process.env.BASE_URL ||
+        'https://nokortechclass.app.riththydragon.site',
+
+      apiBase:
+        process.env.API_BASE_URL ||
+        'https://nokortechclass.app.riththydragon.site',
+
+      version,
+
+      dateFormat: 'MMM dd, YYYY',
+      timeFormat: 'hh:mm:ss aa'
+    }
   },
 
-  // Tailwind CSS configuration
   tailwindcss: {
-    configPath: 'tailwind.config',  // Path to your Tailwind CSS configuration file
+    configPath: 'tailwind.config',
     exposeConfig: {
-      level: 2,  // Level of exposure of Tailwind config (2 is more customizable)
+      level: 2
     },
-    viewer: true,  // Enable the Tailwind CSS viewer (useful for debugging)
+    viewer: true
   },
 
   colorMode: {
-    preference: 'light',  // Default color mode (light/dark)
-    fallback: 'light',  // Fallback color mode if no preference is detected
-  },
+    preference: 'light',
+    fallback: 'light'
+  }
 })

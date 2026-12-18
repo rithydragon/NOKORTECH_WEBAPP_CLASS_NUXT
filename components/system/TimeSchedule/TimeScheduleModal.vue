@@ -1,5 +1,5 @@
 <template>
-    <RTModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
+    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
         actionLabel="Save" :actionButtons="[
             { label: 'Cancel', event: 'close', class: 'bg-gray-500 text-white' },
             { label: 'Delete', event: 'delete', class: 'bg-red-500 text-white' },
@@ -370,7 +370,7 @@
                 <button @click="submitForm" class="bg-blue-500 text-white px-4 py-2 rounded-md">{{ $t('save')}}</button>
             </div>
         </template>
-    </RTModal>
+    </RModal>
 </template>
 
 <script setup>
@@ -1136,20 +1136,3 @@ ul li {
     }
 }
 </style>
-
-<!-- 
-<RTYModal 
-  :show="isModalOpen" 
-  modalTitle="Custom Footer Modal"
-  :hideFooter="true"
-  @close="closeModal"
->
-  <template #default>
-    <p>Custom modal content...</p>
-  </template>
-
-  <template #footer>
-    <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">Custom Action</button>
-    <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">Close</button>
-  </template>
-</RTYModal> -->

@@ -1,7 +1,6 @@
 <template>
-    <div class="min-h-screen bg-gray-50 p-6">
-      <h1 class="text-3xl font-bold text-center text-indigo-700 mb-10">Setup</h1>
-  
+  <RPageWrapper>
+    <RContent>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <SetupCard title="Setup Class" route="/setup/class" />
         <SetupCard title="Assign Class" route="/setup/assign-class" />
@@ -14,16 +13,14 @@
         <SetupCard title="Exam Result Setup" route="/setup/exam" />
         <SetupCard title="Telegram Setup" route="/telegramSetup" />
       </div>
-    </div>
-  </template>
+    </RContent>
+  </RPageWrapper>
+</template>
   
-  <script setup>
-
-
-
+<script setup>
 definePageMeta({layout:'navbar',middleware:'auth'})
-  </script>
-  
-  <style lang="scss" scoped>
-  </style>
+</script>
+
+<style lang="scss" scoped>
+</style>
   

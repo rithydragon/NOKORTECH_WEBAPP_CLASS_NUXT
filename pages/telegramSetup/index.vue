@@ -1,5 +1,6 @@
 <template>
-    <RTYPageWrapper>
+    <RPageWrapper>
+        <RContent>
         <div class="mb-[67px]">
             <div class="telegram-setup">
                 <div class="setup-header">
@@ -126,7 +127,8 @@
                 </button>
             </div>
         </div>
-    </RTYPageWrapper>
+        </RContent>
+    </RPageWrapper>
 </template>
 
 <script setup>

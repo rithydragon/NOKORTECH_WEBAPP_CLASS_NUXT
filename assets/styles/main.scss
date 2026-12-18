@@ -1,9 +1,7 @@
-@use "vars";
-@use "color";
-@use "font";
+@use "./vars";
+@use "./color";
+@use "./font";
 @use './scrollbar';
-@use './vars';  // Ensure this contains variables like --bg-wrapper and others
-@use './main.scss';
 @use './navbar';
 @use './rtytable';
 

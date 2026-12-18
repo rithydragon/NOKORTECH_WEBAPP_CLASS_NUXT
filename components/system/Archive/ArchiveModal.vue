@@ -1,5 +1,5 @@
 <template>
-    <RTModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
+    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
         actionLabel="Save" :actionButtons="[
             { label: 'Cancel', event: 'close', class: 'bg-gray-500 text-white' },
             { label: 'Delete', event: 'delete', class: 'bg-red-500 text-white' },
@@ -90,12 +90,10 @@
                     </UCard>
                 </div>
         </template>
-    </RTModal>
+    </RModal>
 </template>
 
 <script setup>
-
-import { data } from 'autoprefixer';
 import { computed } from 'vue';
 const toast = useToast()
 defineProps({
@@ -122,14 +120,7 @@ const selectedDate = ref(new Date().toISOString().split('T')[0])
   
   // Generate 30 days by default
   const visibleDays = ref([...Array(30)].map((_, i) => i + 1));
-  
-  const statusOptions1 = [
-    { value: 'A', label: 'Absent' },
-    { value: 'P', label: 'Present' },
-    { value: 'U', label: 'Unknown' },
-    { value: 'L', label: 'Late' },
-    { value: 'E', label: 'Excused' }
-  ];
+
   const statusOptions = [
     { value: 'A', label: 'A' },
     { value: 'P', label: 'P' },

@@ -108,11 +108,6 @@ const displayImage = computed(() => {
   return previewImage.value || userStore.userData?.avatar || '/images/default-avatar.png'
 })
 
-// const showNotification = (message, type = 'success') => {
-//   notification.message = message
-//   notification.type = type
-//   setTimeout(() => notification.message = '', 3000)
-// }
 const showNotification = (message, type = 'success') => {
   toast.add({
     title: message,

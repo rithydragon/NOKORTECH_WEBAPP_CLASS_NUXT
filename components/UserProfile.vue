@@ -6,7 +6,7 @@
       :aria-expanded="dropdownOpen"
       @click="toggleDropdown"
     >
-      <RTYAvatar
+      <RAvatar
         :src="user?.ImagePath"
         :gender="user?.Gender"
         :active="user?.IsActive"
@@ -19,7 +19,7 @@
         <!-- Header / User Info -->
         <div class="profile-header">
           <div class="profile-avatar-box">
-            <RTYAvatar :src="user?.ImagePath" :gender="user?.Gender" size="64" />
+            <RAvatar :src="user?.ImagePath" :gender="user?.Gender" size="64" />
             <button
               type="button"
               class="camera-badge"
@@ -50,7 +50,7 @@
 
         <!-- Menu Items -->
         <nav class="profile-menu">
-          <NuxtLink
+          <RLink
             v-for="item in menuItems"
             :key="item.name"
             :to="item.link"
@@ -60,7 +60,7 @@
           >
             <i :class="item.icon" class="profile-menu-icon" />
             <span>{{ item.name }}</span>
-          </NuxtLink>
+          </RLink>
         </nav>
 
         <div class="profile-divider" />

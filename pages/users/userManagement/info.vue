@@ -1,5 +1,6 @@
 <template>
-  <RTPageWrapper>
+  <RPageWrapper>
+    <RContent>
     <!-- Back button and title -->
     <div class=" flex items-center mb-6 gap-4">
       <UButton icon="i-heroicons-arrow-left" color="gray" variant="ghost" @click="goBack" />
@@ -16,7 +17,7 @@
         <div class="flex items-center gap-4">
           <div class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center">
             <!-- <UIcon name="i-heroicons-user-circle" class="w-12 h-12 text-white" /> -->
-            <RTYAvatar :src="userData?.ImagePath" :gender="userData?.Gender" />
+            <RAvatar :src="userData?.ImagePath" :gender="userData?.Gender" />
           </div>
           <div>
             <h2 class="text-2xl font-bold">
@@ -158,7 +159,8 @@
         <UButton color="blue" :label="$t('change_password')" @click="showChangePasswordModal = true" />
       </div>
     </div>
-  </RTPageWrapper>
+    </RContent>
+  </RPageWrapper>
   <ChangePassword v-model="showChangePasswordModal" :user="userData" :open="fn => { ActionOpenChangePassword = fn }" />
   <ResetPassword v-model="showResetPasswordModal" :user="userData" :open="fn => { ActionOpenChangePassword = fn }" />
 </template>

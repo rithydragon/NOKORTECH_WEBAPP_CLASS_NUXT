@@ -1,7 +1,8 @@
 <template>
   <RTYHead :title="$t('user_profile')" description="Discover our amazing platform with cutting-edge features"
     :keywords="['technology', 'web app', 'innovation']" />
-  <RTPageWrapper>
+  <RPageWrapper>
+    <RContent>
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 sm:px-6 lg:px-8">
       <div class="mx-auto">
         <!-- Loading state -->
@@ -59,7 +60,8 @@
         </template>
       </div>
     </div>
-  </RTPageWrapper>
+    </RContent>
+  </RPageWrapper>
 </template>
 
 <script setup>
@@ -68,7 +70,6 @@ import { useUserStore } from '~/stores/user'
 const activeTab = ref('profile')
 const userStore = useUserStore()
 
-// Initialize user data
 onMounted(async () => {
   if (!userStore.userData) {
     await userStore.getUserProfile()

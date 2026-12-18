@@ -1,7 +1,7 @@
 <template>
-
   <RTYHead  :title="$t('user_profile_information')"/>
-  <RTPageWrapper>
+  <RPageWrapper>
+    <RContent>
     <div class="min-h-screen bg-gray-100 py-8">
     <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden">
       <!-- Header -->
@@ -192,7 +192,7 @@
               @error="handleImageError"
               v-if="user.ImagePath"
             /> -->
-            <RTYAvatar
+            <RAvatar
               :src="user.ImagePath || '/images/profile_male.png'"
               :alt="user.Name"
               size="128"
@@ -374,7 +374,8 @@
       </div>
     </div>
   </div>
-  </RTPageWrapper>
+  </RContent>
+  </RPageWrapper>
 </template>
 
 <script setup>

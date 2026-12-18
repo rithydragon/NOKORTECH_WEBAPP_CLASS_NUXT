@@ -1,5 +1,6 @@
 <template>
-    <RTPageWrapper>
+    <RPageWrapper>
+      <RContent>
         <header class="w-full items-center header-font header-font">
           <div class="text-center mb-6 w-full flex justify-end">
             <div class="flex flex-col gap-[15px]">
@@ -34,7 +35,7 @@
                 </div>
             </div>
         </div>
-        <RTYReloadBtn @click="reloadData()" />
+        <RBtnReload @click="reloadData()" />
         <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
       <div class="student-table-container">
         <table class="creative-table">
@@ -57,7 +58,7 @@
               <td>{{ index + 1 }}</td>
               <td>
                 <div class="avatar-cell">
-                  <RTYAvatar
+                  <RAvatar
                     :src="student?.ImagePath || ''"
                     size="30"
                     :gender="student?.StudentGender"
@@ -84,7 +85,7 @@
                 <span> {{ student.Note ? student.Note : '...' }} </span>
               </td>
               <td class="action-cell">
-                <RTYTblBtn :actions="actionList" @click="viewScore(student, student.Id)" />
+                <RTblBtns :actions="actionList" @click="viewScore(student, student.Id)" />
               </td>
             </tr>
           </tbody>
@@ -119,7 +120,8 @@
           <button @click="print" class="bg-green-500 text-white px-4 py-2 rounded">{{$t('print')}}</button>
           <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{$t('save')}}</button>
       </div>
-  </RTPageWrapper>
+      </RContent>
+  </RPageWrapper>
   <StudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
 </template>
 

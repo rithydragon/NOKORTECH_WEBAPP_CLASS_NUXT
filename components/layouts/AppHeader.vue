@@ -4,7 +4,6 @@
       <div class="flex justify-center items-center space-x-4">
         <DarkModeToggle></DarkModeToggle>
         <LanguageSwitcher></LanguageSwitcher>
-        <!-- <Notification /> -->
         <UserProfile />
       </div>
     </header>

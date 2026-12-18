@@ -1,5 +1,6 @@
 <template>
-  <RTPageWrapper class="schedule-main">
+  <RPageWrapper>
+    <RContent>
     <div>
       <!-- Header Section -->
       <div class="header-section">
@@ -17,7 +18,7 @@
         />
       </div>
 
-      <RTSlideover v-model="isFormOpen">
+      <RSlideover v-model="isFormOpen">
           <UForm :state="form" @submit="submitSchedule" class="form-container">
             <UFormGroup
               v-for="(field, index) in fields"
@@ -41,7 +42,7 @@
             </UFormGroup>
 
             <div class="form-actions">
-              <!-- <RTYButtons :actions="[
+              <!-- <RBtns :actions="[
                 {type: 'cancel', icon:'cancel'},
                 {type: 'create', icon:'create'}
               ]" /> -->
@@ -60,7 +61,7 @@
               />
             </div>
           </UForm>
-      </RTSlideover>
+      </RSlideover>
       
       <!-- Schedule Table -->
       <div class="schedule-table-container">
@@ -97,7 +98,6 @@
                       <UIcon name="i-heroicons-arrow-path" class="animate-spin text-gray-400" />
                     </template>
 
-                    <!-- ✅ Popover if schedule exists -->
                     <template v-else-if="getScheduleAt(day, timeSlot.StartTime)[0]">
                       <UPopover :popper="{ placement: 'bottom-end' }">
                         <div
@@ -147,14 +147,14 @@
         </div>
       </div>
     </div>
-</RTPageWrapper>
+    </RContent>
+</RPageWrapper>
 </template>
 <script setup>
 const { t } = useI18n()
 const toast = useToast()
 
 const timeSlots = ref([])
-// State
 const schedules = ref([])
 const isFormOpen = ref(false)
 const isSubmitting = ref(false)

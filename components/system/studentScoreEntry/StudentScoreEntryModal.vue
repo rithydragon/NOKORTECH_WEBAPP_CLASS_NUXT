@@ -1,5 +1,5 @@
 <template>
-    <RTModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode" :closeOnOverlayClick="false"
+    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode" :closeOnOverlayClick="false"
         actionLabel="Save" :actionButtons="[
             { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
             { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
@@ -64,7 +64,7 @@
                 </div>
             </div>
             
-            <RTYReloadBtn @click="reloadData()"/>
+            <RBtnReload @click="reloadData()"/>
             <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
             
 <div class="student-table-container">
@@ -89,7 +89,7 @@
           <td>{{ index + 1 }}</td>
           <td class="avatar-cell col-span-2">
             <div class="flex items-center justify-center gap-1">
-                <RTYAvatar
+                <RAvatar
                 :src="row?.ImagePath || ''"
                 size="32"
                 :gender="row?.Gender"
@@ -118,7 +118,7 @@
             </span>
           </td>
           <td class="action-cell">
-            <RTYTblBtn :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
+            <RTblBtns :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
           </td>
         </tr>
       </tbody>
@@ -182,9 +182,9 @@
 
         </template>
         <template #footer>
-            <RTYButtons :actions="buttonActions" />
+            <RBtns :actions="buttonActions" />
         </template>
-    </RTModal>
+    </RModal>
     <ScoreRecord v-model="isModalOpenScore" :student="studentData" @close="closeModalScore" />
     <ScoreDetail  v-model="isModalOpenScoreDetail" :student="studentData" @close="closeModalScoreDetail" />
 </template>

@@ -1,6 +1,7 @@
 <template>
   <RTYHead :title="$t('enrollment')" />
-  <RTPageWrapper>
+  <RPageWrapper>
+    <RContent>
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-2xl font-bold">{{ $t('enrollment_list') }}</h1>
     </div>
@@ -25,7 +26,7 @@
 
       <template #StudentName="{ data }">
         <div class="flex items-center gap-2">
-          <RTYAvatar size="30" :gender="data?.StudentGender" :active="data?.Status === 'Enrolled'" />
+          <RAvatar size="30" :gender="data?.StudentGender" :active="data?.Status === 'Enrolled'" />
           <div class="flex flex-col">
             <span>{{ data.StudentName }}</span>
             <span class="color-sub-text text-xs">{{ data.StudentCode || '-' }}</span>
@@ -64,12 +65,12 @@
       </template>
 
       <template #actions="{ data }">
-        <RTYTblBtn :actions="btnAction" @onClick="(action) => handleAction(action, data)" />
+        <RTblBtns :actions="btnAction" @onClick="(action) => handleAction(action, data)" />
       </template>
     </RTable>
 
     <!-- Create/Edit Slideover -->
-    <RTSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_enrollment') : $t('edit_enrollment')">
+    <RSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_enrollment') : $t('edit_enrollment')">
       <div class="space-y-4">
         <UFormGroup v-if="!isCreate" :label="$t('enrollment_code')">
           <UInput v-model="model.Code" disabled />
@@ -132,10 +133,10 @@
           {{ $t('confirm') }}
         </button>
       </template>
-    </RTSlideover>
+    </RSlideover>
 
     <!-- View Slideover -->
-    <RTSlideover v-model="isViewOpen" :title="$t('enrollment_detail')">
+    <RSlideover v-model="isViewOpen" :title="$t('enrollment_detail')">
       <div class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <UFormGroup :label="$t('enrollment_code')">
@@ -178,8 +179,9 @@
           {{ $t('close') }}
         </button>
       </template>
-    </RTSlideover>
-  </RTPageWrapper>
+    </RSlideover>
+    </RContent>
+  </RPageWrapper>
 </template>
 
 <script setup>

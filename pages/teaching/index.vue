@@ -1,5 +1,6 @@
 <template>
-    <RTPageWrapper>
+    <RPageWrapper>
+        <RContent>
         <RTYHead :title="$t('teaching')" description="Welcome to our website" :keywords="['website', 'nuxt']" />
         <h2 class="text-lg font-semibold">{{ $t('teaching') }}</h2>
         <div class="rty-card p-4 rounded-lg shadow mt-4">
@@ -38,7 +39,7 @@
                     </div>
                 </div>
             </div>
-            <RTYReloadBtn @click="reloadTeachingList()" />
+            <RBtnReload @click="reloadTeachingList()" />
             <UProgress v-if="isLoading" size="sm" color="primary" orientation="horizontal" />
             <table v-else class="w-full border-collapse border mt-4">
                 <thead>
@@ -85,8 +86,8 @@
             <button @click="openModalACH($t('archive'))" class="bg-red-400 text-white px-2 py-1 rounded">{{
                 $t('archive') }}</button>
         </div>
-
-    </RTPageWrapper>
+    </RContent>
+    </RPageWrapper>
     <SystemStudentScoreEntryModal v-if="isModalOpenStudentScoreRecord" v-model="isModalOpenStudentScoreRecord" :isModalOpen="isModalOpenStudentScoreRecord"
         :modalMode="modalMode" :modalData="modalData"
         @close="isModalOpenStudentScoreRecord = false" @save="handleSave" />

@@ -16,7 +16,7 @@
     "@nuxt/ui": "^2.21.0",
     "@nuxtjs/i18n": "^9.5.6",
     "@tailwindcss/forms": "^0.5.10",
-    "@tailwindcss/vite": "^4.0.14",
+    "tailwindcss": "^3.4.17",
     "@tanstack/vue-store": "^1.0.0-alpha.1",
     "@tanstack/vue-table": "^9.3.1",
     "@vercel/analytics": "^1.5.0",
@@ -31,6 +31,7 @@
     "crypto-js": "^4.2.0",
     "date-fns": "^4.1.0",
     "file-saver": "^2.0.5",
+    "flowbite-vue": "^0.5.0",
     "glob": "^10.3.10",
     "image-compression": "^0.0.6",
     "js-cookie": "^3.0.5",
@@ -44,11 +45,10 @@
     "universal-cookie": "^8.0.1",
     "uuid": "^11.1.0",
     "v-calendar": "^3.1.2",
-    "vue": "latest",
+    "vue": "^3.5.13",
     "vue-cropperjs": "^5.0.0",
     "vue-final-modal": "^4.5.5",
-    "vue-i18n": "^11.0.1",
-    "vue-router": "latest",
+    "vue-router": "^4.5.0",
     "vue3-cropper": "^0.4.0",
     "xlsx": "^0.18.5",
     "zod": "^3.24.2"
@@ -58,8 +58,10 @@
     "@types/node": "^22.14.0",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.3",
-    "sass": "^1.86.1",
-    "sass-loader": "^16.0.5",
+    "sass": "^1.83.0",
     "tailwindcss": "^3.4.17"
+  },
+  "overrides": {
+    "vite": "6.1.0"
   }
 }

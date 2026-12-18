@@ -73,12 +73,6 @@
           </p>
         </div>
 
-        <!-- Remember Me -->
-        <label class="remember-row">
-          <input v-model="remember" type="checkbox" :disabled="isLoading" class="remember-checkbox" />
-          <span>{{ $te('remember_me') ? $t('remember_me') : 'Remember me' }}</span>
-        </label>
-
         <button type="submit" class="login-button" :disabled="isLoading">
           <span v-if="!isLoading">{{ $t('login') }}</span>
           <span v-else class="loading-spinner">
@@ -207,13 +201,12 @@ const handleLogin = async () => {
   align-items: center;
   min-height: 100vh;
   padding: 24px;
-  background-color: var(--bg-content);
   transition: background 0.3s ease, color 0.3s ease;
 }
 
 .login-box {
   position: relative;
-  background:  var(--bg-wrapper);
+  background:  var(--bg-content);
   color: var(--color-text);
   padding: 24px 32px 34px;
   border-radius: 20px;
@@ -295,7 +288,7 @@ const handleLogin = async () => {
 .login-input {
   width: 100%;
   padding: 8px 42px 8px 14px;
-  border: 1.5px solid var(--nokor-w-b-3);
+  border: 1px solid var(--nokor-w-b-5);
   border-radius: 11px;
   font-size: 0.95rem;
   background: var(--bg-wrapper);
@@ -303,12 +296,13 @@ const handleLogin = async () => {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
   &::placeholder {
-    color: #94a3b8;
+    color: var(--color-w-b-2);
+    font-family: var(--font-400);
   }
 
   &:focus {
-    background: var(--bg-content);
-    border-color: #6366f1;
+    background: var(--bg-wrapper);
+    border: 1px solid var(--color-primary);
     box-shadow: none !important;
     outline: none;
   }
@@ -364,13 +358,6 @@ const handleLogin = async () => {
   user-select: none;
 }
 
-.remember-checkbox {
-  width: 16px;
-  height: 16px;
-  accent-color: #6366f1;
-  cursor: pointer;
-}
-
 .login-button {
   width: 100%;
   padding: 12px 16px;
@@ -379,7 +366,7 @@ const handleLogin = async () => {
   font-size: 0.95rem;
   font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(135deg, #6366f1, #2563eb);
+  background: var(--color-primary);
   box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
   cursor: pointer;
   transition: opacity 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;

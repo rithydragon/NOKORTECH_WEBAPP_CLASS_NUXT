@@ -6,14 +6,14 @@
 
       <!-- Student Info -->
       <div class="flex items-center gap-3 mb-4">
-        <RTYAvatar size="40" :gender="student?.StudentGender" :active="student?.StudentStatus" />
+        <RAvatar size="40" :gender="student?.StudentGender" :active="student?.StudentStatus" />
         <div>
           <p>{{ tBy({ en: student?.StudentNameEnglish, km: student?.StudentName }) }}</p>
           <p class="text-gray-500 text-sm">{{ student?.StudentCode }}</p>
         </div>
       </div>
 
-      <RTYReloadBtn @click="reloadTable"/>
+      <RBtnReload @click="reloadTable"/>
       <!-- Table -->
       <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
       <table  class="table-wrapper">
@@ -44,7 +44,7 @@
             <td><input v-model="row.Note" type="text" :disabled="!row.IsEditing" /></td>
             <td class=" action-cell space-x-2">
               <div class="flex gap-2">
-                <RTYTblBtn
+                <RTblBtns
                   :actions="row.IsEditing ? [
                     { label: 'save', type: 'save', icon: 'save', disabled: isDisabled, btnClass: 'bg-green-500 hover:bg-green-600' }
                   ] : [
@@ -52,7 +52,7 @@
                   ]"
                   @onClick="() => row.IsEditing ? saveScore(row) : editRow(row)"
                 />
-                <RTYTblBtn
+                <RTblBtns
                   :actions="row.IsEditing ? [
                     { label: 'cancel', type: 'cancel', icon: 'cancel', disabled: false, btnClass: 'bg-gray-500 hover:bg-gray-600' }
                   ] : [
@@ -72,7 +72,7 @@
     </div>
 
     <template #footer>
-      <RTYButtons :actions="buttonActions" />
+      <RBtns :actions="buttonActions" />
     </template>
   </RModal>
 </template>

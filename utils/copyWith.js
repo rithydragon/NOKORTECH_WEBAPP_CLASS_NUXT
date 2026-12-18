@@ -1,5 +1,4 @@
 export default (value) => copyWith(value);
-
 function copyWith(value) {
   if (Array.isArray(value)) {
     return value.map(copyWith);

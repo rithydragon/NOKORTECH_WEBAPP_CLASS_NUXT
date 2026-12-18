@@ -39,6 +39,7 @@ const deleteDepartment = async (id) => {
 </script>
 
 <template>
+  <RContent>
   <div class="p-4">
     <div class="flex justify-between">
       <h1 class="text-xl font-semibold">Departments</h1>
@@ -71,4 +72,5 @@ const deleteDepartment = async (id) => {
     <!-- Slideover Form -->
     <SlideoverForm v-if="showSlideover" :department="editingDepartment" @close="showSlideover = false" @refresh="fetchDepartments()" />
   </div>
+  </RContent>
 </template>

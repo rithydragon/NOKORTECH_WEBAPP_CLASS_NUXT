@@ -1,5 +1,5 @@
 <template>
-  <RTModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
+  <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
     actionLabel="Save" :actionButtons="[
       { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
       { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
@@ -172,7 +172,7 @@
                     <tr v-for="(record,index) in filteredAttendance" :key="record.AttendanceId">
                       <td class="student-cell">
                         <div class="student-info">
-                          <RTYAvatar size="30" />
+                          <RAvatar size="30" />
                           <div class="flex flex-col">
                             <div class="student-code">{{ record.StudentName || '...' }}</div>
                             <div class="student-name">{{ record.StudentCode || '...' }}</div>
@@ -297,7 +297,7 @@
         <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{ $t('save') }}</button>
       </div>
     </template>
-  </RTModal>
+  </RModal>
 </template>
 
 <script setup>
