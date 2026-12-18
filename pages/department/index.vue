@@ -69,6 +69,6 @@ const deleteDepartment = async (id) => {
     </div>
 
     <!-- Slideover Form -->
-    <RTYDepartmentSlideoverForm v-if="showSlideover" :department="editingDepartment" @close="showSlideover = false" @refresh="fetchDepartments()" />
+    <SlideoverForm v-if="showSlideover" :department="editingDepartment" @close="showSlideover = false" @refresh="fetchDepartments()" />
   </div>
 </template>

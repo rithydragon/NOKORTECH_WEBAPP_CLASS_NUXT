@@ -2,8 +2,6 @@
   <RTYHead :title="$t('user_profile')" description="Discover our amazing platform with cutting-edge features"
     :keywords="['technology', 'web app', 'innovation']" />
   <RTPageWrapper>
-    <RTYHead :title="$t('user_profile')" description="Discover our amazing platform with cutting-edge features"
-      :keywords="['technology', 'web app', 'innovation']" />
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 sm:px-6 lg:px-8">
       <div class="mx-auto">
         <!-- Loading state -->
@@ -28,7 +26,7 @@
               <div class="flex flex-col md:flex-row gap-8">
                 <!-- Left Sidebar -->
                 <div class="md:w-1/3">
-                  <SystemUserProfileAvatarUpload class="mb-6" />
+                  <ProfileAvatarUpload class="mb-6" />
 
                   <div class="space-y-1">
                     <button v-for="tab in ['profile', 'update', 'password', 'profile detail']" :key="tab"
@@ -43,12 +41,12 @@
 
                 <!-- Right Content -->
                 <div class="md:w-2/3">
-                  <SystemUserProfileHeader v-if="activeTab === 'profile'" />
-                  <SystemUserProfileForm v-if="activeTab === 'update'" />
-                  <!-- <SystemUserProfilePasswordForm v-else-if="activeTab === 'password'" /> -->
+                  <ProfileHeader v-if="activeTab === 'profile'" />
+                  <ProfileForm v-if="activeTab === 'update'" />
+                  <!-- <ProfilePasswordForm v-else-if="activeTab === 'password'" /> -->
                   <PasswordForm  v-else-if="activeTab === 'password'" />
                   <div v-else-if="activeTab === 'profile detail'">
-                    <SystemUserProfileHeader />
+                    <ProfileHeader />
                     <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">
                       {{ $t('profile_detail') }}
                     </h3>

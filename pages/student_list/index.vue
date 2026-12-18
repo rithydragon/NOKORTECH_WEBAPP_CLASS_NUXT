@@ -120,12 +120,11 @@
           <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{$t('save')}}</button>
       </div>
   </RTPageWrapper>
-  <SystemStudentListStudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
+  <StudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
 </template>
 
 <script setup>
 import { ref, onMounted,computed } from 'vue';
-import RTPageWrapper from '~/components/core/RTPageWrapper.vue';
 const { t } = useI18n()
 const isModalOpenScore = ref(false);
 const selectedStudentId = ref(null);
