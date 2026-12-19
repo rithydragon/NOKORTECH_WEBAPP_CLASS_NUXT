@@ -12,17 +12,7 @@
               </button>
             </div>
 
-            <div class="v2-image-video-view show" v-if="!isMulti">
-              <ul class="body">
-                <li class="item" ref="refImgVideo">
-                  <img v-if="type == 'image'" :src="pathUrl" @error="(e) => { defaultImg.get(e, errorType) }"
-                    class="container-image-video" />
-                  <RVideo v-else :path="pathUrl" :autoPlay="true" VideoStyle="container-image-video" />
-                </li>
-              </ul>
-            </div>
-
-            <UCarousel v-else arrows ref="refCarousel" :items="pathUrl"
+            <UCarousel arrows ref="refCarousel" :items="pathUrl"
               :ui="{ item: 'basis-full justify-center items-center' }"
               class="rounded-lg overflow-hidden w-full xl:max-w-[800px]">
               <template #default="{ item }">
@@ -62,8 +52,6 @@
 
 <script setup>
 import { onMounted } from 'vue';
-import RVideo from './RVideo.vue'
-import { UseDefaultImageStore } from "../stores/defaultImage";
 // import { UseDefaultImageStore } from "@/stores/defaultImage"
 const defaultImg = UseDefaultImageStore();
 const isPreview = defineModel();

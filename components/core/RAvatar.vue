@@ -89,8 +89,7 @@
 
 <script setup>
 import { computed, ref, watch, useSlots } from "vue";
-import { UseDefaultImageStore } from "../stores/defaultImage";
-// import { UseDefaultImageStore } from "@/stores/defaultImage"
+// import { UseDefaultImageStore } from "../../stores/defaultImage";
 
 const slots = useSlots();
 const defaultImg = UseDefaultImageStore();

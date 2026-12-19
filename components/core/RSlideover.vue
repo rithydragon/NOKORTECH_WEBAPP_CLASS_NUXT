@@ -85,7 +85,6 @@
 
 <script setup>
 import { computed, watch } from 'vue'
-import { useScreenStore } from '../stores/screen'
 
 const screen = useScreenStore()
 
