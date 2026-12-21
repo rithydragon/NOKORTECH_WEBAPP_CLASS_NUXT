@@ -1,7 +1,6 @@
 <template>
   <RPageWrapper>
-    <RContent>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <SetupCard title="Setup Class" route="/setup/class" />
         <SetupCard title="Assign Class" route="/setup/assign-class" />
         <SetupCard title="Setup Academic" route="/setup/academic" />
@@ -13,7 +12,6 @@
         <SetupCard title="Exam Result Setup" route="/setup/exam" />
         <SetupCard title="Telegram Setup" route="/telegramSetup" />
       </div>
-    </RContent>
   </RPageWrapper>
 </template>
   

@@ -85,7 +85,11 @@
 
 <script setup>
 import { computed, watch } from 'vue'
-
+import {
+  useScroll,
+  useResizeObserver,
+  useMutationObserver
+} from '@vueuse/core'
 const screen = useScreenStore()
 
 /* ── models ── */

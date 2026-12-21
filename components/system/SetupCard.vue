@@ -1,7 +1,7 @@
 <template>
   <RCard @click="navigate">
-    <h2 class="text-xl font-semibold text-gray-800">{{ title }}</h2>
-    <p class="text-sm text-gray-500 mt-1">Click to configure {{ title.toLowerCase() }}</p>
+    <h2 class="text-xl font-semibold">{{ title }}</h2>
+    <p class="text-sm color-sub-text mt-1">Click to configure {{ title.toLowerCase() }}</p>
   </RCard>
 </template>
 

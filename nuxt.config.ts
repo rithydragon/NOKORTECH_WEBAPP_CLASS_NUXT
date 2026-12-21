@@ -9,7 +9,7 @@ export default defineNuxtConfig({
   ssr: false,
 
   // @nuxt/ui v4 ships Tailwind v4 itself. Do not add @nuxtjs/tailwindcss
-  modules: ['@nuxtjs/i18n', '@nuxt/ui'],
+  modules: ['@nuxtjs/i18n', '@nuxt/ui','@pinia/nuxt',],
 
   components: getComponentPaths(),
 
@@ -34,6 +34,7 @@ export default defineNuxtConfig({
     rootId: 'nokortech',
     rootTag: 'nokortech-main',
     baseURL: '/',
+    buildAssetsDir: '_nokortech',
 
     pageTransition: { name: 'page', mode: 'out-in' },
     layoutTransition: { name: 'layout', mode: 'out-in' },

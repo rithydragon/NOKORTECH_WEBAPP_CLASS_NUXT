@@ -15,8 +15,8 @@
     "@nuxt/image": "^1.10.0",
     "@nuxt/ui": "^2.21.0",
     "@nuxtjs/i18n": "^9.5.6",
+    "@pinia/nuxt": "^1.0.4",
     "@tailwindcss/forms": "^0.5.10",
-    "tailwindcss": "^3.4.17",
     "@tanstack/vue-store": "^1.0.0-alpha.1",
     "@tanstack/vue-table": "^9.3.1",
     "@vercel/analytics": "^1.5.0",
@@ -38,10 +38,10 @@
     "jwt-decode": "^4.0.0",
     "lodash-es": "^4.18.1",
     "nuxt": "^3.15.2",
-    "pinia": "^2.3.1",
     "remixicon": "^4.6.0",
     "rimraf": "^4.4.1",
     "sortablejs": "^1.15.7",
+    "tailwindcss": "^3.4.17",
     "universal-cookie": "^8.0.1",
     "uuid": "^11.1.0",
     "v-calendar": "^3.1.2",
@@ -60,8 +60,5 @@
     "postcss": "^8.5.3",
     "sass": "^1.83.0",
     "tailwindcss": "^3.4.17"
-  },
-  "overrides": {
-    "vite": "6.1.0"
   }
 }

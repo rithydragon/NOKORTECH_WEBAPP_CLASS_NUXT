@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'bg-white shadow-md rounded-lg overflow-hidden hover:shadow-lg transition duration-300 ease-in-out',
+      'rcard shadow-md rounded-lg overflow-hidden hover:shadow-lg transition duration-300 ease-in-out',
       cardClass
     ]"
     @click="handleClick"
@@ -93,6 +93,8 @@ export default {
 };
 </script>
 
-<style scoped>
-/* Additional custom styles if needed */
+<style lang="scss" scoped>
+.rcard{
+  background: var(--bg-wrapper);
+}
 </style>

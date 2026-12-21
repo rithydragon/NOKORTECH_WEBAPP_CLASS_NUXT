@@ -10,7 +10,7 @@
         :src="user?.ImagePath"
         :gender="user?.Gender"
         :active="user?.IsActive"
-        size="25"
+        size="xs"
       />
     </button>
 

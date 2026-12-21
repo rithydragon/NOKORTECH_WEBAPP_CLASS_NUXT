@@ -65,7 +65,7 @@
       </template>
 
       <template #actions="{ data }">
-        <RTblBtns :actions="btnAction" @onClick="(action) => handleAction(action, data)" />
+        <RTblBtns :items="btnAction" @actionClick="(action) => handleAction(action, data)" />
       </template>
     </RTable>
 
@@ -244,9 +244,9 @@ const columns = [
 ]
 
 const btnAction = [
-  { type: 'edit', disabled: false },
-  { type: 'delete', disabled: false },
-  { type: 'view', disabled: false },
+  { type: 'edit',color:'edit', icon:'edit', disabled: false },
+  { type: 'delete',color:'delete', icon:'delete', disabled: false },
+  { type: 'view',color:'view', icon:'view', disabled: false },
 ]
 
 const getStatusClass = (status) => {

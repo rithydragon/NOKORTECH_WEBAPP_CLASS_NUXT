@@ -88,56 +88,7 @@ confirm.show({
 import { h, isVNode, computed, defineComponent, onBeforeUnmount, nextTick } from 'vue'
 import { useConfirmStore } from '../../stores/confirm'
 const confirmStore = useConfirmStore();
-
-// const isOpen = computed(() => !!confirmStore.data);
-const isOpen = computed({
-  get: () => !!confirmStore.data,
-  set: (value) => {
-    if (!value) {
-      confirmStore.hide()
-    }
-  }
-})
-
-// const DescriptionRenderer = computed(() =>
-//   defineComponent({
-//     setup() {
-//       return () => confirmStore.data?.description
-//     }
-//   })
-// )
-const DescriptionRenderer = defineComponent({
-  props: {
-    content: {
-      type: [String, Object, Array],
-      default: ''
-    }
-  },
-  setup(props) {
-    return () => {
-      if (typeof props.content === 'string') {
-        return h('div', {
-          innerHTML: props.content
-        })
-      }
-
-      if (isVNode(props.content)) {
-        return props.content
-      }
-
-      if (props.content) {
-        return h(props.content)
-      }
-
-      return null
-    }
-  }
-})
-// const title = computed(() => confirmStore.data?.title ?? "");
-// const description = computed(() => confirmStore.data?.description ?? "");
 const confirmText = computed(() => confirmStore.data?.confirmText ?? "Confirm");
-// const cancelText = computed(() => confirmStore.data?.cancelText ?? "Cancel");
-// const type = computed(() => confirmStore.data?.type ?? "confirm");
 const { t,te } = useI18n()
 const toast = useToast();
 const type = ref("");
@@ -145,7 +96,6 @@ const title = ref("");
 const message = ref("");
 const labelBtnConfirm = ref("");
 const description = ref("");
-
 const noIcon = ref(true);
 const loading = ref(false);
 
