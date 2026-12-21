@@ -236,7 +236,7 @@
     <!-- Original modals -->
     <StudentScoreEntryModal
       v-if="modals.score"
-      v-model="modals.score"
+      v-model:open="modals.score"
       :isModalOpen="modals.score"
       :modalMode="modalMode"
       :modalData="modalData"

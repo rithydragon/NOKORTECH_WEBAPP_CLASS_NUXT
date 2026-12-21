@@ -1,13 +1,5 @@
 <template>
-    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
-        actionLabel="Save" :actionButtons="[
-            { label: 'Cancel', event: 'close', class: 'bg-gray-500 text-white' },
-            { label: 'Delete', event: 'delete', class: 'bg-red-500 text-white' },
-            { label: 'Save', event: 'save', class: 'bg-green-500 text-white' }
-        ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
-        @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave"
-        >
-        <template #default="{ data }">
+    <RModal v-if="isModalOpen" >
             <header class="w-full items-center">
                     <div class="text-center mb-6 w-full flex justify-end">
                         <div>
@@ -89,7 +81,6 @@
                         </template>
                     </UCard>
                 </div>
-        </template>
     </RModal>
 </template>
 

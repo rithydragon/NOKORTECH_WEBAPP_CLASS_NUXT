@@ -142,9 +142,9 @@ const students = ref({})
 const userData = ref({})
 const isLoading = ref(false)
 const toast = useToast()
+const isModelOpen = defineModel()
 
 defineProps({
-    isModalOpen: Boolean,
     modalMode: String,
     modalData: Object,
     confirmMessage: String,

@@ -378,8 +378,9 @@
 import {ref, computed,onMounted } from 'vue';
 const toast = useToast()
 const dateNow = ref(new Date())
+const isModalOpen = defineModel()
+
 defineProps({
-    isModalOpen: Boolean,
     modalMode: String,
     modalData: Object,
     confirmMessage: String,

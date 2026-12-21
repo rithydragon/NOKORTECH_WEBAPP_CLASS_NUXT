@@ -1,12 +1,5 @@
 <template>
-    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
-        actionLabel="Save" :actionButtons="[
-            { label: 'Cancel', event: 'close', class: 'bg-gray-500 text-white' },
-            { label: 'Delete', event: 'delete', class: 'bg-red-500 text-white' },
-            { label: 'Save', event: 'save', class: 'bg-green-500 text-white' }
-        ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
-        @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
-        <template #default="{ data }">
+    <RModal v-if="isModalOpen" :description="confirmMessage" :title="modalMode" >
             <table border="1">
                 <thead>
                     <tr>
@@ -37,7 +30,6 @@
 
             <button @click="addRow">Add Row</button>
             <button @click="saveAllData" :disabled="editedRows.size === 0">Save All</button>
-        </template>
     </RModal>
 </template>
 
@@ -45,6 +37,7 @@
 
 import { computed } from 'vue';
 const toast = useToast()
+const isModelOpen = defineModel()
 defineProps({
     isModalOpen: Boolean,
     modalMode: String,

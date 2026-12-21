@@ -1,6 +1,5 @@
 <template>
-  <RModal v-model="isModalOpen" max-width="50vw" max-height="60vh" :modal-title="$t('student_score_entry')"
-    :before-close="() => confirmBeforeClose()" :prevent-close="true" @cancel="handleCancel" @confirm="handleConfirm"  mode="view" @close="closeModal">
+  <RModal v-model="isModalOpen" max-width="50vw" max-height="60vh" :modal-title="$t('student_score_entry')">
     <div class="w-full">
       <h2 class="text-2xl font-bold mb-4">{{ $t('student_score_record') }}</h2>
 
@@ -101,7 +100,7 @@ const props = defineProps({
 });
 
 const toast = useToast()
-const { confirm } = useConfirm(); // Make sure to import useConfirm
+const  confirm  = useConfirmStore(); // Make sure to import useConfirm
 const { notify } = useNotification()
 // Success notification
 notify('Profile updated successfully!')
@@ -290,32 +289,31 @@ const getStudentScoring = async () => {
 
 
 const actionDelete = async (row, index) => {
-  const isConfirmed = await confirm({
+  confirm.show({
     type: 'warning',
     title: t('do_you_want_to_delete_score_data_that_have_note', { value1: row.Score, value2: row.Note || '...' }),
     description: t('this_action_cannot_be_undone'), // Optional description
     confirmText: t('delete'), // Optional button text
-  });
-
-  if (isConfirmed) {
-    try {
-      const { data, error } = await useHttp('/api/student_score/delete', {
-        method: 'GET',
-        data: { Id: row?.Id }
-      });
-      if(error.value) throw error.value
-      if (data.value) {
-        tableData.value = tableData.value.filter(item => item.Id !== row.Id);
-        // tableData.value.splice(index, 1);
-      } else {
-        showNotification('Delete failed:')
+    onConfirm: async () => {
+      try {
+        const { data, error } = await useHttp('/api/student_score/delete', {
+          method: 'GET',
+          data: { Id: row?.Id }
+        });
+        if(error.value) throw error.value
+        if (data.value) {
+          tableData.value = tableData.value.filter(item => item.Id !== row.Id);
+          // tableData.value.splice(index, 1);
+        } else {
+          showNotification('Delete failed:')
+        }
+        showNotification('Delete successfully!')
+        reloadTable()
+      } catch (err) {
+        toast.add({ title: err?.Message || 'Delete error' })
       }
-      showNotification('Delete successfully!')
-      reloadTable()
-    } catch (err) {
-      toast.add({ title: err?.Message || 'Delete error' })
     }
-  }
+  });
 };
 
 const reloadTable = async () => {

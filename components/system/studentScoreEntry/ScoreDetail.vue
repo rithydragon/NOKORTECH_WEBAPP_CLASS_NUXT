@@ -1,6 +1,5 @@
 <template>
-  <RModal v-model="isModalOpen" max-width="70vw" max-height="60vh" :before-close="checkForUnsavedChanges"
-    :prevent-close="true" mode="view" :modalTitle="$t('student_score_detail')" @close="closeModal">
+  <RModal v-model="isModalOpen" max-width="70vw" max-height="60vh" :prevent-close="true">
     <div class="w-full">
       <!-- Student Info -->
       <div class="flex items-center gap-3 mb-4">
@@ -280,18 +279,6 @@ const getPerformanceRating = (score) => {
 const closeModal = () => {
   searchQuery.value = '';
   emit('close');
-};
-
-const saveAndClose = () => {
-  isModalOpen.value = false;
-  tableData.value = []; // Clear table data on close
-};
-
-const checkForUnsavedChanges = () => {
-  if (editedRows.value.size > 0) {
-    return confirm('You have unsaved changes. Really close?');
-  }
-  return true;
 };
 
 onMounted(async () => {

@@ -1,12 +1,5 @@
 <template>
-  <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
-    actionLabel="Save" :actionButtons="[
-      { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
-      { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
-      { label: $t('save'), event: 'save', class: 'bg-green-500 text-white' }
-    ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
-    @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
-    <template #default="{ data }">
+  <RModal v-if="isModalOpen" :description="confirmMessage" :title="modalMode" >
       <header class="w-full items-center header-font">
         <div class="text-center mb-6 w-full flex justify-end">
           <div  class="flex flex-col gap-[15px]">
@@ -234,7 +227,7 @@
         </UModal>
       </div>
 
-      <SystemStudentAttendanceList :attendanceType="attendanceTypes" class="mt-[15px]"/>
+      <AttendanceList :attendanceType="attendanceTypes" class="mt-[15px]"/>
 
       <div class="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
         <p class="font-semibold">{{ tBy({ en: "Note:", km: "ចំណាំ:" }) }}</p>
@@ -288,7 +281,6 @@
           <li class="text-red-500">{{ tBy({ en: "Red: Rejected", km: "ក្រហម: មិនទទួលយក" }) }}</li>
         </ul>
       </div>
-    </template>
 
     <template #footer>
       <div class="flex items-center gap-2">
@@ -305,9 +297,9 @@
 import { computed } from 'vue';
 const toast = useToast()
 const { t } = useI18n()
-const { confirm } = useConfirm(); // Make sure to import useConfirm
+const confirm = useConfirmStore(); // Make sure to import useConfirm
+const isModalOpen = defineModel()
 defineProps({
-  isModalOpen: Boolean,
   modalMode: String,
   modalData: Object,
   confirmMessage: String,
@@ -435,28 +427,20 @@ async function deleteAttendance(id) {
 }
 
 const actionAttendance = async (id,data) => {
-  console.log("Delete row data  index -----: ", id)
-  console.log("data Delete row data  index -----: ", data)
-
-  const isConfirmed = await confirm({
+  confirm.show({
     type: 'warning',
     title: t('do_you_want_to_delete_', { value: tBy({en:data.StudentEnglishName,km:data.StudentName }) || '...' }),
     description: t('this_action_cannot_be_undone'), // Optional description
     confirmText: t('delete'), // Optional button text
-  });
-
-  if (isConfirmed) {
-    try {
-      await deleteAttendance(id)
-      reloadTable()
-    } catch (err) {
-      toast.add({color:'red', title:('Delete error:', err)})
+    onConfirm: async () => {
+      try {
+        await deleteAttendance(id)
+        reloadTable()
+      } catch (err) {
+        toast.add({color:'red', title:('Delete error:', err)})
+      }
     }
-  }
-
-  // if (!confirm('Are you sure you want to delete this score?')) {
-
-  // }
+  });
 };
 
 const mappedData = {

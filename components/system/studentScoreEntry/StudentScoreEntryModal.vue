@@ -1,192 +1,183 @@
 <template>
-    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode" :closeOnOverlayClick="false"
-        actionLabel="Save" :actionButtons="[
-            { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
-            { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
-            { label: $t('save'), event: 'save', class: 'bg-green-500 text-white' }
-        ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
-        @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
-        <template #default="{ data }">
-            <header class="w-full items-center header-font">
-                <div class="text-center mb-6 w-full flex justify-end">
-                    <div class="flex flex-col gap-[15px]">
-                        <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia') }}</h1>
-                        <h1 class="text-gray-600">{{ $t('nation_religion_king') }}</h1>
-                    </div>
+    <RModal v-if="isModalOpen" :description="confirmMessage" :title="modalMode" :closeOnOverlayClick="false" >
+        <header class="w-full items-center header-font">
+            <div class="text-center mb-6 w-full flex justify-end">
+                <div class="flex flex-col gap-[15px]">
+                    <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia') }}</h1>
+                    <h1 class="text-gray-600">{{ $t('nation_religion_king') }}</h1>
                 </div>
-                <div class="text-center mb-6 w-full flex justify-start">
-                    <div>
-                        <h1 class="text-lg font-bold">{{ $t('moeys') }}</h1>
-                        <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
-                    </div>
+            </div>
+            <div class="text-center mb-6 w-full flex justify-start">
+                <div>
+                    <h1 class="text-lg font-bold">{{ $t('moeys') }}</h1>
+                    <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
                 </div>
-            </header>
+            </div>
+        </header>
 
-            <div class="flex flex-col justify-center items-center header-font">
-                <div class="flex-1 gap-2 text-center items-center">
-                    <div class="text-center pb-4">
-                        <h1 class="text-lg font-bold">{{ $t('student_score_record_list') }}</h1>
+        <div class="flex flex-col justify-center items-center header-font">
+            <div class="flex-1 gap-2 text-center items-center">
+                <div class="text-center pb-4">
+                    <h1 class="text-lg font-bold">{{ $t('student_score_record_list') }}</h1>
+                </div>
+                <div class="flex gap-[20px] justify-center">
+                    <div class="flex items-center ">
+                        <h1>{{ $t('major') }} : Mojor</h1>
                     </div>
-                    <div class="flex gap-[20px] justify-center">
-                        <div class="flex items-center ">
-                            <h1>{{ $t('major') }} : Mojor</h1>
-                        </div>
-                        <div class="flex items-center">
-                            <h1>{{ $t('subject') }} : Subject</h1>
-                        </div>
+                    <div class="flex items-center">
+                        <h1>{{ $t('subject') }} : Subject</h1>
                     </div>
-                    <div class="flex gap-[20px]  justify-center">
-                        <div class="flex items-center">
-                            <h1>{{ $t('group') }} : Group</h1>
-                        </div>
-                        <div class="flex items-center">
-                            <h1>{{ $t('batch') }} : Batch </h1>
-                        </div>
-                        <div class="flex items-center">
-                            <h1>{{ $t('time') }} : Time</h1>
-                        </div>
+                </div>
+                <div class="flex gap-[20px]  justify-center">
+                    <div class="flex items-center">
+                        <h1>{{ $t('group') }} : Group</h1>
                     </div>
-                    <div class="flex gap-[20px]  justify-center">
-                        <div class="flex items-center">
-                            <h1>{{ $t('academic_year') }} : Group</h1>
-                        </div>
-                        <div class="flex items-center">
-                            <h1>{{ $t('semester') }} : Batch</h1>
-                        </div>
+                    <div class="flex items-center">
+                        <h1>{{ $t('batch') }} : Batch </h1>
+                    </div>
+                    <div class="flex items-center">
+                        <h1>{{ $t('time') }} : Time</h1>
+                    </div>
+                </div>
+                <div class="flex gap-[20px]  justify-center">
+                    <div class="flex items-center">
+                        <h1>{{ $t('academic_year') }} : Group</h1>
+                    </div>
+                    <div class="flex items-center">
+                        <h1>{{ $t('semester') }} : Batch</h1>
                     </div>
                 </div>
             </div>
-            <div class="flex items-center justify-between pb-3">
-                <button>{{ $t('goto_telegram_group') }}</button>
-                <div class="flex gap-2 items-center">
-                    <button  @click="exportStudentScores">{{ $t('export_as_excel') }}</button>
-                    <button>{{ $t('import') }}</button>
-                </div>
+        </div>
+        <div class="flex items-center justify-between pb-3">
+            <button>{{ $t('goto_telegram_group') }}</button>
+            <div class="flex gap-2 items-center">
+                <button  @click="exportStudentScores">{{ $t('export_as_excel') }}</button>
+                <button>{{ $t('import') }}</button>
             </div>
-            
-            <RBtnReload @click="reloadData()"/>
-            <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
-            
-<div class="student-table-container">
-    <table class="creative-table">
-      <thead>
-        <tr>
-          <th>#</th>
-            <th class="col-span-2"></th>
-          <th>{{ $t('name') }}</th>
-          <th>{{ $t('name_latin') }}</th>
-          <th>{{ $t('gender') }}</th>
-          <th>{{ $t('dob') }}</th>
-          <th>{{ $t('midterm') }}</th>
-          <th>{{ $t('final') }}</th>
-          <th>{{ $t('total') }}</th>
-          <th>{{ $t('note') }}</th>
-          <th>{{ $t('action') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(row, index) in studentScoreResult" :key="index">
-          <td>{{ index + 1 }}</td>
-          <td class="avatar-cell col-span-2">
-            <div class="flex items-center justify-center gap-1">
-                <RAvatar
-                :src="row?.ImagePath || ''"
-                size="32"
-                :gender="row?.Gender"
-                :active="row?.Status"
-                />
-                <div class="flex flex-col text-left">
-                    <span>{{ row.StudentName }}</span>
-                    <span class="text-[13px]">{{ row?.StudentCode }}</span>
-                </div>
-            </div>
-          </td>
-          <td class="student_name">{{ row.StudentName }}</td>
-          <td class="student_name">{{ row.StudentNameEnglish }}</td>
-          <td>
-            <span class="gender-badge" :class="row.Gender.toLowerCase()">
-              {{ row.Gender }}
-            </span>
-          </td>
-          <td>{{ rtydate(row.DOB).format('YYYY-MM-DD') }}</td>
-          <td>{{ row.MidtermTotal }}</td>
-          <td>{{ row.FinalTotal }}</td>
-          <td>{{ row.OverallTotal }}</td>
-          <td>
-            <span :class="['grade', getGradeClass(row.total)]">
-              {{ getGradeLabel(row.total) }}
-            </span>
-          </td>
-          <td class="action-cell">
-            <RTblBtns :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-            <div class="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
-                <p class="font-semibold">{{ tBy({ en: "Note:", km: "ចំណាំ:" }) }}</p>
-                <ul class="list-disc pl-5 space-y-1">
-                    <li>
-                        <strong>{{ tBy({ en: "Verify your entry", km: "ផ្ទៀងផ្ទាត់ការបញ្ចូលរបស់អ្នក" }) }}</strong>
-                    </li>
-                    <li>
-                        {{ tBy({
-                            en: "After submitting the entry, you cannot update it.", km:
-                                "បន្ទាប់ពីដាក់បញ្ចូលអ្នកមិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ។"
-                        }) }}
-                    </li>
-                    <li>
-                        {{ tBy({
-                            en: "Submit your entry only after you have completed all students.", km:
-                                "សូមដាក់បញ្ចូលបន្ទាប់ពីអ្នកបានបញ្ចប់និស្សិតទាំងអស់។"
-                        }) }}
-                    </li>
-                    <li>
-                        <strong>{{ tBy({ en: "Importing Excel scores", km: "ការនាំចូលពិន្ទុ Excel" }) }}</strong>
-                        {{ tBy({
-                            en: "is only supported for Excel files exported from the list.",
-                            km: "គាំទ្រតែឯកសារ Excel ដែលនាំចេញពីបញ្ជីប៉ុណ្ណោះ។"
-                        })
-                        }}
-                    </li>
-                </ul>
-            </div>
-            <div class="p-4">
-                <h2 class="font-bold text-lg">{{ tBy({ en: "Note", km: "ចំណាំ" }) }}</h2>
-                <ul class="list-disc pl-5">
-                    <li>{{ tBy({ en: "Verify your entry!", km: "ផ្ទៀងផ្ទាត់ការបញ្ចូលរបស់អ្នក!" }) }}</li>
-                    <li>{{ tBy({
-                        en: "You cannot update after submission.", km:
-                            "អ្នកមិនអាចធ្វើបច្ចុប្បន្នភាពបន្ទាប់ពីដាក់ស្នើបានទេ។"
-                    }) }}</li>
-                    <li>{{ tBy({
-                        en: "Submit after all records are done.", km:
-                            "ដាក់ស្នើបន្ទាប់ពីការកត់ត្រាទាំងអស់ត្រូវបានបញ្ចប់។"
-                    }) }}</li>
-                    <li>{{ tBy({ en: "Teaching session should not exceed 30!", km: "សម័យបង្រៀនមិនអាចលើសពី 30 បានទេ!" })
-                    }}</li>
-                </ul>
+        </div>
+        
+        <RBtnReload @click="reloadData()"/>
+        <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
+        
+        <div class="student-table-container">
+          <table class="creative-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                  <th class="col-span-2"></th>
+                <th>{{ $t('name') }}</th>
+                <th>{{ $t('name_latin') }}</th>
+                <th>{{ $t('gender') }}</th>
+                <th>{{ $t('dob') }}</th>
+                <th>{{ $t('midterm') }}</th>
+                <th>{{ $t('final') }}</th>
+                <th>{{ $t('total') }}</th>
+                <th>{{ $t('note') }}</th>
+                <th>{{ $t('action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in studentScoreResult" :key="index">
+                <td>{{ index + 1 }}</td>
+                <td class="avatar-cell col-span-2">
+                  <div class="flex items-center justify-center gap-1">
+                      <RAvatar
+                      :src="row?.ImagePath || ''"
+                      size="32"
+                      :gender="row?.Gender"
+                      :active="row?.Status"
+                      />
+                      <div class="flex flex-col text-left">
+                          <span>{{ row.StudentName }}</span>
+                          <span class="text-[13px]">{{ row?.StudentCode }}</span>
+                      </div>
+                  </div>
+                </td>
+                <td class="student_name">{{ row.StudentName }}</td>
+                <td class="student_name">{{ row.StudentNameEnglish }}</td>
+                <td>
+                  <span class="gender-badge" :class="row.Gender.toLowerCase()">
+                    {{ row.Gender }}
+                  </span>
+                </td>
+                <td>{{ rtydate(row.DOB).format('YYYY-MM-DD') }}</td>
+                <td>{{ row.MidtermTotal }}</td>
+                <td>{{ row.FinalTotal }}</td>
+                <td>{{ row.OverallTotal }}</td>
+                <td>
+                  <span :class="['grade', getGradeClass(row.total)]">
+                    {{ getGradeLabel(row.total) }}
+                  </span>
+                </td>
+                <td class="action-cell">
+                  <RTblBtns :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
+            <p class="font-semibold">{{ tBy({ en: "Note:", km: "ចំណាំ:" }) }}</p>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>
+                    <strong>{{ tBy({ en: "Verify your entry", km: "ផ្ទៀងផ្ទាត់ការបញ្ចូលរបស់អ្នក" }) }}</strong>
+                </li>
+                <li>
+                    {{ tBy({
+                        en: "After submitting the entry, you cannot update it.", km:
+                            "បន្ទាប់ពីដាក់បញ្ចូលអ្នកមិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ។"
+                    }) }}
+                </li>
+                <li>
+                    {{ tBy({
+                        en: "Submit your entry only after you have completed all students.", km:
+                            "សូមដាក់បញ្ចូលបន្ទាប់ពីអ្នកបានបញ្ចប់និស្សិតទាំងអស់។"
+                    }) }}
+                </li>
+                <li>
+                    <strong>{{ tBy({ en: "Importing Excel scores", km: "ការនាំចូលពិន្ទុ Excel" }) }}</strong>
+                    {{ tBy({
+                        en: "is only supported for Excel files exported from the list.",
+                        km: "គាំទ្រតែឯកសារ Excel ដែលនាំចេញពីបញ្ជីប៉ុណ្ណោះ។"
+                    })
+                    }}
+                </li>
+            </ul>
+        </div>
+        <div class="p-4">
+            <h2 class="font-bold text-lg">{{ tBy({ en: "Note", km: "ចំណាំ" }) }}</h2>
+            <ul class="list-disc pl-5">
+                <li>{{ tBy({ en: "Verify your entry!", km: "ផ្ទៀងផ្ទាត់ការបញ្ចូលរបស់អ្នក!" }) }}</li>
+                <li>{{ tBy({
+                    en: "You cannot update after submission.", km:
+                        "អ្នកមិនអាចធ្វើបច្ចុប្បន្នភាពបន្ទាប់ពីដាក់ស្នើបានទេ។"
+                }) }}</li>
+                <li>{{ tBy({
+                    en: "Submit after all records are done.", km:
+                        "ដាក់ស្នើបន្ទាប់ពីការកត់ត្រាទាំងអស់ត្រូវបានបញ្ចប់។"
+                }) }}</li>
+                <li>{{ tBy({ en: "Teaching session should not exceed 30!", km: "សម័យបង្រៀនមិនអាចលើសពី 30 បានទេ!" })
+                }}</li>
+            </ul>
 
-                <h3 class="mt-4 text-xl text-orange-600">
-                    {{ tBy({ en: "Grand total teaching hours 45/45", km: "ម៉ោងបង្រៀនសរុប 45/45" }) }}
-                </h3>
+            <h3 class="mt-4 text-xl text-orange-600">
+                {{ tBy({ en: "Grand total teaching hours 45/45", km: "ម៉ោងបង្រៀនសរុប 45/45" }) }}
+            </h3>
 
-                <h4 class="mt-4 text-gray-600">{{ tBy({ en: "Color Note", km: "ចំណាំពណ៌" }) }}</h4>
-                <ul>
-                    <li class="text-blue-500">{{ tBy({ en: "Blue: Submitted", km: "ខៀវ: បានដាក់ស្នើ" }) }}</li>
-                    <li class="text-cyan-500">{{ tBy({ en: "Cyan: Accepted", km: "ក្បៀស: អ្នកបានទទួល" }) }}</li>
-                    <li class="text-red-500">{{ tBy({ en: "Red: Rejected", km: "ក្រហម: មិនទទួលយក" }) }}</li>
-                </ul>
-            </div>
-
-        </template>
+            <h4 class="mt-4 text-gray-600">{{ tBy({ en: "Color Note", km: "ចំណាំពណ៌" }) }}</h4>
+            <ul>
+                <li class="text-blue-500">{{ tBy({ en: "Blue: Submitted", km: "ខៀវ: បានដាក់ស្នើ" }) }}</li>
+                <li class="text-cyan-500">{{ tBy({ en: "Cyan: Accepted", km: "ក្បៀស: អ្នកបានទទួល" }) }}</li>
+                <li class="text-red-500">{{ tBy({ en: "Red: Rejected", km: "ក្រហម: មិនទទួលយក" }) }}</li>
+            </ul>
+        </div>
         <template #footer>
             <RBtns :actions="buttonActions" />
         </template>
     </RModal>
-    <ScoreRecord v-model="isModalOpenScore" :student="studentData" @close="closeModalScore" />
-    <ScoreDetail  v-model="isModalOpenScoreDetail" :student="studentData" @close="closeModalScoreDetail" />
+    <ScoreRecord v-model="isModalOpenScore" :student="studentData"/>
+    <ScoreDetail  v-model="isModalOpenScoreDetail" :student="studentData"/>
 </template>
 
 <script setup>
@@ -197,12 +188,12 @@ const isModalOpenScoreDetail = ref(false);
 const studentData = ref(null);
 const isLoading = ref(false)
 const toast = useToast()
+const isModalOpen = defineModel("open")
 
 defineProps({
-    isModalOpen: Boolean,
-    modalMode: String,
-    modalData: Object,
-    confirmMessage: String,
+  modalMode: String,
+  modalData: Object,
+  confirmMessage: String,
 });
 
 import { useExcelExport } from '~/composables/useExportExcel'
