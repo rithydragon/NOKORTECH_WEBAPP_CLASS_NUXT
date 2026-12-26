@@ -1,5 +1,6 @@
 
 @use './color';
+@use './font';
 
 .rty-table {
   // border-radius: 10px;
@@ -10,7 +11,7 @@
   overflow: hidden;
   background-color: var(--bg-wrapper);
   color: var(--general-text-color);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-400);
   transition: background-color 0.3s ease, color 0.3s ease;
 
   // Base styles for all screen sizes

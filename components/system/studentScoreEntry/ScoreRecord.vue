@@ -44,7 +44,7 @@
             <td class=" action-cell space-x-2">
               <div class="flex gap-2">
                 <RTblBtns
-                  :actions="row.IsEditing ? [
+                  :items="row.IsEditing ? [
                     { label: 'save', type: 'save', icon: 'save', disabled: isDisabled, btnClass: 'bg-green-500 hover:bg-green-600' }
                   ] : [
                     { label: 'edit', type: 'edit', icon: 'edit', disabled: false, btnClass: 'bg-blue-500 hover:bg-blue-600' }
@@ -52,7 +52,7 @@
                   @onClick="() => row.IsEditing ? saveScore(row) : editRow(row)"
                 />
                 <RTblBtns
-                  :actions="row.IsEditing ? [
+                  :items="row.IsEditing ? [
                     { label: 'cancel', type: 'cancel', icon: 'cancel', disabled: false, btnClass: 'bg-gray-500 hover:bg-gray-600' }
                   ] : [
                     { label: 'delete', type: 'delete', icon: 'delete', disabled: !row.Id, btnClass: 'bg-red-500 hover:bg-red-600' }
@@ -330,7 +330,7 @@ async function courseData() {
   try {
     const { data, error } = await useHttp('/api/course/list', { method: 'POST' });
     if (error.value) throw error.value
-    else courseList.value = data;
+    else courseList.value = data.value;
   } catch (err) {
     course.value = [];
     toast.add({title:err?.Message || 'Error get list'})

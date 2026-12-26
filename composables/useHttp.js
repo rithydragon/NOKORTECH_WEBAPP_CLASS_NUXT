@@ -25,8 +25,8 @@ export async function useHttp(endpoint, defaultOptions = {}) {
   const authCookie = useCookie('rty_auth_token');
   const refreshCookie = useCookie('rty_refresh_token');
   const i18nCookie = useCookie('i18n_redirected');
-  const deviceId = getDeviceId()
-  if (!defaultOptions?.isGlobal) {
+  // const deviceId = getDeviceId()
+  if (defaultOptions?.isGlobal) {
     await useRefreshToken();
   }
 

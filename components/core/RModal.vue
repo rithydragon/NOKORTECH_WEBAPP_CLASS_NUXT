@@ -1,14 +1,5 @@
 <template>
-  <transition name="modal-fade">
-    <div v-if="modelValue" class="modal-container">
-      <!-- Overlay -->
-      <div 
-        class="modal-overlay"
-        :class="{'is-visible': modelValue}"
-        @click="handleOverlayClick"
-      ></div>
-
-      <!-- Modal Content -->
+  <UModal v-model="isOpen" :ui="ui">
       <div
         class="modal-content"
         :class="[sizeClass, {'is-visible': modelValue}]"
@@ -33,67 +24,16 @@
         <div class="modal-body">
           <slot></slot>
         </div>
-
-          <!-- Footer with Action Buttons -->
-        <div v-if="!hideFooter" class="modal-footer">
-          <slot name="footer">
-            <!-- Default Cancel Button -->
-            <button
-              v-if="showCancelButton"
-              @click="$emit('cancel')"
-              class="modal-btn is-cancel"
-              :disabled="cancelDisabled"
-            >
-              {{ cancelText }}
-            </button>
-
-            <!-- Custom Action Buttons -->
-            <button
-              v-for="(action, index) in actions"
-              :key="index"
-              @click="$emit('action', action.event)"
-              class="modal-btn"
-              :class="action.class || 'is-primary'"
-              :disabled="action.disabled"
-            >
-              <i v-if="action.icon" :class="action.icon"></i>
-              {{ action.label }}
-            </button>
-
-            <!-- Default Confirm Button -->
-            <button
-              v-if="showConfirmButton"
-              @click="$emit('confirm')"
-              class="modal-btn is-confirm"
-              :disabled="confirmDisabled"
-            >
-              {{ confirmText }}
-            </button>
-          </slot>
-        </div>
-
-        <!-- Footer -->
-        <!-- <div v-if="!hideFooter" class="modal-footer">
-          <slot name="footer">
-            <button
-              v-for="(btn, index) in actionButtons"
-              :key="index"
-              @click="$emit(btn.event)"
-              :class="['modal-btn', btn.class, { 'is-disabled': btn.disabled }]"
-              :disabled="btn.disabled"
-            >
-              {{ btn.label }}
-            </button>
-          </slot>
-        </div> -->
       </div>
+    <div v-if="$slots.footer && !hideFooter" class="modal-footer">
+      <slot name="footer" />
     </div>
-  </transition>
+  </UModal>
 </template>
 
 <script setup>
 import { computed, defineProps, defineEmits, ref, onMounted, onUnmounted } from 'vue'
-
+const isOpen = defineModel()
 const props = defineProps({
   modelValue: Boolean,
   modalTitle: {
@@ -143,8 +83,6 @@ const props = defineProps({
     default: null
   }
 })
-
-const isOpen = ref(false)
 
 const emit = defineEmits([
   'update:modelValue',
@@ -197,20 +135,17 @@ const attemptClose = () => {
   }
 }
 
-const handleOverlayClick = () => {
-  if (props.closeOnClickOutside) {
-    handleClose()
-  }
-}
-
-const handleClose = () => {
-  closeModal()
-  if (props.preventClose) return
-}
+const ui = computed(() => {
+  root:'rmodal-root'
+})
 const closeModal = () => {
   isOpen.value = false
   emit('update:modelValue', false)
   emit('close')
+}
+const handleClose = () => {
+  closeModal()
+  if (props.preventClose) return
 }
 
 const doClose = () => {
@@ -276,6 +211,9 @@ $modal-content-z-index: $modal-z-index + 2 !default;
 $modal-animation-duration: 300ms !default;
 $modal-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275) !default;
 
+.rmodal-root{
+  background: var(--bg-wrapper);
+}
 // Base styles
 .modal {
   &-container {
@@ -314,7 +252,7 @@ $modal-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275) !default;
 
   &-content {
     position: relative;
-    background-color: var(--nokor-w-b-5);
+    background-color: var(--bg-wrapper);
     border-radius: 0.5rem;
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     display: flex;

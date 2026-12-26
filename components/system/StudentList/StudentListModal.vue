@@ -1,5 +1,5 @@
 <template>
-    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
+    <RModal v-model="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
       actionLabel="Save" :actionButtons="[
           { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
           { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
@@ -91,7 +91,7 @@
                 <span> {{ student.Note ? student.Note : '...' }} </span>
               </td>
               <td class="action-cell">
-                <RTblBtns :actions="actionList" @click="viewScore(student, student.Id)" />
+                <RTblBtns :items="actionList" @click="viewScore(student, student.Id)" />
               </td>
             </tr>
           </tbody>
@@ -142,7 +142,7 @@ const students = ref({})
 const userData = ref({})
 const isLoading = ref(false)
 const toast = useToast()
-const isModelOpen = defineModel()
+const isModalOpen = defineModel()
 
 defineProps({
     modalMode: String,

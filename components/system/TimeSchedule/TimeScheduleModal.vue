@@ -1,12 +1,5 @@
 <template>
-    <RModal v-if="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
-        actionLabel="Save" :actionButtons="[
-            { label: 'Cancel', event: 'close', class: 'bg-gray-500 text-white' },
-            { label: 'Delete', event: 'delete', class: 'bg-red-500 text-white' },
-            { label: 'Save', event: 'save', class: 'bg-green-500 text-white' }
-        ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
-        @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
-        <template #default="{ data }">
+    <RModal v-model="isModalOpen" >
             <div class="">
                 <header class="w-full items-center  header-font">
                     <div class="text-center mb-6 w-full flex justify-end">
@@ -361,7 +354,6 @@
                 <li class="text-red-600">.Red: {{ tBy({ en: "Rejected", km: "ត្រូវបានបដិសេធ" }) }}</li>
                 </ul>
             </div>
-        </template>
 
         <template #footer >
             <div class="flex gap-2">
@@ -380,7 +372,7 @@ const toast = useToast()
 const dateNow = ref(new Date())
 const isModalOpen = defineModel()
 
-defineProps({
+const props = defineProps({
     modalMode: String,
     modalData: Object,
     confirmMessage: String,
@@ -453,7 +445,7 @@ const fetchTeachingSummary = async () => {
           }
         });
 
-        if (error) {
+        if (error.value) {
           throw createError({
             statusCode: error.statusCode,
             statusMessage: error.data?.message || 'Failed to fetch teaching summary'

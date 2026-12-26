@@ -150,11 +150,11 @@ const getStudentScoring = async () => {
       data: { StudentId: studentData.value?.Id },
     });
 
-    if (error) {
+    if (error.value) {
       console.log('Student scoring fetch error:', error);
       return;
     } else {
-      tableData.value = data?.data || [];
+      tableData.value = data.value?.data || [];
     }
   } catch (err) {
     console.log('Unhandled fetch error:', err);

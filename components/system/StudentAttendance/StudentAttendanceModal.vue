@@ -1,5 +1,5 @@
 <template>
-  <RModal v-if="isModalOpen" :description="confirmMessage" :title="modalMode" >
+  <RModal v-model="isModalOpen" :description="confirmMessage" :title="modalMode" >
       <header class="w-full items-center header-font">
         <div class="text-center mb-6 w-full flex justify-end">
           <div  class="flex flex-col gap-[15px]">
@@ -299,7 +299,7 @@ const toast = useToast()
 const { t } = useI18n()
 const confirm = useConfirmStore(); // Make sure to import useConfirm
 const isModalOpen = defineModel()
-defineProps({
+const  props = defineProps({
   modalMode: String,
   modalData: Object,
   confirmMessage: String,
@@ -365,7 +365,7 @@ async function fetchAttendanceTypes() {
 }
 
 const attendanceTypeOptions = computed(() => {
-  return attendanceTypes.value.map(type => ({
+  return attendanceTypes.value?.map(type => ({
     value: type.Id,   // Use exact case-sensitive keys as returned from API
     label: type.Name
   }));

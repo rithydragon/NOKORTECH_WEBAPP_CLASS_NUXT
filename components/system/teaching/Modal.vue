@@ -1,5 +1,5 @@
 <template>
-    <RModal v-if="isModalOpen" :description="confirmMessage" :title="modalMode" >
+    <RModal v-model="isModalOpen" :description="confirmMessage" :title="modalMode" >
             <table border="1">
                 <thead>
                     <tr>
@@ -37,7 +37,7 @@
 
 import { computed } from 'vue';
 const toast = useToast()
-const isModelOpen = defineModel()
+const isModalOpen = defineModel()
 defineProps({
     isModalOpen: Boolean,
     modalMode: String,

@@ -1,5 +1,5 @@
 <template>
-    <RModal v-if="isModalOpen" :description="confirmMessage" :title="modalMode" :closeOnOverlayClick="false" >
+    <RModal v-model="isModalOpen" :description="confirmMessage" :title="modalMode" :closeOnOverlayClick="false" >
         <header class="w-full items-center header-font">
             <div class="text-center mb-6 w-full flex justify-end">
                 <div class="flex flex-col gap-[15px]">
@@ -111,7 +111,7 @@
                   </span>
                 </td>
                 <td class="action-cell">
-                  <RTblBtns :actions="btnAction" @onClick="(action) => recordScore(action, row)" />
+                  <RTblBtns :items="btnAction" @actionClick="(action) => recordScore(action, row)" />
                 </td>
               </tr>
             </tbody>
@@ -173,40 +173,32 @@
             </ul>
         </div>
         <template #footer>
-            <RBtns :actions="buttonActions" />
+            <RBtns :data="buttonActions" />
         </template>
     </RModal>
     <ScoreRecord v-model="isModalOpenScore" :student="studentData"/>
-    <ScoreDetail  v-model="isModalOpenScoreDetail" :student="studentData"/>
+    <ScoreDetail v-model="isModalOpenScoreDetail" :student="studentData"/>
 </template>
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
+import { useExcelExport } from '~/composables/useExportExcel'
 const { t } = useI18n()
 const isModalOpenScore = ref(false);
 const isModalOpenScoreDetail = ref(false);
 const studentData = ref(null);
 const isLoading = ref(false)
 const toast = useToast()
-const isModalOpen = defineModel("open")
+const isModalOpen = defineModel()
 
-defineProps({
+const props = defineProps({
   modalMode: String,
   modalData: Object,
   confirmMessage: String,
 });
 
-import { useExcelExport } from '~/composables/useExportExcel'
-
 const { exportData } = useExcelExport()
-
-const studentScoreResult = ref([]) // Your student data
-const buttonActions = computed(() => [
-  { type: 'close', label: t('close'), disabled: false, onClick: closeModal },
-  { type: 'print', label: t('print'), loading:isLoading.value, onClick: printData },
-  { type: 'save', label: t('save'),  loading:isLoading.value , onClick: saveData },
-])
-
+const closeModal = () => emit("close");
 const printData = () => {
     console.log( "Print")
 }
@@ -214,6 +206,14 @@ const printData = () => {
 const saveData = () => {
     console.log( "Print")
 }
+
+const studentScoreResult = ref([]) // Your student data
+const buttonActions = [
+  { type: 'close',icon:'close', label: t('close'), click: closeModal },
+  { type: 'print',icon:'print', label: t('print'), click: printData },
+  { type: 'save',icon:'save', label: t('save'),  click: saveData },
+]
+
 
 const exportStudentScores = () => {
   if (studentScoreResult.value.length === 0) {
@@ -267,9 +267,6 @@ const getGradeClass = (score) => {
 const emit = defineEmits(["close", "submit", "confirm"]);
 
 // Methods for handling events
-const closeModal = () => emit("close");
-const handleSubmit = () => emit("submit", modalData);
-const handleConfirm = () => emit("confirm", modalData);
 const grade = computed(() => {
     const total = this.row.total
     if (total > 50) {
@@ -332,11 +329,8 @@ const closeModalScoreDetail = () => {
 
 function recordScore(type, data) {
     studentData.value = data
-    if(type === 'record') {
-        isModalOpenScore.value = true;
-    } else if (type === 'view') {
-        isModalOpenScoreDetail.value = true;
-    }
+    if(type === 'record') isModalOpenScore.value = true;
+    else isModalOpenScoreDetail.value = true;
 }
 
 function viewScoreDetail(type, data) {

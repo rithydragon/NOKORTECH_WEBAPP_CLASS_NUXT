@@ -88,7 +88,7 @@
 
             <template v-else-if="teachingList.length">
               <tr v-for="(item, i) in teachingList" :key="item.Id ?? i">
-                <td class="font-medium">{{ item.CourseTitle }}</td>
+                <td>{{ item.CourseTitle }}</td>
                 <td>
                   <UBadge
                     color="neutral"
@@ -156,11 +156,10 @@
     </div>
 
     <!-- Create / Edit -->
-    <UModal
-      v-model:open="formOpen"
+    <RModal
+      v-model="formOpen"
       :title="form.Id ? $t('edit') : $t('add')"
     >
-      <template #body>
         <div class="grid gap-4">
           <label class="form-field">
             <span>{{ $t('room') }}</span>
@@ -192,7 +191,6 @@
             </select>
           </label>
         </div>
-      </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
           <RBtn color="neutral" variant="outline" @click="formOpen = false">
@@ -208,11 +206,11 @@
           </RBtn>
         </div>
       </template>
-    </UModal>
+    </RModal>
 
     <!-- Delete confirm -->
-    <UModal
-      v-model:open="deleteOpen"
+    <RModal
+      v-model="deleteOpen"
       :title="$t('delete')"
       :description="confirmMessage"
     >
@@ -231,45 +229,13 @@
           </RBtn>
         </div>
       </template>
-    </UModal>
-
-    <!-- Original modals -->
-    <StudentScoreEntryModal
-      v-if="modals.score"
-      v-model:open="modals.score"
-      :isModalOpen="modals.score"
-      :modalMode="modalMode"
-      :modalData="modalData"
-      :confirmMessage="confirmMessage"
-      @close="modals.score = false"
-      @save="handleSave"
-    />
-    <StudentListModal
-      v-if="modals.list"
-      :isModalOpen="modals.list"
-      :modalMode="modalMode"
-      :modalData="modalData"
-      :confirmMessage="confirmMessage"
-      @close="modals.list = false"
-    />
-    <StudentAttendanceModal
-      v-if="modals.attendance"
-      :isModalOpen="modals.attendance"
-      :modalMode="modalMode"
-      :modalData="modalData"
-      :confirmMessage="confirmMessage"
-      @close="modals.attendance = false"
-    />
-    <TimeScheduleModal
-      v-if="modals.time"
-      :isModalOpen="modals.time"
-      :modalMode="modalMode"
-      :modalData="modalData"
-      :confirmMessage="confirmMessage"
-      @close="modals.time = false"
-    />
-    </RContent>
-  </RPageWrapper>
+    </RModal>
+  </RContent>
+</RPageWrapper>
+<StudentScoreEntryModal v-model="openScoreEntry" />
+<StudentListModal v-model="openStudentList" />
+<StudentAttendanceModal v-model="openAttendance" />
+<TimeScheduleModal v-model="openSchedule" />
 </template>
 
 <script setup>
@@ -283,6 +249,10 @@ const { t } = useI18n()
 const toast = useToast()
 
 // ---------- State ----------
+const openScoreEntry = ref(false)
+const openAttendance = ref(false)
+const openSchedule = ref(false)
+const openStudentList = ref(false)
 const isLoading = ref(false)
 const isSaving = ref(false)
 const teachingList = ref([])
@@ -302,7 +272,21 @@ const actions = [
   { key: 'attendance', label: 'attendance_entry', icon: 'i-lucide-user-check' },
   { key: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' },
 ]
+const modalMode = ref('')
+const modalData = ref({})
+const confirmMessage = 'Are you sure?'
 
+const openModal = (key, mode) => {
+  modalMode.value = mode
+  modalData.value = {}
+
+  modals[key] = true
+
+  openScoreEntry.value = key === 'score'
+  openAttendance.value = key === 'attendance'
+  openSchedule.value = key === 'time'
+  openStudentList.value = key === 'student'
+}
 const activeFilters = computed(
   () => Object.values(filters).filter(Boolean).length,
 )
@@ -436,14 +420,6 @@ const modals = reactive({
   attendance: false,
   time: false,
 })
-const modalMode = ref('')
-const modalData = ref({})
-const confirmMessage = 'Are you sure?'
-
-const openModal = (key, mode) => {
-  modalMode.value = mode
-  modals[key] = true
-}
 
 const handleSave = (data) => {
   console.log('Saving data:', data)
