@@ -549,6 +549,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     font-size: 0.875rem;
     line-height: 1.55;
     color: var(--color-sub-text);
+    font-family: var(--font-400);
   }
   &__extra { margin-top: 0.25rem; }
 
@@ -569,6 +570,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--c-muted);
+    font-family: var(--font-400);
   }
   &__body :deep(.r-confirm__chips) {
     display: flex;

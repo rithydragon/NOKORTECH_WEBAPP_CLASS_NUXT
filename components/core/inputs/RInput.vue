@@ -130,9 +130,10 @@ const inputUi = {
 
   // element + class outranks Nuxt UI utilities without !important
   input#{$root}__field {
-    border-radius: 0.5rem;
+    border-radius: 13px;
     background-color: var(--bg-wrapper);
     color: var(--c-text);
+    border: 1px solid var(--c-muted);
     box-shadow: inset 0 0 0 1px var(--nokor-w-b-3);
     transition: box-shadow 150ms ease;
 
@@ -140,9 +141,9 @@ const inputUi = {
       color: var(--c-muted);
     }
 
-    &:focus {
-      box-shadow: inset 0 0 0 2px var(--c-accent);
-    }
+    // &:focus {
+    //   box-shadow: inset 0 0 0 1px var(--c-accent);
+    // }
 
     // Nuxt UI adds this class in the error state
     &.ring-red-500 {

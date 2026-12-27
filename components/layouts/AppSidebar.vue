@@ -49,7 +49,7 @@ watch([base, () => menuData.getData], () => {
 <template>
   <aside class="app-sidebar" :class="{ 'is-collapsed': collapsed }">
     <div class="app-sidebar__brand">
-      <NuxtLink to="/" class="app-sidebar__brand-link">
+      <NuxtLink :to="localePath('/')" class="app-sidebar__brand-link">
         <img src="/NOKORTECH-LOGO.png" alt="NOKORTECH" class="app-sidebar__logo" />
         <span v-if="!collapsed" class="app-sidebar__brand-name">NOKORTECH</span>
       </NuxtLink>
@@ -67,7 +67,7 @@ watch([base, () => menuData.getData], () => {
 
     <nav class="app-sidebar__nav">
       <NuxtLink
-        to="/"
+        :to="localePath('/')"
         class="app-sidebar__nav-item"
         :class="{ 'is-active': route.path === '/' }"
         :title="collapsed ? $t('teaching') : undefined"

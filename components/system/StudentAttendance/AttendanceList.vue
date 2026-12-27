@@ -1,7 +1,7 @@
 
 <template>
     <div class="attendance-main">
-      <UCard class="mb-6 mt-6">
+      <RCard class="mb-6 mt-6">
         <template #header>
           <h1 class="text-2xl font-bold">{{ $t('attendance')}}</h1>
         </template>
@@ -9,7 +9,7 @@
         <div class="flex items-center justify-between sm:flex-row gap-4 mb-6">
           <div class="flex items-center gap-2">
             <UFormGroup :label="$t('class')" class="min-w-[200px]">
-              <USelect
+              <RSelect
                 v-model="classes.Id"
                 :options="classList"
                 :placeholder="$t('all_class')"
@@ -23,7 +23,7 @@
             </UFormGroup>
 
             <UFormGroup :label="$t('status')" class="min-w-[200px]">
-              <USelect
+              <RSelect
                 v-model="selectedStatus"
                 :options="attendanceType"
                 option-attribute="Name"
@@ -61,10 +61,10 @@
             </UButton>
           </div>
         </div>
-      </UCard>
+      </RCard>
 
       <!-- Results Section -->
-      <UCard>
+      <RCard>
         <!-- Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <StatCard 
@@ -212,52 +212,50 @@
             </template>
           </UPagination>
         </div>
-      </UCard>
+      </RCard>
 
       <!-- Edit Modal -->
       <RModal v-model="isEditModalOpen" :title="$t('edit_attendant_record')">
-          <UForm :state="editForm" @submit="saveAttendance">
-            <UFormGroup label="Student" name="student">
-              <RInput v-model="editForm.studentName" disabled />
-            </UFormGroup>
-  
-            <UFormGroup label="Date" name="date">
-              <RInput 
-                :model-value="editForm.attendanceDate ? rtydate(editForm.attendanceDate).format('MMM dd, yyyy') : ''"
-                disabled
-              />
-            </UFormGroup>
-  
-            <UFormGroup label="Status" name="status" required>
-              <USelect
-                v-model="editForm.attendanceTypeId"
-                :options="attendanceType"
-                option-attribute="name"
-                value-attribute="id"
-                placeholder="Select status"
-              />
-            </UFormGroup>
+        <UForm :state="editForm" @submit="saveAttendance">
+          <UFormGroup label="Student" name="student">
+            <RInput v-model="editForm.studentName" disabled />
+          </UFormGroup>
 
-            <UFormGroup label="Notes" name="notes">
-              <UTextarea v-model="editForm.notes" />
-            </UFormGroup>
+          <UFormGroup label="Date" name="date">
+            <RInput 
+              :model-value="editForm.attendanceDate ? rtydate(editForm.attendanceDate).format('MMM dd, yyyy') : ''"
+              disabled
+            />
+          </UFormGroup>
 
-            <template #footer>
-              <UButton
-                type="button"
-                color="gray"
-                variant="ghost"
-                label="Cancel"
-                @click="isEditModalOpen = false"
-              />
-              <UButton
-                type="submit"
-                color="primary"
-                label="Save Changes"
-                :loading="saving"
-              />
-            </template>
-          </UForm>
+          <UFormGroup label="Status" name="status" required>
+            <RSelect
+              v-model="editForm.attendanceTypeId"
+              :options="attendanceType"
+              option-attribute="name"
+              value-attribute="id"
+              placeholder="Select status"
+            />
+          </UFormGroup>
+          <UFormGroup label="Notes" name="notes">
+            <RTextarea v-model="editForm.notes" />
+          </UFormGroup>
+          <template #footer>
+            <UButton
+              type="button"
+              color="gray"
+              variant="ghost"
+              label="Cancel"
+              @click="isEditModalOpen = false"
+            />
+            <UButton
+              type="submit"
+              color="primary"
+              label="Save Changes"
+              :loading="saving"
+            />
+          </template>
+        </UForm>
       </RModal>
     </div>
   </template>

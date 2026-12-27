@@ -1,7 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import { useCookie } from '#app';
 import { useCookies } from '@vueuse/integrations/useCookies';
-import { v4 as uuidv4 } from 'uuid'
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         _hydrated: false,

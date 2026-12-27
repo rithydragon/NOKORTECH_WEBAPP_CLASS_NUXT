@@ -1,7 +1,7 @@
 <template>
 <RPageWrapper>
   <RContent>
-    <UCard>
+    <RCard>
       <template #header>
         <div class="flex justify-between items-center">
           <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
@@ -74,7 +74,7 @@
           <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
         </div>
       </template>
-    </UCard>
+    </RCard>
     </RContent>
     </RPageWrapper>
   </template>

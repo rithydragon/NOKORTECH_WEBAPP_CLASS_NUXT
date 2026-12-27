@@ -7,7 +7,7 @@
   </NuxtLayout>
   <Toast />
   <RConfirm />
-  <RLoading :loading="loading" :fullscreen="true" />
+  <RLoading :loading="isLoading" :fullscreen="true" />
   <UNotifications :ui="{ wrapper: 'z-[1000]' }" />
   <InternetNetworkStatus />
   <Analytics/> <!-- vercel analytics -->
@@ -31,19 +31,18 @@ import { Analytics } from '@vercel/analytics/nuxt'
 const { locale } = useI18n()
 import { useCookie } from '#app'  // Nuxt composable for cookies
 import { useTempWeb } from '~/composables/useTempWeb.js'
-import axios from 'axios'
+const isLoading = ref(false)
 
 const darkMode = ref(true) // Default dark mode
 
 const tempWeb = useTempWeb()
 
 onMounted(async () => {
-  const baseURL = process.env.NODE_ENV === 'production' ? 'https://nokortechcms.api.riththydragon.site' : 'http://localhost:65532'
   try {
-    const res = await axios.get(baseURL+'/api/set_cookie', {
+    const {data,error} = await useHttp('/api/set_cookie', {
       withCredentials: true // 🔑 important for cookies
     })
-
+    if(error.value) throw error.value
     // Manually read non-HttpOnly cookie from document.cookie
     const rawUrl = decodeURIComponent(
       document.cookie
@@ -59,44 +58,17 @@ onMounted(async () => {
 
       if (rawCookie) {
         tempWeb.value = decodeURIComponent(rawCookie)
-        console.log('✅ Loaded temp_web_server from cookie:', tempWeb.value)
       }
     }
-
-    // const cookie = document.cookie
-    //   .split('; ')
-    //   .find(row => row.startsWith('temp_web_server='))
-    //   ?.split('=')[1]
-    // console.log("Cookie-------------->", cookie)
-    // if (cookie) {
-    //   tempWeb.value = decodeURIComponent(cookie)
-    //   console.log('✅ temp_web loaded ------------:', tempWeb.value)
-    // }
   } catch (err) {
     console.error('❌ Failed to fetch temp_web cookie:', err)
   }
 })
 
 const tempWeb1 = useCookie('temp_web')
-
 watch(tempWeb1, (newVal) => {
   console.log('temp_web changed:', newVal)
 })
-
-const isLoading = ref(false)
-
-// Watch for language change and trigger loading and page reload
-// watch(locale, (newLocale, oldLocale) => {
-//   if (newLocale !== oldLocale) {
-//     isLoading.value = true
-//     // Simulate loading time for demonstration
-//     setTimeout(() => {
-//       // Reload the page
-//       window.location.reload()
-//     }, 1000) // Adjust the time as per your needs
-//     isLoading.value = false
-//   }
-// })
 
 // Watch for language change and update the body class
 watchEffect(() => {

@@ -16,7 +16,6 @@
 
     <!-- right: rows per page + pager -->
     <div v-if="options?.paging" ref="paginationTBL" class="pg__right">
-      <!-- <RSelectRecord v-model="selected" mode="nuxtui" @select="emit('selectRecords', selected)" /> -->
       <RSelectRecord v-model="selected" mode="nuxtui" :total="total" @select="emit('selectRecords', selected)" />
       <nav class="pg__nav" :aria-label="$t('pagination')">
         <UPagination
@@ -32,15 +31,10 @@
           :ui="ui"
           @update:page="go"
         >
-          <!--
-            Each control is wrapped in one <span>: Reka merges its own props onto the slot's
-            root element, and RTooltip may render more than one root. Our @click does the work;
-            Reka's duplicate call lands on the same page, so it is harmless.
-          -->
           <template #first>
             <span class="pg__slot">
               <RTooltip :text="$t('first_page')">
-                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-double-left-20-solid" :aria-label="t('first_page')" :disabled="loading || current <= 1" @click="go(1)" />
+                <UButton class="pg__btn pg__btn--flip" color="neutral" variant="outline" icon="i-heroicons-chevron-double-left-20-solid" :aria-label="$t('first_page')" :disabled="loading || current <= 1" @click="go(1)" />
               </RTooltip>
             </span>
           </template>
@@ -93,13 +87,7 @@
 </template>
 
 <script setup>
-/**
- * Table footer: record count, rows-per-page select and Nuxt UI 4 pagination.
- * Public API is unchanged from the previous version:
- *   props   pageCount (rows per page), total, options { info, paging }, totalPages (unused), loading
- *   models  page, selected (rows per page chosen in RSelectRecord)
- *   emits   changePagination(page), selectRecords(selected)
- */
+import { useScroll,useMediaQuery } from '@vueuse/core'
 const props = defineProps({
   pageCount: { type: [Number, String], default: 10 },
   total: { type: [Number, String], default: 0 },
@@ -185,16 +173,6 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
   &__left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
   &__other { display: contents; }
 
-  // &__info {
-  //   display: inline-flex; align-items: baseline; gap: 6px;
-  //   padding: 6px 12px;
-  //   border-radius: 999px;
-  //   border: 1px solid $pg-border;
-  //   background: $pg-surface;
-  //   font-size: 13px;
-  //   color: $pg-muted;
-  //   white-space: nowrap;
-  // }
   &__info-count { font-weight: 700; color: $pg-text; font-variant-numeric: tabular-nums; }
   &__info-range { font-size: 12px; font-variant-numeric: tabular-nums; }
 
@@ -208,13 +186,6 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
   &__pager { display: block;}
   &__list { display: flex; align-items: center; gap: 6px;}
   &__label { min-width: 20px; text-align: center;}
-
-  // &__ellipsis {
-  //   display: inline-flex; align-items: center; justify-content: center;
-  //   width: $pg-size; height: $pg-size;
-  //   color: $pg-muted;
-  //   pointer-events: none;
-  // }
 
   &__ellipsis.pg__ellipsis { //custom ellipsis styling
     display: inline-flex; align-items: center; justify-content: center;

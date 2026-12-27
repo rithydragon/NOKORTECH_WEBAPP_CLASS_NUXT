@@ -4,7 +4,8 @@ const SIZES = { sm: '24rem', md: '28rem', lg: '32rem', xl: '36rem', full: '100%'
 const isOpen = defineModel({ type: Boolean })
 
 const props = defineProps({
-  title: { type: String, default: 'Modal Title' },
+  title: { type: String, default: '' },
+  description: { type: String, default: '' },
   size: { type: String, default: 'md', validator: v => ['sm', 'md', 'lg', 'xl', 'full'].includes(v) },
   maxWidth: { type: String, default: null }, // overrides `size`
   maxHeight: { type: String, default: '90dvh' },
@@ -85,7 +86,8 @@ const cardUi = {
     <!-- tabindex keeps focus (and Esc) inside the card after clicking non-focusable content -->
     <UCard :ui="cardUi" tabindex="-1" @keydown.esc="onEsc">
       <template #header>
-        <h3 :id="titleId" class="text-lg font-semibold">{{ title || '' }}</h3>
+        <h3 :id="titleId" class="text-lg font-semibold">{{ props.title || '' }}</h3>
+        <span v-if="props.description">{{  props.description || '' }}</span>
         <UButton
           color="gray"
           variant="ghost"

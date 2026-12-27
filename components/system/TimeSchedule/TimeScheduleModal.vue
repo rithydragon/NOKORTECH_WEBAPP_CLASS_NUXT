@@ -45,7 +45,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">{{ $t('degree_level') }}</label>
-                <USelect
+                <RSelect
                 v-model="formData.gender"
                 :options="degreeLevels"
                 :placeholder="$t('select_degree')"
@@ -106,7 +106,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">{{ $t('semester') }}</label>
-                <USelect
+                <RSelect
                 v-model="formData.semester"
                 :options="semesterOptions"
                 :placeholder="$t('select_semester')"
@@ -243,7 +243,7 @@
         </div>
       </div>
       <!-- Teaching Records Table -->
-      <UCard>
+      <RCard>
         <UTable 
           :rows="formData.records"
           :columns="[
@@ -309,7 +309,7 @@
             <p class="mt-4 font-medium">{{ $t('professor') }}</p>
           </div>
         </div>
-      </UCard>
+      </RCard>
     </div>
 
     <div class="p-4 border rounded-lg bg-white dark:bg-gray-800 dark:text-white">

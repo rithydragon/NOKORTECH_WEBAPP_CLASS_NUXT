@@ -55,10 +55,7 @@ export default defineNuxtConfig({
 
       link: [
         { rel: 'icon', href: '/NOKORTECH-LOGO.png', type: 'image/png' },
-        {
-          rel: 'stylesheet',
-          href: 'https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.css'
-        },
+        { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         {
           rel: 'preconnect',

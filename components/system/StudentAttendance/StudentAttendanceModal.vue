@@ -88,7 +88,7 @@
                       <label for="student" class="form-label">
                         <i class="ri-user-line"></i> {{ $t('student') }}
                       </label>
-                      <USelect id="student" v-model="attendance.studentId" :options="studentOptions"
+                      <RSelect id="student" v-model="attendance.studentId" :options="studentOptions"
                         option-attribute="label" placeholder="Select student" required class="form-control" />
                     </div>
 
@@ -105,7 +105,7 @@
                       <label for="type" class="form-label">
                         <i class="ri-list-check-2"></i> {{ $t('attendance_type') }}:
                       </label>
-                      <USelect id="type" v-model="attendance.typeId" :options="attendanceTypeOptions"
+                      <RSelect id="type" v-model="attendance.typeId" :options="attendanceTypeOptions"
                         placeholder="Select status" required class="form-control" />
                     </div>
 
@@ -114,7 +114,7 @@
                       <label for="notes" class="form-label">
                         <i class="ri-sticky-note-line"></i> {{ $t('note') }}
                       </label>
-                      <UTextarea id="notes" v-model="attendance.notes" placeholder="Additional notes (optional)"
+                      <RTextarea id="notes" v-model="attendance.notes" placeholder="Additional notes (optional)"
                         class="form-control" />
                     </div>
                   </div>

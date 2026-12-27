@@ -6,351 +6,201 @@
   />
   <RPageWrapper>
     <RContent>
-    <div class="flex items-center justify-between">
-      <div>
-        <h2 class="text-xl font-semibold">{{ $t('teaching') }}</h2>
-        <p class="text-sm text-muted">
-          {{ teachingList.length }} {{ $t('record') }}
-        </p>
-      </div>
-      <div class="flex gap-2">
-        <RBtn
-          icon="i-lucide-refresh-cw"
-          color="neutral"
-          variant="outline"
-          :loading="isLoading"
-          @click="reloadTeachingList"
-        >
-          {{ $t('reload') }}
-        </RBtn>
-        <RBtn icon="i-lucide-plus" @click="openForm()">
-          {{ $t('add') }}
-        </RBtn>
-      </div>
-    </div>
+      <RTable ref="tblRef" :api="listApi" :columns="columns" :options="{ paging: false }" @update:data="handleFilters">
+        <template #headerApplyFilter>
+          <RTblFilter @on-click="onApplyFilter" @on-cancel="resetDraft" @on-open="resetDraft">
+            <section class="rty-card filter-card mt-4">
+              <RSelect v-model="draft.Room" :options="roomList" value-attribute="ID"
+                option-attribute="ROOM_NAME" :placeholder="$t('select_room')" searchable clearable />
+              <RSelect v-model="draft.Time" :options="timeList" value-attribute="ID"
+                option-attribute="TIME_SLOT" :placeholder="$t('select_time')" clearable />
+              <RSelect v-model="draft.Course" :options="courseOptions" value-attribute="Id"
+                :placeholder="$t('select_course')" searchable clearable />
+            </section>
+          </RTblFilter>
+        </template>
 
-    <!-- Filters -->
-    <section class="rty-card filter-card mt-4">
-      <select v-model="filters.Room" class="form-select">
-        <option value="">{{ $t('select_room') }}</option>
-        <option v-for="room in roomList" :key="room.ID" :value="room.ID">
-          {{ room.ROOM_NAME }}
-        </option>
-      </select>
+        <template #headerRight>
+          <span v-if="recordCount !== null" class="self-center text-sm">
+            {{ recordCount }} {{ $t('record') }}
+          </span>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <RBtn
+              v-for="a in actions"
+              :key="a.type"
+              :icon="a.icon"
+              :color="a.type"
+              :label="$t(a.label)"
+              @click="openModal(a.type)"
+            />
+          </div>
+          <RBtn icon="i-lucide-plus" color="add" :label="$t('add')" @click="openForm()" />
+        </template>
 
-      <select v-model="filters.Time" class="form-select">
-        <option value="">{{ $t('select_time') }}</option>
-        <option v-for="time in timeList" :key="time.ID" :value="time.ID">
-          {{ time.TIME_SLOT }}
-        </option>
-      </select>
+        <template #actions="{ rowData }">
+          <RTblBtns :items="rowActions" @actionClick="(action) => handleAction(action, rowData)" />
+        </template>
+      </RTable>
 
-      <select v-model="filters.Course" class="form-select">
-        <option value="">{{ $t('select_course') }}</option>
-        <option
-          v-for="course in courseList"
-          :key="course.Id"
-          :value="course.Id"
-        >
-          {{ tBy({ en: course.Title, km: course.EnglishTitle }) }}
-        </option>
-      </select>
-    </section>
-
-    <!-- Table -->
-    <section class="rty-card mt-4">
-      <div class="overflow-x-auto">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th v-for="c in columns" :key="c">{{ $t(c) }}</th>
-              <th class="text-right">{{ $t('action') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template v-if="isLoading">
-              <tr v-for="n in 5" :key="n">
-                <td v-for="c in columns.length + 1" :key="c">
-                  <USkeleton class="h-4 w-full" />
-                </td>
-              </tr>
-            </template>
-
-            <template v-else-if="teachingList.length">
-              <tr v-for="(item, i) in teachingList" :key="item.Id ?? i">
-                <td>{{ item.CourseTitle }}</td>
-                <td>
-                  <UBadge
-                    color="neutral"
-                    variant="outline"
-                    :label="item.RoomName"
-                  />
-                </td>
-                <td>
-                  {{ tBy({ en: item.BatchEnglishName, km: item.BatchName }) }}
-                </td>
-                <td>{{ item.Duration }}</td>
-                <td>
-                  {{ tBy({
-                    en: item.AcademicEnglishName,
-                    km: item.AcademicName,
-                  }) }}
-                </td>
-                <td>{{ item.SemesterName }}</td>
-                <td>
-                  <div class="flex gap-2">
-                    <UButton
-                      @click="openForm(item)"
-                      icon="i-ri-edit-line"
-                      color="gray"
-                      variant="ghost"
-                      size="xs"
-                      :ui="{ rounded: 'rounded-full' }"
-                      aria-label="Edit"
-                    />
-                    <UButton
-                      @click="askDelete(item)"
-                      icon="i-ri-delete-bin-line"
-                      color="red"
-                      variant="ghost"
-                      size="xs"
-                      :ui="{ rounded: 'rounded-full' }"
-                      aria-label="Delete"
-                    />
-                  </div>
-                </td>
-              </tr>
-            </template>
-
-            <tr v-else>
-              <td :colspan="columns.length + 1">
-                <div class="empty-state">
-                  <UIcon name="i-lucide-database" class="size-8" />
-                  <span>{{ $t('no_data') }}</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Original actions -->
-    <div class="mt-4 flex flex-wrap justify-center gap-2">
-      <RBtn
-        v-for="a in actions"
-        :key="a.key"
-        :icon="a.icon"
-        color="neutral"
-        variant="ghost"
-        @click="openModal(a.key, $t(a.label))"
-      >
-        {{ $t(a.label) }}
-      </RBtn>
-    </div>
-
-    <!-- Create / Edit -->
-    <RModal
-      v-model="formOpen"
-      :title="form.Id ? $t('edit') : $t('add')"
-    >
+      <RModal v-model="formOpen" :title="form.Id ? $t('edit') : $t('add')" maxWidth="480px" maxHeight="600px">
         <div class="grid gap-4">
-          <label class="form-field">
-            <span>{{ $t('room') }}</span>
-            <select v-model="form.Room" class="form-select">
-              <option value="">{{ $t('select_room') }}</option>
-              <option v-for="r in roomList" :key="r.ID" :value="r.ID">
-                {{ r.ROOM_NAME }}
-              </option>
-            </select>
-          </label>
-
-          <label class="form-field">
-            <span>{{ $t('time') }}</span>
-            <select v-model="form.Time" class="form-select">
-              <option value="">{{ $t('select_time') }}</option>
-              <option v-for="t in timeList" :key="t.ID" :value="t.ID">
-                {{ t.TIME_SLOT }}
-              </option>
-            </select>
-          </label>
-
-          <label class="form-field">
-            <span>{{ $t('subject') }}</span>
-            <select v-model="form.Course" class="form-select">
-              <option value="">{{ $t('select_course') }}</option>
-              <option v-for="c in courseList" :key="c.Id" :value="c.Id">
-                {{ tBy({ en: c.Title, km: c.EnglishTitle }) }}
-              </option>
-            </select>
-          </label>
+          <RSelect v-model="form.Room" :label="$t('room')" :options="roomList" value-attribute="ID"
+            option-attribute="ROOM_NAME" :placeholder="$t('select_room')" searchable />
+          <RSelect v-model="form.Time" :label="$t('time')" :options="timeList" value-attribute="ID"
+            option-attribute="TIME_SLOT" :placeholder="$t('select_time')" />
+          <RSelect v-model="form.Course" :label="$t('subject')" :options="courseOptions" value-attribute="Id"
+            :placeholder="$t('select_course')" searchable />
         </div>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <RBtn color="neutral" variant="outline" @click="formOpen = false">
-            {{ $t('cancel') }}
-          </RBtn>
-          <RBtn
-            icon="i-lucide-save"
-            :loading="isSaving"
-            :disabled="!canSave"
-            @click="saveForm"
-          >
-            {{ $t('save') }}
-          </RBtn>
-        </div>
-      </template>
-    </RModal>
-  </RContent>
-</RPageWrapper>
-<StudentScoreEntryModal v-model="openScoreEntry" />
-<StudentListModal v-model="openStudentList" />
-<StudentAttendanceModal v-model="openAttendance" />
-<TimeScheduleModal v-model="openSchedule" />
+
+        <template #footer>
+          <div class="flex w-full justify-end gap-2">
+            <RBtn color="neutral" variant="outline" @click="formOpen = false">
+              {{ $t('cancel') }}
+            </RBtn>
+            <RBtn icon="i-lucide-save" :loading="isSaving" :disabled="!canSave" @click="saveForm">
+              {{ $t('save') }}
+            </RBtn>
+          </div>
+        </template>
+      </RModal>
+    </RContent>
+  </RPageWrapper>
+
+  <StudentScoreEntryModal v-model="modals.score" />
+  <StudentListModal v-model="modals.student" />
+  <StudentAttendanceModal v-model="modals.attendance" />
+  <TimeScheduleModal v-model="modals.time" />
 </template>
 
 <script setup>
 definePageMeta({
   layout: 'navbar',
   middleware: 'auth',
-  pageTitle: 'RITHTHY',
+  pageTitle: 'RITHTHY'
 })
-const confirm = useConfirmStore();
+
 const { t } = useI18n()
 const toast = useToast()
+const confirm = useConfirmStore()
 
-// ---------- State ----------
-const openScoreEntry = ref(false)
-const openAttendance = ref(false)
-const openSchedule = ref(false)
-const openStudentList = ref(false)
-const isLoading = ref(false)
-const isSaving = ref(false)
-const teachingList = ref([])
+// ---------- Lookups ----------
 const courseList = ref([])
 const roomList = ref([])
 const timeList = ref([])
 
-// "" = no filter (matches the native <option value="">)
-const filters = reactive({ Room: '', Time: '', Course: '' })
-
-const columns = [
-  'subject', 'room', 'batch', 'time', 'year', 'semester',
-]
-
-const actions = [
-  { key: 'score', label: 'score_entry', icon: 'i-lucide-pencil-line' },
-  { key: 'attendance', label: 'attendance_entry', icon: 'i-lucide-user-check' },
-  { key: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' },
-]
-const modalMode = ref('')
-const modalData = ref({})
-const confirmMessage = 'Are you sure?'
-
-const openModal = (key, mode) => {
-  modalMode.value = mode
-  modalData.value = {}
-
-  modals[key] = true
-
-  openScoreEntry.value = key === 'score'
-  openAttendance.value = key === 'attendance'
-  openSchedule.value = key === 'time'
-  openStudentList.value = key === 'student'
-}
-const activeFilters = computed(
-  () => Object.values(filters).filter(Boolean).length,
+const courseOptions = computed(() =>
+  courseList.value.map(c => ({ Id: c.Id, label: tBy({ en: c.Title, km: c.EnglishTitle }) }))
 )
 
-// ---------- Read (original flow) ----------
-async function teachingData() {
-  isLoading.value = true
-  try {
-    const { data, error } = await useHttp('/api/teaching/list', {
-      method: 'POST',
-      data: {
-        Room: filters.Room || null,
-        Time: filters.Time || null,
-        Course: filters.Course || null,
-      },
-    })
-    if (error.value) throw error.value
-    teachingList.value = data.value ?? []
-  } catch (err) {
-    teachingList.value = []
-    console.log('Failed to fetch teaching list:', err)
-  } finally {
-    isLoading.value = false
-  }
-}
-
-const reloadTeachingList = teachingData
-
-async function fetchList(url, target, options = {}) {
+async function fetchList(url, target, options) {
   try {
     const { data, error } = await useHttp(url, options)
     if (error.value) throw error.value
     target.value = data.value ?? []
   } catch (err) {
-    console.log(`Unexpected error fetching ${url}:`, err)
+    console.error(`Failed to fetch ${url}:`, err)
   }
 }
 
-const resetFilters = () => {
-  filters.Room = ''
-  filters.Time = ''
-  filters.Course = ''
+onMounted(() => Promise.all([
+  fetchList('/api/course/list', courseList, { method: 'POST' }),
+  fetchList('/api/room/list', roomList),
+  fetchList('/api/time/list', timeList)
+]))
+
+// ---------- Table ----------
+const tblRef = ref()
+const emptyFilters = () => ({ Room: null, Time: null, Course: null })
+const filters = reactive(emptyFilters()) // applied: sent to the API
+const draft = reactive(emptyFilters()) // being edited in the filter panel
+const recordCount = ref(null)
+
+const listApi = computed(() => ({
+  url: '/api/teaching/list',
+  method: 'POST',
+  data: { ...filters }
+}))
+
+const reloadTable = () => tblRef.value?.reload()
+
+// discard unapplied edits when the panel opens or is cancelled
+const resetDraft = () => Object.assign(draft, filters)
+
+async function onApplyFilter() {
+  Object.assign(filters, draft)
+  await nextTick() // let RTable receive the new `api` prop
+  await reloadTable()
 }
 
-watch(filters, teachingData)
+// emitted by RTable after it loads; assumes the payload is the array of rows
+function handleFilters(rows) {
+  recordCount.value = Array.isArray(rows) ? rows.length : null
+}
 
-onMounted( async () =>
-  await Promise.all([
-    teachingData(),
-    fetchList('/api/course/list', courseList, { method: 'POST' }),
-    fetchList('/api/room/list', roomList),
-    fetchList('/api/time/list', timeList),
-  ]),
-)
+const columns = computed(() => [
+  { data: 'CourseTitle', title: t('title'), className: 'min-width all' },
+  { data: 'RoomName', title: t('room'), className: 'min-width all' },
+  { data: 'BatchName', title: t('batch'), className: 'min-width all' },
+  { data: 'Duration', title: t('time'), className: 'min-width', render: '#time', cellClass: 'truncate max-w-[200px]' },
+  { data: 'AcademicCode', title: t('academic'), className: 'min-width' },
+  { data: 'SemesterName', title: t('semister'), className: 'min-width' }
+])
 
-// ---------- Create / Update ----------
+const rowActions = [
+  { label: 'edit', type: 'edit', icon: 'edit' },
+  { label: 'delete', type: 'delete', icon: 'delete' },
+  { label: 'view', type: 'view', icon: 'view' }
+]
+
+const rowHandlers = {
+  edit: row => openForm(row),
+  delete: row => askDelete(row)
+  // view: not implemented yet
+}
+const handleAction = (type, row) => rowHandlers[type]?.(row)
+
+// ---------- Feature modals ----------
+const actions = [
+  { type: 'score', label: 'score_entry', icon: 'i-lucide-pencil-line' },
+  { type: 'attendance', label: 'attendance_entry', icon: 'i-lucide-user-check' },
+  { type: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' }
+]
+
+const modals = reactive({ score: false, student: false, attendance: false, time: false })
+
+function openModal(type) {
+  for (const key in modals) modals[key] = key === type
+}
+
+// ---------- Create / update ----------
 const formOpen = ref(false)
-const emptyForm = () => ({
-  Id: null, Room: '', Time: '', Course: '',
-})
+const isSaving = ref(false)
+const emptyForm = () => ({ Id: null, Room: null, Time: null, Course: null })
 const form = reactive(emptyForm())
 
-const canSave = computed(
-  () => form.Room && form.Time && form.Course,
-)
+const canSave = computed(() => [form.Room, form.Time, form.Course].every(v => v !== null && v !== ''))
 
-function openForm(item) {
-  Object.assign(form, emptyForm())
-  if (item) {
-    Object.assign(form, {
-      Id: item.Id,
-      Room: item.RoomId ?? item.Room ?? '',
-      Time: item.TimeId ?? item.Time ?? '',
-      Course: item.CourseId ?? item.Course ?? '',
-    })
-  }
+function openForm(row) {
+  Object.assign(form, emptyForm(), row && {
+    Id: row.Id,
+    Room: row.RoomId ?? row.Room ?? null,
+    Time: row.TimeId ?? row.Time ?? null,
+    Course: row.CourseId ?? row.Course ?? null
+  })
   formOpen.value = true
 }
 
 async function mutate(url, payload, okMessage) {
   isSaving.value = true
   try {
-    const { error } = await useHttp(url, {
-      method: 'POST',
-      data: payload,
-    })
+    const { error } = await useHttp(url, { method: 'POST', data: payload })
     if (error.value) throw error.value
-    toast.add({ title: okMessage, color: 'success' })
-    await teachingData()
+    toast.add({ title: okMessage, color: 'green' })
+    await reloadTable()
     return true
   } catch (err) {
-    console.log(`Request failed ${url}:`, err)
-    toast.add({ title: t('something_went_wrong'), color: 'error' })
+    console.error(`Request failed ${url}:`, err)
+    toast.add({ title: t('something_went_wrong'), color: 'red' })
     return false
   } finally {
     isSaving.value = false
@@ -358,69 +208,27 @@ async function mutate(url, payload, okMessage) {
 }
 
 async function saveForm() {
-  if (!canSave.value) return
-  const url = form.Id
-    ? '/api/teaching/update'
-    : '/api/teaching/create'
-  const ok = await mutate(url, { ...form }, t('saved'))
-  if (ok) formOpen.value = false
+  if (!canSave.value || isSaving.value) return
+  const url = form.Id ? '/api/teaching/update' : '/api/teaching/create'
+  if (await mutate(url, { ...form }, t('saved'))) formOpen.value = false
 }
 
 // ---------- Delete ----------
-const deleteOpen = ref(false)
-const deleteTarget = ref(null)
-
-function askDelete(data) {
-  console.log("Data to delete ----> ", data)
+function askDelete(row) {
   confirm.show({
     type: 'warning',
-    title: t('do_you_want_to_delete_', { value: tBy({en:data.CourseTitle,km:data.CourseTitle }) || '...' }),
-    description: t('this_action_cannot_be_undone'), // Optional description
-    confirmText: t('delete'), // Optional button text
-    onConfirm: async () => {
-      try {
-          const { data, error } = await mutate(
-          '/api/teaching/delete',
-          { Id: deleteTarget.value.Id },
-          t('deleted'),
-        )
-        if(error.value) throw error.value
-      } catch (err) {
-        toast.add({color:'red', title:err?.Message || 'Delete error:'})
-      }
-    }
-  });
-}
-
-async function confirmDelete() {
-  const ok = await mutate(
-    '/api/teaching/delete',
-    { Id: deleteTarget.value.Id },
-    t('deleted'),
-  )
-  if (ok) deleteOpen.value = false
-}
-
-// ---------- Original modals ----------
-const modals = reactive({
-  score: false,
-  list: false,
-  attendance: false,
-  time: false,
-})
-
-const handleSave = (data) => {
-  console.log('Saving data:', data)
-  modals.score = false
+    title: t('do_you_want_to_delete_', { value: row.CourseTitle || '...' }),
+    description: t('this_action_cannot_be_undone'),
+    confirmText: t('delete'),
+    onConfirm: () => mutate('/api/teaching/delete', { Id: row.Id }, t('deleted'))
+  })
 }
 </script>
 
 <style lang="scss" scoped>
-@use "@/assets/styles/rtytable.scss" as rtytable;
-
 .filter-card {
   display: grid;
-  grid-template-columns: repeat(3, 1fr) auto;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
   align-items: center;
   padding: 1rem;
@@ -429,74 +237,5 @@ const handleSave = (data) => {
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
-}
-
-.form-field {
-  display: grid;
-  gap: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.form-select {
-  width: 100%;
-  padding: 0.6rem 2.25rem 0.6rem 0.875rem;
-  font-size: 0.9rem;
-  color: var(--ui-text);
-  background-color: var(--ui-bg);
-  border: 1px solid var(--ui-border-accented, var(--ui-border));
-  border-radius: 0.5rem;
-  color-scheme: light dark;
-  transition: border-color 0.15s, box-shadow 0.15s;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' fill='none' stroke='%236366f1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 1rem;
-
-  &:hover { border-color: var(--ui-primary); }
-
-  &:focus {
-    outline: none;
-    border-color: var(--ui-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 25%, transparent);
-  }
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-
-  th,
-  td {
-    padding: 0.75rem 1rem;
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  thead th {
-    font-weight: 600;
-    font-size: 0.75rem;
-    color: var(--ui-text-muted);
-    border-bottom: 1px solid var(--ui-border);
-  }
-
-  tbody tr {
-    border-bottom: 1px solid var(--ui-border);
-    transition: background 0.15s;
-
-    &:last-child { border-bottom: 0; }
-    &:hover { background: var(--ui-bg-elevated); }
-  }
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 2.5rem 0;
-  color: var(--ui-text-muted);
 }
 </style>

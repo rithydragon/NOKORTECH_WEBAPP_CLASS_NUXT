@@ -1,86 +1,85 @@
 <template>
     <RModal v-if="isModalOpen" >
-            <header class="w-full items-center">
-                    <div class="text-center mb-6 w-full flex justify-end">
-                        <div>
-                            <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia')}}</h1>
-                            <h1 class="text-gray-600">{{ $t('nation_religion_king')}}</h1>
-                        </div>
-                    </div>
-                    <div class="text-center mb-6 w-full flex justify-start">
-                        <div>
-                            <h1 class="text-lg font-bold">{{ $t('moeys')}}</h1>
-                            <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
-                        </div>
-                    </div>
-                </header>
-
-                <h2 class="text-xl font-bold text-center w-full">បញ្ជីពិន្ទុសិស្ស</h2>
-                <div class="attendance-container">
-                    <UCard>
-                        <template #header>
-                        <div class="flex justify-between items-center">
-                            <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
-                            <div class="flex gap-2">
-                            <USelect 
-                                v-model="selectedCourse" 
-                                :options="courses" 
-                                option-attribute="Title"
-                                value-attribute="Title"
-                                placeholder="Select Course"
-                            />
-                            <UInput 
-                                type="date" 
-                                v-model="selectedDate"
-                                placeholder="Select Date"
-                            />
-                            <UButton 
-                                color="primary" 
-                                @click="fetchAttendance"
-                                :disabled="!selectedCourse || !selectedDate"
-                            >
-                                Load
-                            </UButton>
-                            </div>
-                        </div>
-                        </template>
+        <header class="w-full items-center">
+          <div class="text-center mb-6 w-full flex justify-end">
+            <div>
+                <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia')}}</h1>
+                <h1 class="text-gray-600">{{ $t('nation_religion_king')}}</h1>
+            </div>
+          </div>
+          <div class="text-center mb-6 w-full flex justify-start">
+            <div>
+                <h1 class="text-lg font-bold">{{ $t('moeys')}}</h1>
+                <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
+            </div>
+          </div>
+        </header>
+        <h2 class="text-xl font-bold text-center w-full">បញ្ជីពិន្ទុសិស្ស</h2>
+        <div class="attendance-container">
+          <RCard>
+              <template #header>
+              <div class="flex justify-between items-center">
+                  <h2 class="text-xl font-bold">STUDENT ATTENDANCE</h2>
+                  <div class="flex gap-2">
+                  <RSelect 
+                      v-model="selectedCourse" 
+                      :options="courses" 
+                      option-attribute="Title"
+                      value-attribute="Title"
+                      placeholder="Select Course"
+                  />
+                  <UInput 
+                      type="date" 
+                      v-model="selectedDate"
+                      placeholder="Select Date"
+                  />
+                  <UButton 
+                      color="primary" 
+                      @click="fetchAttendance"
+                      :disabled="!selectedCourse || !selectedDate"
+                  >
+                      Load
+                  </UButton>
+                  </div>
+              </div>
+              </template>
                 
-                        <div class="overflow-x-auto">
-                        <table class="min-w-full attendance-table">
-                            <thead>
-                            <tr>
-                                <th class="sticky left-0 z-10">{{$t('student_name')}}</th>
-                                <th v-for="day in visibleDays" :key="day" :class="{ 'opacity-50': disabledDays.includes(day) }">
-                                {{ day }}
-                                </th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr v-for="student in students" :key="student.StudentId">
-                                <td class="sticky left-0 z-10">{{ tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName}) }}</td>
-                                {{ console.log("Sstueedne  K : , ", tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName})) }}
-                                <td v-for="day in visibleDays" :key="`${student.StudentId}-${day}`">
-                                <USelect
-                                    v-model="attendanceData[student.StudentId][day]"
-                                    :options="statusOptions"
-                                    :disabled="disabledDays.includes(day)"
-                                    @change="updateAttendance(student.StudentId, day, $event)"
-                                />
-                                <!-- <USelect v-model="statusOptions" :options="statusOptions" /> -->
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                        </div>
+              <div class="overflow-x-auto">
+              <table class="min-w-full attendance-table">
+                  <thead>
+                  <tr>
+                      <th class="sticky left-0 z-10">{{$t('student_name')}}</th>
+                      <th v-for="day in visibleDays" :key="day" :class="{ 'opacity-50': disabledDays.includes(day) }">
+                      {{ day }}
+                      </th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr v-for="student in students" :key="student.StudentId">
+                      <td class="sticky left-0 z-10">{{ tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName}) }}</td>
+                      {{ console.log("Sstueedne  K : , ", tBy({en:student?.student?.StudentNameEnglish,km:student?.student?.StudentName})) }}
+                      <td v-for="day in visibleDays" :key="`${student.StudentId}-${day}`">
+                      <RSelect
+                          v-model="attendanceData[student.StudentId][day]"
+                          :options="statusOptions"
+                          :disabled="disabledDays.includes(day)"
+                          @change="updateAttendance(student.StudentId, day, $event)"
+                      />
+                      <!-- <RSelect v-model="statusOptions" :options="statusOptions" /> -->
+                      </td>
+                  </tr>
+                  </tbody>
+              </table>
+              </div>
                 
-                        <template #footer>
-                        <div class="flex justify-end gap-2">
-                            <UButton color="gray" @click="resetForm">Reset</UButton>
-                            <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
-                        </div>
-                        </template>
-                    </UCard>
-                </div>
+              <template #footer>
+              <div class="flex justify-end gap-2">
+                  <UButton color="gray" @click="resetForm">Reset</UButton>
+                  <UButton color="primary" @click="saveAll" :loading="isSaving">Save All</UButton>
+              </div>
+              </template>
+          </RCard>
+        </div>
     </RModal>
 </template>
 

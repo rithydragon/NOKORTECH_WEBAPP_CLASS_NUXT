@@ -34,7 +34,7 @@
         </template>
 
         <template #actions="{ rowData }">
-          <RTblBtns :actions="btnAction" @onClick="(action) => handleAction(action, rowData)" />
+          <RTblBtns :items="btnAction" @actionClick="(action) => handleAction(action, rowData)" />
         </template>
       </RTable>
 
@@ -42,59 +42,59 @@
       <RSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_user') : $t('edit_user')">
         <div class="space-y-4">
           <UFormGroup label="User Code" required>
-            <UInput v-model="model.UserCode" :disabled="operationType === 'edit'" />
+            <RInput v-model="model.UserCode" :disabled="operationType === 'edit'" />
           </UFormGroup>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UFormGroup label="Name" required>
-              <UInput v-model="model.Name" />
+              <RInput v-model="model.Name" />
             </UFormGroup>
 
             <UFormGroup label="Name (English)">
-              <UInput v-model="model.NameEnglish" />
+              <RInput v-model="model.NameEnglish" />
             </UFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UFormGroup label="Username" required>
-              <UInput v-model="model.Username" />
+              <RInput v-model="model.Username" />
             </UFormGroup>
 
             <UFormGroup label="Email" required>
-              <UInput v-model="model.Email" type="email" />
+              <RInput v-model="model.Email" type="email" />
             </UFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UFormGroup v-if="isCreate" label="Password" required>
-              <UInput v-model="model.Password" type="password" required />
+              <RInput v-model="model.Password" type="password" required />
             </UFormGroup>
             <UFormGroup label="Gender">
-              <USelect v-model="model.Gender" :options="['Male', 'Female', 'Custom']" />
+              <RSelect v-model="model.Gender" :options="['Male', 'Female', 'Custom']" />
             </UFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UFormGroup label="User Type">
-              <USelect v-model="model.UserType"
+              <RSelect v-model="model.UserType" searchable 
                 :options="['Admin', 'User', 'Manager', 'General', 'System', 'Student', 'Teacher']" />
             </UFormGroup>
 
             <UFormGroup label="Date of Birth">
-              <UInput v-model="model.DateOfBirth" type="date" />
+              <RInput v-model="model.DateOfBirth" type="date" />
             </UFormGroup>
           </div>
 
           <UFormGroup label="Place of Birth">
-            <UInput v-model="model.PlaceOfBirth" />
+            <RInput v-model="model.PlaceOfBirth" />
           </UFormGroup>
 
           <UFormGroup label="Address">
-            <UTextarea v-model="model.Address" rows="3" />
+            <RTextarea v-model="model.Address" rows="3" />
           </UFormGroup>
 
           <UFormGroup label="Phone Number">
-            <UInput v-model="model.PhoneNumber" type="tel" />
+            <RInput v-model="model.PhoneNumber" type="tel" />
           </UFormGroup>
         </div>
 
@@ -274,6 +274,7 @@ const handleSubmit = async () => {
         data: isCreate.value ? model.value : model.value
       }
     )
+    if (error.value) throw error.value
     isSlideoverOpen.value = false
     reloadTable()
   } catch (error) {
@@ -304,12 +305,10 @@ const actionDelete = async (data) => {
 const deleteUser = async (id) => {
   try {
     const { data, error } = await useHttp(`/api/user/delete?Id=${id}`)
-    if (error.value) console.log("Failed to delete : ", error.value?.message)
-    else {
-      reloadTable()
-    }
+    if (error.value) throw  error.value
+    reloadTable()
   } catch (error) {
-    showNotification(t('failed_to_delete_user'), 'error');
+    useToast().add({ title: error?.Message || t('failed_to_delete_user'), color:'red'})
   }
 };
 

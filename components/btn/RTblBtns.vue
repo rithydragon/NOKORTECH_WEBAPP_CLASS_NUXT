@@ -1,7 +1,6 @@
 <template>
   <div>
     <div class="group-btn-icons">
-      <!-- <RTooltip v-if="actionsDefault.length > 0" v-for="(action, idx) in visibleMore" -->
       <RTooltip v-if="actionsDefault.length > 0" v-for="action in copyWith(actionsDefault)"
         :text="action?.label" :is-global="action?.disabled" :placement="action?.placement">
         <button v-if="
@@ -31,25 +30,6 @@
             </button>
           </RTooltip>
         </template>
-
-        <!-- <FwbListGroup class="dialog-group-actions z-50" :class="showTop" ref="popupElement">
-          <div class="item-action" v-for="action in copyWith(actionsMore)" v-if="
-            showIfAllowed(
-              action?.showIfAllowed,
-              dataMenu.getActionPermission(action?.permission)
-            )
-          " @click="
-            click(action?.type, action?.permission, action?.label, action)
-            " :class="`${action?.color?.toLowerCase()} ${action?.disabled || action?.loading ? 'disabled' : ''
-              }`">
-            <div class="icon" :class="action?.color?.toLowerCase()">
-              <div class="loader" v-if="action?.loading"></div>
-              <i :class="generateIcon(action?.icon)" v-else></i>
-            </div>
-            <div class="btn-label">{{ action?.label }}</div>
-          </div>
-        </FwbListGroup> -->
-
         <FwbListGroup class="dialog-group-actions z-50" :class="showTop" ref="popupElement">
           <FwbListGroupItem v-for="(action, idx) in copyWith(actionsMore)" :key="idx" v-if="showIfAllowed(
             action?.showIfAllowed,
