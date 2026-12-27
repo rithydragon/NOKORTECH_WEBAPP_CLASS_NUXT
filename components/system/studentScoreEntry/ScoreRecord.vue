@@ -1,5 +1,5 @@
 <template>
-  <RModal v-model="isModalOpen" max-width="50vw" max-height="60vh" :modal-title="$t('student_score_entry')">
+  <RModal v-model="isModalOpen" max-width="50vw" max-height="60vh" :title="$t('student_score_entry')">
     <div class="w-full">
       <h2 class="text-2xl font-bold mb-4">{{ $t('student_score_record') }}</h2>
 

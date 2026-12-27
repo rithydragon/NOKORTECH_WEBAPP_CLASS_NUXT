@@ -1,10 +1,8 @@
 import json from "../assets/json/menu_data.json";
+import helper from '../utils/helper.js'
 const { str,api } = helper();
-
 export default async () => {
   let allMenu = []
-  console.log("  ", json)
-
   try {
     allMenu = [...(json ?? [])];
 

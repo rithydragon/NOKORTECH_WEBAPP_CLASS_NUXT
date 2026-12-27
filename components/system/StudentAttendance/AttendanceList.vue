@@ -36,7 +36,7 @@
               />
             </UFormGroup>
             <UFormGroup :label="$t('start_date')" class="flex-1">
-              <UInput 
+              <RInput 
                 type="date" 
                 v-model="startDate"
                 icon="i-heroicons-calendar-days-20-solid"
@@ -44,7 +44,7 @@
             </UFormGroup>
 
             <UFormGroup :label="$t('end_date')" class="flex-1">
-              <UInput 
+              <RInput 
                 type="date" 
                 v-model="endDate"
                 icon="i-heroicons-calendar-days-20-solid"
@@ -157,7 +157,7 @@
                 aria-label="Edit"
               />
               <UButton
-                @click="confirmDelete(row.AttendanceId)"
+                @click="deleteAttendance(row.AttendanceId)"
                 icon="i-ri-delete-bin-line"
                 color="red"
                 variant="ghost"
@@ -215,27 +215,14 @@
       </UCard>
 
       <!-- Edit Modal -->
-      <UModal v-model="isEditModalOpen">
-        <UCard>
-          <template #header>
-            <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold">{{ $t('edit_attendant_record') }}</h2>
-              <UButton
-                color="gray"
-                variant="ghost"
-                icon="i-ri-close-line"
-                @click="isEditModalOpen = false"
-              />
-            </div>
-          </template>
-
+      <RModal v-model="isEditModalOpen" :title="$t('edit_attendant_record')">
           <UForm :state="editForm" @submit="saveAttendance">
             <UFormGroup label="Student" name="student">
-              <UInput v-model="editForm.studentName" disabled />
+              <RInput v-model="editForm.studentName" disabled />
             </UFormGroup>
   
             <UFormGroup label="Date" name="date">
-              <UInput 
+              <RInput 
                 :model-value="editForm.attendanceDate ? rtydate(editForm.attendanceDate).format('MMM dd, yyyy') : ''"
                 disabled
               />
@@ -255,7 +242,7 @@
               <UTextarea v-model="editForm.notes" />
             </UFormGroup>
 
-            <div class="flex justify-end gap-3 mt-6">
+            <template #footer>
               <UButton
                 type="button"
                 color="gray"
@@ -269,48 +256,16 @@
                 label="Save Changes"
                 :loading="saving"
               />
-            </div>
+            </template>
           </UForm>
-        </UCard>
-      </UModal>
-  
-      <!-- Delete Confirmation -->
-      <UModal v-model="isDeleteModalOpen">
-        <UCard>
-          <template #header>
-            <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold">Confirm Deletion</h2>
-              <UButton
-                color="gray"
-                variant="ghost"
-                icon="i-ri-close-line"
-                @click="isDeleteModalOpen = false"
-              />
-            </div>
-          </template>
-  
-          <p class="mb-6">Are you sure you want to delete this attendance record? This action cannot be undone.</p>
-          <div class="flex justify-end gap-3">
-            <UButton
-              color="gray"
-              variant="ghost"
-              label="Cancel"
-              @click="isDeleteModalOpen = false"
-            />
-            <UButton
-              color="red"
-              label="Delete"
-              @click="deleteAttendance"
-              :loading="deleting"
-            />
-          </div>
-        </UCard>
-      </UModal>
+      </RModal>
     </div>
   </template>
 
   <script setup>
 import StatCard from './StatCard.vue'
+const confirm = useConfirmStore()
+const { t } = useI18n()
 // const startDate = ref(new Date().toISOString().split('T')[0])
 const endDate = ref(new Date().toISOString().split('T')[0])
 const startDate = ref(null)
@@ -390,6 +345,7 @@ const startDate = ref(null)
   ])
   
   const filteredRecords = computed(() => {
+    if (!Array.isArray(attendanceRecords.value)) return []
     return attendanceRecords.value.filter(record => {
       const classMatch = !selectedClass.value || record.ClassId === selectedClass.value
       const statusMatch = !selectedStatus.value || record.AttendanceType === selectedStatus.value
@@ -459,25 +415,19 @@ async function name(params) {
     isEditModalOpen.value = true
   }
   
-  const confirmDelete = (id) => {
-    selectedRecordId.value = id
-    isDeleteModalOpen.value = true
-  }
-  
   // API Methods
   const fetchAttendance = async () => {
     try {
       loading.value = true
-      const { data } = await useHttp('/api/student_attendance/date_range_list', {
+      const { data, error } = await useHttp('/api/student_attendance/date_range_list', {
         method:'POST',
         data: {
           StartDate: startDate.value,
           EndDate: endDate.value
         }
       })
-      attendanceRecords.value = data.records
-      console.log("-----------",attendanceRecords.value)
-      console.log("-----------",attendanceRecords.value)
+      if(error.value) throw error.value
+      attendanceRecords.value = data.value?.records
 
       classes.value = [...new Set(data.classes.map(r => ({
         ClassId: r.ClassID,
@@ -497,10 +447,11 @@ async function name(params) {
   
   const fetchClasses = async () => {
     try {
-      const { data } = await useHttp('/api/class/class_list',{method:"POST"})
-      classes.value = data
+      const { data,error } = await useHttp('/api/class/class_list',{method:"POST"})
+      if(error.value) throw error.value
+      classes.value = data.value
     } catch (error) {
-      console.log('Failed to fetch classes:', error)
+      useToast().add({title:error?.Message || 'Failed to fetch classes', color: 'red'})
     }
   }
   
@@ -508,24 +459,23 @@ async function name(params) {
     try {
       saving.value = true
       const status = statusOptions.find(s => s.id === editForm.value.attendanceTypeId)
-      await useHttp(`/api/student_attendance/update/${editForm.value.attendanceId}`, {
+      const { data, error } = await useHttp(`/api/student_attendance/update/${editForm.value.attendanceId}`, {
         AttendanceTypeId: status.id,
         Notes: editForm.value.notes
       })
-      
+      if(error.value) throw error.value
       useToast().add({
         title: 'Success',
         description: 'Attendance record updated successfully',
         icon: 'i-ri-checkbox-circle-line',
         color: 'green'
       })
-      
       await fetchAttendance()
       isEditModalOpen.value = false
     } catch (error) {
       useToast().add({
         title: 'Error',
-        description: error.message,
+        description: error.Message || 'Failed to update attendance',
         icon: 'i-ri-error-warning-line',
         color: 'red'
       })
@@ -535,44 +485,52 @@ async function name(params) {
   }
   
   const deleteAttendance = async () => {
-    console.log('Delete -------------> ',selectedRecordId.value)
-    try {
-      deleting.value = true
-      const { data ,error } = await useHttp(`/api/student_attendance/delete?Id=${selectedRecordId.value}`)
-      
-      useToast().add({
-        title: 'Success',
-        description: 'Attendance record deleted successfully',
-        icon: 'i-ri-checkbox-circle-line',
-        color: 'green'
-      })
-      
-      await fetchAttendance()
-      isDeleteModalOpen.value = false
-    } catch (error) {
-      useToast().add({
-        title: 'Error',
-        description: error.message,
-        icon: 'i-ri-error-warning-line',
-        color: 'red'
-      })
-    } finally {
-      deleting.value = false
-    }
-  }
-  function handleStatusClear() {
+    confirm.show({
+      type: 'warning',
+      title: t('do_you_want_to_delete_', { value: tBy({en:data.StudentEnglishName,km:data.StudentName }) || '...' }),
+      description: t('this_action_cannot_be_undone'), // Optional description
+      confirmText: t('delete'), // Optional button text
+      onConfirm: async () => {
+        try {
+          deleting.value = true
+          const { data ,error } = await useHttp(`/api/student_attendance/delete?Id=${selectedRecordId.value}`)
+          if(error.value) throw error.value
+          useToast().add({
+            title: 'Success',
+            description: 'Attendance record deleted successfully',
+            icon: 'i-ri-checkbox-circle-line',
+            color: 'green'
+          })
+          await fetchAttendance()
+          isDeleteModalOpen.value = false
+        } catch (error) {
+          useToast().add({
+            title: 'Error',
+            description: error.Message,
+            icon: 'i-ri-error-warning-line',
+            color: 'red'
+          })
+        } finally {
+          deleting.value = false
+        }
+      }
+  });
+}
+
+function handleStatusClear() {
   selectedStatus.value = null
   fetchAttendance() // example, reload your list if needed
 }
-
-  // Lifecycle
-  onMounted(() => {
-    fetchClasses()
+// Lifecycle
+onMounted( async () => {
+  await Promise.all([
+    fetchClasses(),
     fetchAttendance()
-  })
-  </script>
+  ])
+})
+</script>
   
-  <style lang="scss">
+<style lang="scss">
 .attendance-main {
   // padding: 1.5rem;
   // max-width: 80rem;

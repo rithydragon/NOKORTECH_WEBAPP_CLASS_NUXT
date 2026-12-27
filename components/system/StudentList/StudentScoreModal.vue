@@ -1,9 +1,9 @@
 <template>
-  <RModal v-model="isModalOpen" :prevent-close="true" mode="view" @close="closeModal">
+  <RModal v-model="isModalOpen" :prevent-close="true" size="full">
     <div>
       <h2 class="text-2xl font-bold mb-4">{{ $t('student_score') }}</h2>
       <div class="flex items-center gap-3 mb-4">
-        <RAvatar size="40" :gender="userData?.StudentGender" :active="userData?.StudentStatus"/>
+        <RAvatar size="s" :gender="userData?.StudentGender" />
         <div>
           <p>{{ tBy({ en: userData.StudentNameEnglish, km: userData.StudentName }) }}</p>
           <p class="text-gray-500 text-sm">{{ userData?.StudentCode }}</p>

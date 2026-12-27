@@ -1,23 +1,6 @@
 <template>
   <div class="r-group-actions">
-    <!-- ── 3-dot menu ── -->
-    <RPopover  v-model="openAction"  v-if="isNotEmpty(lists) && useThreeDot" use="nuxtui"  :content="{ side: 'bottom-end' }">
-      <template #trigger>
-        <button class="custom-btn">
-          <i :class="iconThreeDot ?? 'ri-more-2-fill'" />
-        </button>
-      </template>
-      <RBtnList v-for="list in lists" :type="list.type" :icon="list.icon" :color="list.color" :label="list.label"
-        :disabled="list.disabled" :loading="list.loading" :hide="list.hide" @click="() => { fnClick(list.type, list); openAction = false; }"
-        :permission="list.permission" :showIfAllowed="list.showIfAllowed">
-    
-        <template v-if="$slots[`${list.type}icon`]" #[`${list.type}icon`]>
-          <slot :name="`${list.type}icon`" />
-        </template>
-      </RBtnList>
-    </RPopover>
-    
-    <RBtn v-else-if="isNotEmpty(lists) && !screen.isMobile" v-for="list in lists" :type="list.type" :icon="list.icon"
+    <RBtn v-if="isNotEmpty(lists) && !screen.isMobile" v-for="list in lists" :type="list.type" :icon="list.icon"
       :color="list.color" :label="list.label" :disabled="list.disabled" :isIconRight="list.isIconRight"
       :variant="list.variant" :isLabelBold="list.isLabelBold" :size="list.size" :loading="list.loading"
       :iconRight="list.iconRight" :noIcon="list.noIcon" :typeButton="list.typeButton" :hide="list.hide"
@@ -28,44 +11,53 @@
       </template>
     </RBtn>
     
-    <RPopover v-model="openAction" v-else-if="isNotEmpty(lists) && screen.isMobile && props.use=='nuxtui'" use="nuxtui"  :content="{ side: 'bottom-end',align: 'start',offset: 10 }" :ui="{
-      content: '-translate-x-3 p-2 rounded-lg bg-white p-0 w-56 rounded-xl shadow-xl border border-gray-200'
-    }">
-      <template #trigger>
-        <div class="r-group-action-more" @click="clickShow">
-          <i class="ri-more-2-fill"></i>
+    <UPopover v-model:open="openAction" v-if="isNotEmpty(lists) && screen.isMobile && props.use=='nuxtui'" use="nuxtui"  :popper="{ placement: 'bottom-end',offset: 10 }" :ui="{
+    width: 'w-56',
+    background: 'bg-white',
+    rounded: 'rounded-xl',
+    shadow: 'shadow-xl',
+    ring: 'ring-1 ring-gray-200',
+    padding: 'p-2'
+  }">
+        <!-- Trigger: DEFAULT SLOT -->
+    <button
+      type="button"
+      class="r-group-action-more"
+      @click="console.log('Popover trigger clicked')"
+    >
+      <i class="ri-more-2-fill"></i>
+    </button>
+      <template #panel>
+        <div class="popup-nuxtui">
+          <RBtnList v-for="list in lists" :type="list.type" :icon="list.icon" :color="list.color" :label="list.label"
+            :disabled="list.disabled" :loading="list.loading" :hide="list.hide" @click="() => { fnClick(list.type, list); openAction = false; }"
+            :permission="list.permission" :showIfAllowed="list.showIfAllowed">
+            <template v-if="$slots[`${list.type}icon`]" #[`${list.type}icon`]>
+              <slot :name="`${list.type}icon`" />
+            </template>
+          </RBtnList>
         </div>
       </template>
-      <div class="popup-nuxtui">
-        <RBtnList v-for="list in lists" :type="list.type" :icon="list.icon" :color="list.color" :label="list.label"
-          :disabled="list.disabled" :loading="list.loading" :hide="list.hide" @click="() => { fnClick(list.type, list); openAction = false; }"
-          :permission="list.permission" :showIfAllowed="list.showIfAllowed">
-
-          <template v-if="$slots[`${list.type}icon`]" #[`${list.type}icon`]>
-            <slot :name="`${list.type}icon`" />
-          </template>
-        </RBtnList>
-      </div>
-    </RPopover>
+    </UPopover>
 
     <!-- Mobile popover -->
-    <RPopover  v-model="openAction"  v-else-if="isNotEmpty(lists) && screen.isMobile" use="headless" :content="{side:'left-start'}">
-      <template #trigger>
-        <div class="r-group-action-more" @click="clickShow">
-          <i class="ri-more-2-fill"></i>
+    <UPopover v-model:open="openAction"  v-else-if="isNotEmpty(lists) && screen.isMobile" use="headless" :content="{side:'left-start'}">
+      <div class="r-group-action-more" @click="clickShow">
+        <i class="ri-more-2-fill"></i>
+      </div>
+      <template #panel>
+        <div class="popup">
+          <RBtnList v-for="list in lists" :type="list.type" :icon="list.icon" :color="list.color" :label="list.label"
+            :disabled="list.disabled" :loading="list.loading" :hide="list.hide" @click="() => { fnClick(list.type, list); openAction = false; }"
+            :permission="list.permission" :showIfAllowed="list.showIfAllowed">
+
+            <template v-if="$slots[`${list.type}icon`]" #[`${list.type}icon`]>
+              <slot :name="`${list.type}icon`" />
+            </template>
+          </RBtnList>
         </div>
       </template>
-      <div class="popup">
-        <RBtnList v-for="list in lists" :type="list.type" :icon="list.icon" :color="list.color" :label="list.label"
-          :disabled="list.disabled" :loading="list.loading" :hide="list.hide" @click="() => { fnClick(list.type, list); openAction = false; }"
-          :permission="list.permission" :showIfAllowed="list.showIfAllowed">
-
-          <template v-if="$slots[`${list.type}icon`]" #[`${list.type}icon`]>
-            <slot :name="`${list.type}icon`" />
-          </template>
-        </RBtnList>
-      </div>
-    </RPopover>
+    </UPopover>
   </div>
 </template>
 
@@ -80,7 +72,6 @@ const useThreeDot = computed(() => props.threeDotOnly ?? false);
 const iconThreeDot = computed(() => props.iconThreeDot ?? 'ri-more-2-fill')// ri-more-fill //ri-equalizer-lin
 const openAction = ref(false)
 const refDropdown = ref()
-
 /* ── 3-dot menu state ───────────────────────────────────────────────────── */
 const openMenu = ref(false)
 function toggleMenu() { openMenu.value = !openMenu.value; console.log(openMenu.value, '===>>>'); }
@@ -94,16 +85,15 @@ watch(() => screen.isMobile, (n) => {
 // }
 
 function fnClick(type, list) {
-   if (list.disabled) return;
+  if (list.disabled || list.hide) return
 
-  // Execute callback if provided (use emit @click directly)
-  if (typeof list.click === "function") {
-    // list.click(list)?.();
-    // list.click?.();
-    list.click?.(list);
+  if (typeof list.click === 'function') {
+    list.click(list)
   }
 
-  emit("click", type, list);
+  emit('click', type, list)
+
+  openAction.value = false
 }
 </script>
 

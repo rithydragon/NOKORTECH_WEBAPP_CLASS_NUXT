@@ -1,6 +1,5 @@
 <template>
   <div v-if="showIfAllowed" class="r-btn-list" :class="disabled == true ? 'disabled' : ''" @click="fnClick">
-
     <div class="icon" :class="[color]">
       <slot :name="`${type}icon`">
         <i :class="[icon]"></i>

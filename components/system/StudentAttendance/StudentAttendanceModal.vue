@@ -1,15 +1,15 @@
 <template>
-  <RModal v-model="isModalOpen" :description="confirmMessage" :title="modalMode" >
+  <RModal v-model="isModalOpen" :description="confirmMessage" :title="modalMode" size="full">
       <header class="w-full items-center header-font">
         <div class="text-center mb-6 w-full flex justify-end">
           <div  class="flex flex-col gap-[15px]">
-            <h1 class="text-lg font-bold">{{ $t('kingdom_of_cambodia') }}</h1>
+            <h1 class="text-lg">{{ $t('kingdom_of_cambodia') }}</h1>
             <h1 class="">{{ $t('nation_religion_king') }}</h1>
           </div>
         </div>
         <div class="text-center mb-6 w-full flex justify-start">
           <div class="flex-col gap-6">
-            <h1 class="text-lg font-bold">{{ $t('moeys') }}</h1>
+            <h1 class="text-lg">{{ $t('moeys') }}</h1>
             <h1 class="">{{ $t('school') }} {{ $t('school_name') }}</h1>
           </div>
         </div>
@@ -18,7 +18,7 @@
       <div class="flex flex-col justify-center items-center  header-font">
         <div class="flex-1 gap-2 text-center items-center">
           <div class="text-center pb-4">
-            <h1 class="text-lg font-bold">{{ $t('attendance_record') }}</h1>
+            <h1 class="text-lg">{{ $t('attendance_record') }}</h1>
           </div>
           <div class="flex gap-[20px] justify-center">
             <div class="flex items-center">
@@ -97,7 +97,7 @@
                       <label for="date" class="form-label">
                         <i class="ri-calendar-line"></i> {{ $t('date') }}
                       </label>
-                      <UInput type="date" id="date" v-model="attendance.date" required class="form-control" />
+                      <RInput type="date" id="date" v-model="attendance.date" required class="form-control" />
                     </div>
 
                     <!-- Attendance Type -->
@@ -139,7 +139,7 @@
                 <i class="ri-list-check-3"></i> {{ $t('today_attendance_record') }}
               </h2>
               <div class="card-actions flex items-center gap-2">
-                <UInput v-model="searchQuery" :placeholder="$t('searching...')" icon="ri-search-line"
+                <RInput v-model="searchQuery" :placeholder="$t('searching...')" icon="ri-search-line"
                   class="search-input" />
                 <UButton icon="ri-refresh-line" @click="fetchTodaysAttendance" :loading="isLoading" color="gray"
                   variant="ghost" />
@@ -203,28 +203,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Delete Confirmation Modal -->
-        <UModal v-model="isDeleteModalOpen">
-          <UCard>
-            <template #header>
-              Confirm Deletion
-            </template>
-
-            <p>{{ $t('are_you_sure_want_to_delete_this_record') }}</p>
-
-            <template #footer>
-              <div class="modal-actions">
-                <UButton @click="isDeleteModalOpen = false" color="gray" variant="ghost">
-                  Cancel
-                </UButton>
-                <UButton @click="deleteAttendance" color="red" icon="ri-delete-bin-line" :loading="isDeleting">
-                  Delete Record
-                </UButton>
-              </div>
-            </template>
-          </UCard>
-        </UModal>
       </div>
 
       <AttendanceList :attendanceType="attendanceTypes" class="mt-[15px]"/>
@@ -283,17 +261,12 @@
       </div>
 
     <template #footer>
-      <div class="flex items-center gap-2">
-        <button @click="closeModal" class="bg-green-500 text-white px-4 py-2 rounded">{{ $t('close') }}</button>
-        <button @click="print" class="bg-green-500 text-white px-4 py-2 rounded">{{ $t('print') }}</button>
-        <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{ $t('save') }}</button>
-      </div>
+      <RBtns :data="footerActions" />
     </template>
   </RModal>
 </template>
 
 <script setup>
-
 import { computed } from 'vue';
 const toast = useToast()
 const { t } = useI18n()
@@ -311,10 +284,18 @@ function exportExcel(a) {
 const emit = defineEmits(["close", "submit", "confirm"]);
 
 // Methods for handling events
-const closeModal = () => emit("close");
-const handleSubmit = () => emit("submit", modalData);
-const handleConfirm = () => emit("confirm", modalData);
+const closeModal = () => {
+  isModalOpen.value = false
+  emit('close')
+}
 
+const print = () => {
+  window.print()
+}
+
+const handleSave = () => {
+  emit('submit', props.modalData)
+}
 const editingId = ref(null)
 const isSubmitting = ref(false)
 const todaysAttendance = ref([])
@@ -335,9 +316,11 @@ const attendance = ref({
 
 // Fetch initial data
 onMounted(async () => {
-  await fetchStudents();
-  await fetchAttendanceTypes();
-  await fetchTodaysAttendance();
+  await Promise.all([
+    await fetchStudents(),
+    await fetchAttendanceTypes(),
+    await fetchTodaysAttendance(),
+  ])
 });
 
 async function fetchStudents() {
@@ -346,7 +329,11 @@ async function fetchStudents() {
       method: 'POST'
     });
     if(error.value) throw error.value
-    studentList.value = data.value
+    studentList.value = Array.isArray(data.value)
+  ? data.value
+  : Array.isArray(data.value?.data)
+    ? data.value.data
+    : []
   }catch(err){
     toast.add({ title: err?.Message || "Error get data"})
   }
@@ -358,26 +345,22 @@ async function fetchAttendanceTypes() {
       method: 'POST',
     });
     if(error.value) throw error.value
-    attendanceTypes.value = data;
+    attendanceTypes.value = data.value;
   }catch(e){
     toast.add({title: e?.Message || "Error get data"})
   }
 }
 
 const attendanceTypeOptions = computed(() => {
-  return attendanceTypes.value?.map(type => ({
-    value: type.Id,   // Use exact case-sensitive keys as returned from API
+  if (!Array.isArray(attendanceTypes.value)) return []
+
+  return attendanceTypes.value.map(type => ({
+    value: type.Id,
     label: type.Name
-  }));
-});
+  }))
+})
 
 const isLoadingAttendance = ref(false);
-
-// async function fetchTodaysAttendance() {
-//   const today = new Date().toISOString().split('T')[0];
-//   const {data, error} = await use(`/api/attendance/date/${today}`);
-//   todaysAttendance.value = data
-// }
 
 const fetchTodaysAttendance = async () => {
   isLoading.value = true
@@ -390,8 +373,8 @@ const fetchTodaysAttendance = async () => {
       data: { Date: today }  // 🔹 Send the date in request body
     })
 
-    if (data) {
-      todaysAttendance.value = data.attendance
+    if (data.value) {
+      todaysAttendance.value = data.value?.attendance
     } else {
       console.log("Error fetching attendance:", error)
     }
@@ -401,7 +384,6 @@ const fetchTodaysAttendance = async () => {
 }
 
 const editAttendance = (record,i) => {
-
   editingId.value = i+1
   attendance.value = {
     studentId: record.StudentId,
@@ -413,19 +395,6 @@ const editAttendance = (record,i) => {
   document.querySelector('.attendance-form')?.scrollIntoView({ behavior: 'smooth' })
 }
 
-async function deleteAttendance(id) {
-  console.log("Id to delete ; ", id)
-    const { data, error } = await useHttp(`/api/student_attendance/delete`, {
-      method: 'GET',
-      data: { Id: id }
-    });
-    if(error) toast.add({color:error.message || 'Delete failed!'})
-    if (data) {
-      toast.add({color:'green', title:'Delete successfully!'})
-      await fetchTodaysAttendance();
-    }
-}
-
 const actionAttendance = async (id,data) => {
   confirm.show({
     type: 'warning',
@@ -434,7 +403,13 @@ const actionAttendance = async (id,data) => {
     confirmText: t('delete'), // Optional button text
     onConfirm: async () => {
       try {
-        await deleteAttendance(id)
+        const { data, error } = await useHttp(`/api/student_attendance/delete`, {
+          method: 'GET',
+          data: { Id: id }
+        });
+        if(error.value) toast.add({title:error.value?.Message || 'Delete failed!',color:'red'})
+        toast.add({color:'green', title:'Delete successfully!'})
+        await fetchTodaysAttendance();
         reloadTable()
       } catch (err) {
         toast.add({color:'red', title:('Delete error:', err)})
@@ -479,37 +454,18 @@ const submitAttendance = async () => {
         data: payload
       }
     );
-    if(data){
-      toast.add({color:'green', title:editingId.value ? 'Edit successfully!' : 'Create successfully!'})
-    }
-
-    if (error) {
-      toast.add({color:'red',title:("Submit Error----------------:", error)})
-      console.log("Submit Error----------------:", error);
-      return;
-    }
-
+    if (error.value) throw error.value
+    toast.add({color:'green', title:editingId.value ? 'Edit successfully!' : 'Create successfully!'})
     resetForm();
     await fetchTodaysAttendance();
   } catch (err) {
-    toast.add({color:'red',title:("Unexpected error:", err)})
+    toast.add({color:'red',title: err?.Message || "Unexpected error:"})
     console.log("Unexpected error:", err);
   } finally {
     isSubmitting.value = false;
   }
 };
 
-
-// const deleteAttendance = async () => {
-//   isDeleting.value = true
-//   try {
-//     await deleteAttendanceRecord(recordToDelete.value)
-//     await fetchTodaysAttendance()
-//     isDeleteModalOpen.value = false
-//   } finally {
-//     isDeleting.value = false
-//   }
-// }
 
 const resetForm = () => {
   editingId.value = null
@@ -532,6 +488,7 @@ const currentDate = computed(() => {
 })
 
 const studentOptions = computed(() => {
+  if (!Array.isArray(studentList.value)) return []
   return studentList.value.map(student => {
     const name = student?.StudentNameEnglish || student?.StudentName || 'Unnamed'
     const label = `${name} - ${student?.StudentCode}`
@@ -561,7 +518,29 @@ const getStatusColor = (code) => {
     default: return 'gray'
   }
 }
-
+const footerActions = [
+  {
+    type: 'close',
+    icon: 'close',
+    color: 'green',
+    label: tBy({ en: 'Close', km: 'បិទ' }),
+    click: closeModal,
+  },
+  {
+    type: 'print',
+    icon: 'print',
+    color: 'green',
+    label: tBy({ en: 'Print', km: 'បោះពុម្ព' }),
+    click: print,
+  },
+  {
+    type: 'save',
+    icon: 'save',
+    color: 'red',
+    label: tBy({ en: 'Save', km: 'រក្សាទុក' }),
+    click: handleSave,
+  },
+]
 async function reloadTable(){
   await fetchTodaysAttendance()
 }

@@ -1,11 +1,5 @@
 <template>
-    <RModal v-model="isModalOpen" :show="isModalOpen" :mode="modalMode" :message="confirmMessage" :modalTitle="modalMode"
-      actionLabel="Save" :actionButtons="[
-          { label: $t('close'), event: 'close', class: 'bg-gray-500 text-white' },
-          { label: $t('print'), event: 'delete', class: 'bg-red-500 text-white' },
-          { label: $t('save'), event: 'save', class: 'bg-green-500 text-white' }
-      ]" :hideFooter="false" :width="'90vw'" :height="'95vh'" :disabled="true" :data="modalData" @close="closeModal"
-      @submit="handleSubmit" @confirm="handleConfirm" @delete="handleDelete" @save="handleSave">
+    <RModal v-model="isModalOpen" >
       <template #default="{ data }">
         <header class="w-full items-center header-font header-font">
           <div class="text-center mb-6 w-full flex justify-end">
@@ -66,9 +60,8 @@
                 <div class="avatar-cell">
                   <RAvatar
                     :src="student?.ImagePath || ''"
-                    size="30"
+                    size="xs"
                     :gender="student?.StudentGender"
-                    :active="student?.StudentStatus"
                   />
                 </div>
               </td>
@@ -123,11 +116,7 @@
       </div>
     </template>
     <template #footer>
-      <div class="flex items-center gap-2">
-          <button @click="closeModal" class="bg-green-500 text-white px-4 py-2 rounded">{{$t('close')}}</button>
-          <button @click="print" class="bg-green-500 text-white px-4 py-2 rounded">{{$t('print')}}</button>
-          <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{$t('save')}}</button>
-      </div>
+      <RBtns :data="footerActions" />
     </template>
   </RModal>
   <StudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
@@ -150,7 +139,18 @@ defineProps({
     confirmMessage: String,
 });
 const emit = defineEmits(["close", "submit", "confirm"]);
+const closeModal = () => {
+  isModalOpen.value = false
+  emit('close')
+}
 
+const print = () => {
+  window.print()
+}
+
+const handleSave = () => {
+  emit('submit', props.modalData)
+}
 const btnAction = [
   { label: t('view'), type: 'view', icon: 'view', disabled: false },
 ]
@@ -211,12 +211,30 @@ function view(studentId){
     isModalOpenScore.value = true;
 };
 
-
 // Methods for handling events
-const closeModal = () => emit("close");
-const handleSubmit = () => emit("submit", modalData);
-const handleConfirm = () => emit("confirm", modalData);
-
+const footerActions = [
+  {
+    type: 'close',
+    icon: 'close',
+    color: 'green',
+    label: tBy({ en: 'Close', km: 'បិទ' }),
+    click: closeModal,
+  },
+  {
+    type: 'print',
+    icon: 'print',
+    color: 'green',
+    label: tBy({ en: 'Print', km: 'បោះពុម្ព' }),
+    click: print,
+  },
+  {
+    type: 'save',
+    icon: 'save',
+    color: 'red',
+    label: tBy({ en: 'Save', km: 'រក្សាទុក' }),
+    click: handleSave,
+  },
+]
 onMounted( async () => {
    await studentData()
 });

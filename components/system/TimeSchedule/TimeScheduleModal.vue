@@ -1,368 +1,347 @@
 <template>
-    <RModal v-model="isModalOpen" >
-            <div class="">
-                <header class="w-full items-center  header-font">
-                    <div class="text-center mb-6 w-full flex justify-end">
-                        <div class="flex flex-col gap-[15px]">
-                            <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia')}}</h1>
-                            <h1 class="text-gray-600">{{ $t('nation_religion_king')}}</h1>
-                        </div>
-                    </div>
-                    <div class="text-center mb-6 w-full flex justify-start">
-                        <div>
-                            <h1 class="text-lg font-bold">{{ $t('moeys')}}</h1>
-                            <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
-                        </div>
-                    </div>
-                </header>
-
-                    <!-- Header Section -->
-                <div class="text-center border-b pb-4">
-                    <h1 class="text-lg font-bold  header-font">តារាងសម្រង់ម៉ោងបង្រៀនសម្រាប់ខែ កុម្ភៈ ឆ្នាំ២០២៥</h1>
-                </div>
-                <div class="form-card">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ $t('professor_information') }}</h3>
-                    </div>
-                    <div class="form-column">
+  <RModal v-model="isModalOpen" size="full">
+    <div class="">
+        <header class="w-full items-center  header-font">
+          <div class="text-center mb-6 w-full flex justify-end">
+              <div class="flex flex-col gap-[15px]">
+                  <h1 class="text-lg">{{ $t('kingdom_of_cambodia')}}</h1>
+                  <h1 class="text-gray-600">{{ $t('nation_religion_king')}}</h1>
               </div>
-                    <div class="card-body grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <!-- Column 1 - Personal Information -->
-                        <div class="form-column">
-                        <h4 class="column-title">{{ $t('personal_info') }}</h4>
-                        
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('professor') }}</label>
-                            <UInput 
-                            v-model="formData.studentName" 
-                            :placeholder="$t('enter_professor_name')"
-                            icon="i-heroicons-user-circle"
-                            class="form-input"
-                            />
-                        </div>
+          </div>
+          <div class="text-center mb-6 w-full flex justify-start">
+              <div class="flex flex-col gap-[15px]">
+                  <h1 class="text-lg">{{ $t('moeys')}}</h1>
+                  <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
+              </div>
+          </div>
+        </header>
+        <!-- Header Section -->
+        <div class="text-center border-b pb-4">
+          <h1 class="text-lg font-bold header-font">
+            {{ tBy({
+              en: 'Teaching Hours Summary for February 2025',
+              km: 'តារាងសម្រង់ម៉ោងបង្រៀនសម្រាប់ខែ កុម្ភៈ ឆ្នាំ២០២៥'
+            }) }}
+          </h1>
+        </div>
+        <div class="form-card">
+          <div class="card-header">
+            <h3 class="card-title">{{ $t('professor_information') }}</h3>
+          </div>
+        <div class="form-column">
+      </div>
+        <div class="card-body grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Column 1 - Personal Information -->
+          <div class="form-column">
+            <h4 class="column-title">{{ $t('personal_info') }}</h4>
+            <div class="form-group">
+                <label class="form-label">{{ $t('professor') }}</label>
+                <RInput
+                v-model="formData.studentName" 
+                :placeholder="$t('enter_professor_name')"
+                icon="i-heroicons-user-circle"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('degree_level') }}</label>
+                <USelect
+                v-model="formData.gender"
+                :options="degreeLevels"
+                :placeholder="$t('select_degree')"
+                icon="i-heroicons-academic-cap"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('subject_taught') }}</label>
+                <RInput
+                v-model="formData.age" 
+                :placeholder="$t('enter_subject')"
+                icon="i-heroicons-book-open"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('batch') }}</label>
+                <RInput
+                v-model="formData.batch" 
+                :placeholder="$t('enter_batch')"
+                icon="i-heroicons-calendar"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('classroom') }}</label>
+                <RInput
+                v-model="formData.classroom" 
+                :placeholder="$t('enter_classroom')"
+                icon="i-heroicons-home"
+                
+                />
+            </div>
+            </div>
+            <!-- Column 2 - Contact & Academic -->
+            <div class="form-column">
+            <h4 class="column-title">{{ $t('contact_academic') }}</h4>
+            
+            <div class="form-group">
+                <label class="form-label">{{ $t('phone_number') }}</label>
+                <RInput
+                v-model="formData.phoneNumber" 
+                :placeholder="$t('enter_phone')"
+                icon="i-heroicons-phone"
+                
+                type="tel"
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('specialization') }}</label>
+                <RInput
+                v-model="formData.specialization" 
+                :placeholder="$t('enter_specialization')"
+                icon="i-heroicons-light-bulb"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('semester') }}</label>
+                <USelect
+                v-model="formData.semester"
+                :options="semesterOptions"
+                :placeholder="$t('select_semester')"
+                icon="i-heroicons-calendar-days"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('group') }}</label>
+                <RInput
+                v-model="formData.group" 
+                :placeholder="$t('enter_group')"
+                icon="i-heroicons-user-group"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('teaching_days') }}</label>
+                <RInput
+                v-model="formData.teachingDays" 
+                :placeholder="$t('enter_days')"
+                icon="i-heroicons-calendar"
+                
+                />
+            </div>
+            </div>
+            <!-- Column 3 - Statistics & Details -->
+            <div class="form-column">
+            <h4 class="column-title">{{ $t('statistics_details') }}</h4>
+            
+            <div class="form-group">
+                <label class="form-label">{{ $t('date_of_birth') }}</label>
+                <RInput
+                v-model="formData.dateOfBirth" 
+                type="date"
+                icon="i-heroicons-cake"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('graduation_year') }}</label>
+                <RInput
+                v-model="formData.graduationYear" 
+                :placeholder="$t('enter_year')"
+                icon="i-heroicons-graduation-cap"
+                
+                type="number"
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('academic_year') }}</label>
+                <RInput
+                v-model="formData.academicYear" 
+                :placeholder="$t('enter_academic_year')"
+                icon="i-heroicons-calendar"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('major') }}</label>
+                <RInput
+                v-model="formData.major"
+                :placeholder="$t('enter_major')"
+                icon="i-heroicons-pencil-square"
+                
+                />
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ $t('hour') }}</label>
+                <RInput
+                v-model="formData.hour" 
+                :placeholder="$t('enter_hours')"
+                icon="i-heroicons-clock"
+                
+                type="number"
+                />
+            </div>
+          </div>
+        </div>
+        <!-- Form Actions -->
+        <div class="card-footer">
+          <UButton color="gray" variant="ghost" @click="resetForm">
+          {{ $t('reset') }}
+          </UButton>
+        </div>
+      </div>
 
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('degree_level') }}</label>
-                            <USelect
-                            v-model="formData.gender"
-                            :options="degreeLevels"
-                            :placeholder="$t('select_degree')"
-                            icon="i-heroicons-academic-cap"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('subject_taught') }}</label>
-                            <UInput 
-                            v-model="formData.age" 
-                            :placeholder="$t('enter_subject')"
-                            icon="i-heroicons-book-open"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('batch') }}</label>
-                            <UInput 
-                            v-model="formData.batch" 
-                            :placeholder="$t('enter_batch')"
-                            icon="i-heroicons-calendar"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('classroom') }}</label>
-                            <UInput 
-                            v-model="formData.classroom" 
-                            :placeholder="$t('enter_classroom')"
-                            icon="i-heroicons-home"
-                            class="form-input"
-                            />
-                        </div>
-                        </div>
-
-                        <!-- Column 2 - Contact & Academic -->
-                        <div class="form-column">
-                        <h4 class="column-title">{{ $t('contact_academic') }}</h4>
-                        
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('phone_number') }}</label>
-                            <UInput 
-                            v-model="formData.phoneNumber" 
-                            :placeholder="$t('enter_phone')"
-                            icon="i-heroicons-phone"
-                            class="form-input"
-                            type="tel"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('specialization') }}</label>
-                            <UInput 
-                            v-model="formData.specialization" 
-                            :placeholder="$t('enter_specialization')"
-                            icon="i-heroicons-light-bulb"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('semester') }}</label>
-                            <USelect
-                            v-model="formData.semester"
-                            :options="semesterOptions"
-                            :placeholder="$t('select_semester')"
-                            icon="i-heroicons-calendar-days"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('group') }}</label>
-                            <UInput 
-                            v-model="formData.group" 
-                            :placeholder="$t('enter_group')"
-                            icon="i-heroicons-user-group"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('teaching_days') }}</label>
-                            <UInput 
-                            v-model="formData.teachingDays" 
-                            :placeholder="$t('enter_days')"
-                            icon="i-heroicons-calendar"
-                            class="form-input"
-                            />
-                        </div>
-                        </div>
-
-                        <!-- Column 3 - Statistics & Details -->
-                        <div class="form-column">
-                        <h4 class="column-title">{{ $t('statistics_details') }}</h4>
-                        
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('date_of_birth') }}</label>
-                            <UInput 
-                            v-model="formData.dateOfBirth" 
-                            type="date"
-                            icon="i-heroicons-cake"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('graduation_year') }}</label>
-                            <UInput 
-                            v-model="formData.graduationYear" 
-                            :placeholder="$t('enter_year')"
-                            icon="i-heroicons-graduation-cap"
-                            class="form-input"
-                            type="number"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('academic_year') }}</label>
-                            <UInput 
-                            v-model="formData.academicYear" 
-                            :placeholder="$t('enter_academic_year')"
-                            icon="i-heroicons-calendar"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('major') }}</label>
-                            <UInput 
-                            v-model="formData.major"
-                            :placeholder="$t('enter_major')"
-                            icon="i-heroicons-pencil-square"
-                            class="form-input"
-                            />
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">{{ $t('hour') }}</label>
-                            <UInput 
-                            v-model="formData.hour" 
-                            :placeholder="$t('enter_hours')"
-                            icon="i-heroicons-clock"
-                            class="form-input"
-                            type="number"
-                            />
-                        </div>
-                        </div>
-                    </div>
-
-                    <!-- Form Actions -->
-                    <div class="card-footer">
-                        <UButton color="gray" variant="ghost" @click="resetForm">
-                        {{ $t('reset') }}
-                        </UButton>
-                    </div>
-                    </div>
-
-                <div class="p-6  mx-auto rounded-lg ">
-
-                    <!-- Table -->
-                    <div class="mt-6">
-                        <table class="w-full border-collapse border text-sm">
-                            <thead>
-                                <tr class="text-[12px] text-left">
-                                    <th class="border p-2">{{$t('no_num')}}</th>
-                                    <th class="border p-2">{{$t('teaching_day')}}</th>
-                                    <th class="border p-2">{{$t('lesson_content')}}</th>
-                                    <th class="border p-2">{{$t('times')}}</th>
-                                    <th class="border p-2">{{$t('hours')}}</th>
-                                    <th class="border p-2">{{$t('duration')}}</th>
-                                    <th class="border p-2">{{$t('attendance')}}</th>
-                                    <th class="border p-2">{{$t('other')}}</th>
-                                    <th class="border p-2"><div class="cursor-pointer"><i class="ri-file-add-line" @click="addRow"></i></div></th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-[14px]">
-                                <tr v-for="(record ,index) in formData?.records" :key="index">
-                                    <td class="border p-2 text-center">{{ index+1 }}</td>
-                                    <td class="border p-2">{{ rtydate(record.teachDate).format('MMM dd, yyyy') }}</td>
-                                    <td class="border p-2">{{ record.subjectContent }}</td>
-                                    <td class="border p-2 text-center">{{ record.times }}</td>
-                                    <td class="border p-2 text-center">{{ record.hours }}</td>
-                                    <td class="border p-2 text-center">{{ record.timeLength }}</td>
-                                    <td class="border p-2 text-center">{{ record.attendance }}</td>
-                                    <td class="border p-2 text-center">{{ record.other }}</td>
-                                    <td class="border p-2 text-center"><div class="cursor-pointer" @click="deleteRecord(index)"><i class="ri-delete-bin-3-line "></i></div></td>
-                                </tr>                                           
-                            </tbody>
-                        </table>
-                    </div>
-                    <!-- Total Hours -->
-                    <div>
-                        <div class="mt-4 text-right ">
-                            TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}
-                        </div>
-                        <div class="mt-4 text-left ">
-                            TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}
-                        </div>
-                        <div class="flex justify-end">
-                            <div class="mt-4 justify-between flex flex-col">
-                                <p>{{ $t('phone_penh_capital') }} ...../....../......</p>
-                                <p>{{ $t('professor') }}</p>
-                            </div>
-                        </div>
-                    </div>
+      <div class="p-6  mx-auto rounded-lg ">
+        <!-- Table -->
+        <div class="mt-6">
+            <table class="w-full border-collapse border text-sm">
+                <thead>
+                    <tr class="text-[12px] text-left">
+                        <th class="border p-2">{{$t('no_num')}}</th>
+                        <th class="border p-2">{{$t('teaching_day')}}</th>
+                        <th class="border p-2">{{$t('lesson_content')}}</th>
+                        <th class="border p-2">{{$t('times')}}</th>
+                        <th class="border p-2">{{$t('hours')}}</th>
+                        <th class="border p-2">{{$t('duration')}}</th>
+                        <th class="border p-2">{{$t('attendance')}}</th>
+                        <th class="border p-2">{{$t('other')}}</th>
+                        <th class="border p-2"><div class="cursor-pointer"><i class="ri-file-add-line" @click="addRow"></i></div></th>
+                    </tr>
+                </thead>
+                <tbody class="text-[14px]">
+                    <tr v-for="(record ,index) in formData?.records" :key="index">
+                        <td class="border p-2 text-center">{{ index+1 }}</td>
+                        <td class="border p-2">{{ rtydate(record.teachDate).format('MMM dd, yyyy') }}</td>
+                        <td class="border p-2">{{ record.subjectContent }}</td>
+                        <td class="border p-2 text-center">{{ record.times }}</td>
+                        <td class="border p-2 text-center">{{ record.hours }}</td>
+                        <td class="border p-2 text-center">{{ record.timeLength }}</td>
+                        <td class="border p-2 text-center">{{ record.attendance }}</td>
+                        <td class="border p-2 text-center">{{ record.other }}</td>
+                        <td class="border p-2 text-center"><div class="cursor-pointer" @click="deleteRecord(index)"><i class="ri-delete-bin-3-line "></i></div></td>
+                    </tr>                                           
+                </tbody>
+            </table>
+        </div>
+        <!-- Total Hours -->
+        <div>
+            <div class="mt-4 text-right ">
+                TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}
+            </div>
+            <div class="mt-4 text-left ">
+                TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}
+            </div>
+            <div class="flex justify-end">
+                <div class="mt-4 justify-between flex flex-col">
+                    <p>{{ $t('phone_penh_capital') }} ...../....../......</p>
+                    <p>{{ $t('professor') }}</p>
                 </div>
-                  <!-- Teaching Records Table -->
-                <UCard>
-                  <UTable 
-                    :rows="formData.records"
-                    :columns="[
-                      { key: 'noi', label: $t('no_num') },
-                      { key: 'teachDate', label: $t('teaching_day') },
-                      { key: 'subjectContent', label: $t('lesson_content') },
-                      { key: 'times', label: $t('times') },
-                      { key: 'hours', label: $t('hours') },
-                      { key: 'timeLength', label: $t('duration') },
-                      { key: 'attendance', label: $t('attendance') },
-                      { key: 'other', label: $t('other') },
-                      { key: 'actions', label: '' }
-                    ]"
-                  >
-                  
-                    <template #no-data>
-                      <div class="py-8 text-center text-gray-500">
-                        No teaching records found
-                      </div>
-                    </template>
-                    <template #teachDate-data="{row}">
-                      <div class="py-8 text-center text-gray-500">
-                        {{rtydate(row.teachDate).format('MMM dd, yyyy')}}
-                      </div>
-                    </template>
-
-                    <template #no-header>
-                      <div class="flex justify-end">
-                        <UButton 
-                          icon="i-heroicons-plus"
-                          size="sm"
-                          @click="addRow"
-                        >
-                          Add Record
-                        </UButton>
-                      </div>
-                    </template>
-
-                    <template #noi-data="{ row, index }">
-                      <td class="text-center">{{ index + 1 }}</td>
-                    </template>
-
-                    <template #actions-data="{ row, index }">
-                      <UButton 
-                        icon="i-heroicons-trash"
-                        color="red"
-                        variant="ghost"
-                        size="xs"
-                        @click="deleteRecord(index)"
-                      />
-                    </template>
-                  </UTable>
-                  <!-- Total Hours -->
-                  <div class="mt-6 grid grid-cols-2 gap-4">
-                    <div class="text-right">
-                      <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
-                    </div>
-                    <div class="text-left">
-                      <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
-                    </div>
-                  </div>
-
-                  <!-- Signature -->
-                  <div class="mt-8 flex justify-end">
-                    <div class="text-right">
-                      <p>{{ $t('phone_penh_capital') }} ...../....../......</p>
-                      <p class="mt-4 font-medium">{{ $t('professor') }}</p>
-                    </div>
-                  </div>
-                </UCard>
             </div>
-
-            <div class="p-4 border rounded-lg bg-white dark:bg-gray-800 dark:text-white">
-                <!-- Note Section -->
-                <p class="font-semibold text-red-600">{{ tBy({ en: "Note", km: "ចំណាំ" }) }}</p>
-                <ul class="text-red-500 space-y-1">
-                <li>✔ {{ tBy({ en: "Verify your entry!", km: "ផ្ទៀងផ្ទាត់ការបញ្ចូលរបស់អ្នក!" }) }}</li>
-                <li>✔ {{ tBy({ en: "You cannot update the date after authorization or payment.", km: "អ្នកមិនអាចធ្វើបច្ចុប្បន្នភាពកាលបរិច្ឆេទបន្ទាប់ពីបានអនុញ្ញាត ឬបង់ប្រាក់។" }) }}</li>
-                <li>✔ {{ tBy({ en: "Submit your entry only after completing all records.", km: "សូមដាក់បញ្ចូលបន្ទាប់ពីអ្នកបានបញ្ចប់កំណត់ត្រាទាំងអស់។" }) }}</li>
-                <li>✔ {{ tBy({ en: "Teaching session cannot exceed 30!", km: "វគ្គបង្រៀនមិនអាចលើសពី 30!" }) }}</li>
-                </ul>
-
-                <!-- Grand Total -->
-                <p class="text-amber-600 text-lg font-bold mt-4">
-                {{ tBy({ en: "Grand total teaching hours", km: "ចំនួនម៉ោងបង្រៀនសរុប" }) }} 45/45
-                </p>
-
-                <!-- Color Notes -->
-                <p class="text-gray-700 dark:text-gray-300 mt-6 font-medium">...{{ tBy({ en: "Color Note", km: "ចំណាំពណ៌" }) }}</p>
-                <p class="pl-4 text-gray-600 dark:text-gray-400">.{{ tBy({ en: "Detail", km: "លម្អិត" }) }}</p>
-
-                <ul class="space-y-1">
-                <li class="text-blue-600">.Blue: {{ tBy({ en: "Submitted", km: "បានដាក់បញ្ចូល" }) }}</li>
-                <li class="text-cyan-600">.Cyan: {{ tBy({ en: "Accepted", km: "បានទទួលយក" }) }}</li>
-                <li class="text-red-600">.Red: {{ tBy({ en: "Rejected", km: "ត្រូវបានបដិសេធ" }) }}</li>
-                </ul>
+        </div>
+      </div>
+      <!-- Teaching Records Table -->
+      <UCard>
+        <UTable 
+          :rows="formData.records"
+          :columns="[
+            { key: 'noi', label: $t('no_num') },
+            { key: 'teachDate', label: $t('teaching_day') },
+            { key: 'subjectContent', label: $t('lesson_content') },
+            { key: 'times', label: $t('times') },
+            { key: 'hours', label: $t('hours') },
+            { key: 'timeLength', label: $t('duration') },
+            { key: 'attendance', label: $t('attendance') },
+            { key: 'other', label: $t('other') },
+            { key: 'actions', label: '' }
+          ]"
+        >
+        
+          <template #no-data>
+            <div class="py-8 text-center text-gray-500">
+              No teaching records found
             </div>
-
-        <template #footer >
-            <div class="flex gap-2">
-                <button @click="closeModal" class="bg-red-500 text-white px-4 py-2 ml-2 rounded">{{ $t('close')}}</button>
-                <button @click="customAction" class="bg-green-500 text-white px-4 py-2 rounded">{{ $t('print') }}</button>
-                <button @click="submitForm" class="bg-blue-500 text-white px-4 py-2 rounded-md">{{ $t('save')}}</button>
+          </template>
+          <template #teachDate-data="{row}">
+            <div class="py-8 text-center text-gray-500">
+              {{rtydate(row.teachDate).format('MMM dd, yyyy')}}
             </div>
-        </template>
-    </RModal>
+          </template>
+          <template #no-header>
+            <div class="flex justify-end">
+              <UButton 
+                icon="i-heroicons-plus"
+                size="sm"
+                @click="addRow"
+              >
+                Add Record
+              </UButton>
+            </div>
+          </template>
+          <template #noi-data="{ row, index }">
+            <td class="text-center">{{ index + 1 }}</td>
+          </template>
+          <template #actions-data="{ row, index }">
+            <UButton 
+              icon="i-heroicons-trash"
+              color="red"
+              variant="ghost"
+              size="xs"
+              @click="deleteRecord(index)"
+            />
+          </template>
+        </UTable>
+        <!-- Total Hours -->
+        <div class="mt-6 grid grid-cols-2 gap-4">
+          <div class="text-right">
+            <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
+          </div>
+          <div class="text-left">
+            <p class="font-medium">TOTAL HOURS IN THE MONTH: {{ formData.totalHours }}</p>
+          </div>
+        </div>
+        <!-- Signature -->
+        <div class="mt-8 flex justify-end">
+          <div class="text-right">
+            <p>{{ $t('phone_penh_capital') }} ...../....../......</p>
+            <p class="mt-4 font-medium">{{ $t('professor') }}</p>
+          </div>
+        </div>
+      </UCard>
+    </div>
+
+    <div class="p-4 border rounded-lg bg-white dark:bg-gray-800 dark:text-white">
+        <!-- Note Section -->
+        <p class="font-semibold text-red-600">{{ tBy({ en: "Note", km: "ចំណាំ" }) }}</p>
+        <ul class="text-red-500 space-y-1">
+        <li>✔ {{ tBy({ en: "Verify your entry!", km: "ផ្ទៀងផ្ទាត់ការបញ្ចូលរបស់អ្នក!" }) }}</li>
+        <li>✔ {{ tBy({ en: "You cannot update the date after authorization or payment.", km: "អ្នកមិនអាចធ្វើបច្ចុប្បន្នភាពកាលបរិច្ឆេទបន្ទាប់ពីបានអនុញ្ញាត ឬបង់ប្រាក់។" }) }}</li>
+        <li>✔ {{ tBy({ en: "Submit your entry only after completing all records.", km: "សូមដាក់បញ្ចូលបន្ទាប់ពីអ្នកបានបញ្ចប់កំណត់ត្រាទាំងអស់។" }) }}</li>
+        <li>✔ {{ tBy({ en: "Teaching session cannot exceed 30!", km: "វគ្គបង្រៀនមិនអាចលើសពី 30!" }) }}</li>
+        </ul>
+
+        <!-- Grand Total -->
+        <p class="text-amber-600 text-lg font-bold mt-4">
+        {{ tBy({ en: "Grand total teaching hours", km: "ចំនួនម៉ោងបង្រៀនសរុប" }) }} 45/45
+        </p>
+
+        <!-- Color Notes -->
+        <p class="text-gray-700 dark:text-gray-300 mt-6 font-medium">...{{ tBy({ en: "Color Note", km: "ចំណាំពណ៌" }) }}</p>
+        <p class="pl-4 text-gray-600 dark:text-gray-400">.{{ tBy({ en: "Detail", km: "លម្អិត" }) }}</p>
+
+        <ul class="space-y-1">
+        <li class="text-blue-600">.Blue: {{ tBy({ en: "Submitted", km: "បានដាក់បញ្ចូល" }) }}</li>
+        <li class="text-cyan-600">.Cyan: {{ tBy({ en: "Accepted", km: "បានទទួលយក" }) }}</li>
+        <li class="text-red-600">.Red: {{ tBy({ en: "Rejected", km: "ត្រូវបានបដិសេធ" }) }}</li>
+        </ul>
+    </div>
+
+    <template #footer >
+      <RBtns :data="buttonActions" />
+    </template>
+  </RModal>
 </template>
 
 <script setup>
@@ -386,10 +365,17 @@ const endDate = ref(new Date().toISOString().split('T')[0])
 
 const summaryData = ref({})
 
+const closeModal = () => {
+  isModalOpen.value = false
+}
+
+const customAction = () => {
+  // Print action
+}
+
 const emit = defineEmits(["close", "submit", "confirm"]);
 
 // Methods for handling events
-const closeModal = () => emit("close");
 const handleSubmit = () => emit("submit", modalData);
 const handleConfirm = () => emit("confirm", modalData);
 
@@ -595,6 +581,29 @@ const resetForm = () => {
   formData.value.totalHours = 0;
 };
 
+const buttonActions = [
+  {
+    type: 'close',
+    icon: 'close',
+    color: 'cancel',
+    label: tBy({ en: 'Close', km: 'បិទ' }),
+    click: closeModal,
+  },
+  {
+    type: 'print',
+    icon: 'print',
+    color: 'print',
+    label: tBy({ en: 'Print', km: 'បោះពុម្ព' }),
+    click: customAction,
+  },
+  {
+    type: 'save',
+    icon: 'save',
+    color: 'save',
+    label: tBy({ en: 'Save', km: 'រក្សាទុក' }),
+    click: submitForm,
+  },
+]
 
 // Fetch Data from API on Load
 const fetchTeachings = async () => {
@@ -873,13 +882,6 @@ definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
   color: #4b5563;
 }
 
-.form-input {
-  width: 100%;
-  border-radius:10px
-  input{
-    padding:4px
-  }
-}
 
 .card-footer {
   padding: 1.25rem 1.5rem;

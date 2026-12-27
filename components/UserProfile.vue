@@ -6,12 +6,7 @@
       :aria-expanded="dropdownOpen"
       @click="toggleDropdown"
     >
-      <RAvatar
-        :src="user?.ImagePath"
-        :gender="user?.Gender"
-        :active="user?.IsActive"
-        size="xs"
-      />
+      <RAvatar :src="user?.ImagePath" size="xs" />
     </button>
 
     <Transition name="profile-pop">
@@ -180,7 +175,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .user-profile-wrap {
   position: relative;
   display: inline-flex;

@@ -14,12 +14,6 @@
         <h2 class="login-title">{{ $t('login') }}</h2>
         <p class="login-subtitle">NokorTech LMS</p>
       </div>
-
-      <p v-if="errorMessage" class="login-alert" role="alert">
-        <i class="ri-error-warning-line" />
-        <span>{{ errorMessage }}</span>
-      </p>
-
       <form @submit.prevent="handleLogin" class="login-form" novalidate>
         <!-- Username Input -->
         <div class="field-group">
@@ -252,20 +246,6 @@ const handleLogin = async () => {
 .login-subtitle {
   margin: 0;
   font-size: 0.85rem;
-}
-
-.login-alert {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  margin-bottom: 16px;
-  border-radius: 8px;
-  background: rgba(255, 77, 77, 0.12);
-  border: 1px solid rgba(255, 77, 77, 0.35);
-  color: #ff4d4d;
-  font-size: 0.875rem;
-  text-align: left;
 }
 
 .login-form {

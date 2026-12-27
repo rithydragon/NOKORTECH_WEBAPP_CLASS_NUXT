@@ -55,16 +55,6 @@
           {{ tBy({ en: course.Title, km: course.EnglishTitle }) }}
         </option>
       </select>
-
-      <RBtn
-        icon="i-lucide-x"
-        color="neutral"
-        variant="ghost"
-        :disabled="!activeFilters"
-        @click="resetFilters"
-      >
-        {{ $t('reset') }}
-      </RBtn>
     </section>
 
     <!-- Table -->
@@ -108,20 +98,24 @@
                 </td>
                 <td>{{ item.SemesterName }}</td>
                 <td>
-                  <div class="flex justify-end gap-1">
-                    <RBtn
-                      icon="i-lucide-pencil"
-                      color="neutral"
-                      variant="ghost"
-                      size="sm"
+                  <div class="flex gap-2">
+                    <UButton
                       @click="openForm(item)"
-                    />
-                    <RBtn
-                      icon="i-lucide-trash-2"
-                      color="error"
+                      icon="i-ri-edit-line"
+                      color="gray"
                       variant="ghost"
-                      size="sm"
+                      size="xs"
+                      :ui="{ rounded: 'rounded-full' }"
+                      aria-label="Edit"
+                    />
+                    <UButton
                       @click="askDelete(item)"
+                      icon="i-ri-delete-bin-line"
+                      color="red"
+                      variant="ghost"
+                      size="xs"
+                      :ui="{ rounded: 'rounded-full' }"
+                      aria-label="Delete"
                     />
                   </div>
                 </td>
@@ -131,7 +125,7 @@
             <tr v-else>
               <td :colspan="columns.length + 1">
                 <div class="empty-state">
-                  <RIcon name="i-lucide-database" class="size-8" />
+                  <UIcon name="i-lucide-database" class="size-8" />
                   <span>{{ $t('no_data') }}</span>
                 </div>
               </td>
@@ -207,29 +201,6 @@
         </div>
       </template>
     </RModal>
-
-    <!-- Delete confirm -->
-    <RModal
-      v-model="deleteOpen"
-      :title="$t('delete')"
-      :description="confirmMessage"
-    >
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <RBtn color="neutral" variant="outline" @click="deleteOpen = false">
-            {{ $t('cancel') }}
-          </RBtn>
-          <RBtn
-            color="error"
-            icon="i-lucide-trash-2"
-            :loading="isSaving"
-            @click="confirmDelete"
-          >
-            {{ $t('delete') }}
-          </RBtn>
-        </div>
-      </template>
-    </RModal>
   </RContent>
 </RPageWrapper>
 <StudentScoreEntryModal v-model="openScoreEntry" />
@@ -244,7 +215,7 @@ definePageMeta({
   middleware: 'auth',
   pageTitle: 'RITHTHY',
 })
-
+const confirm = useConfirmStore();
 const { t } = useI18n()
 const toast = useToast()
 
@@ -333,8 +304,8 @@ const resetFilters = () => {
 
 watch(filters, teachingData)
 
-onMounted(() =>
-  Promise.all([
+onMounted( async () =>
+  await Promise.all([
     teachingData(),
     fetchList('/api/course/list', courseList, { method: 'POST' }),
     fetchList('/api/room/list', roomList),
@@ -399,9 +370,26 @@ async function saveForm() {
 const deleteOpen = ref(false)
 const deleteTarget = ref(null)
 
-function askDelete(item) {
-  deleteTarget.value = item
-  deleteOpen.value = true
+function askDelete(data) {
+  console.log("Data to delete ----> ", data)
+  confirm.show({
+    type: 'warning',
+    title: t('do_you_want_to_delete_', { value: tBy({en:data.CourseTitle,km:data.CourseTitle }) || '...' }),
+    description: t('this_action_cannot_be_undone'), // Optional description
+    confirmText: t('delete'), // Optional button text
+    onConfirm: async () => {
+      try {
+          const { data, error } = await mutate(
+          '/api/teaching/delete',
+          { Id: deleteTarget.value.Id },
+          t('deleted'),
+        )
+        if(error.value) throw error.value
+      } catch (err) {
+        toast.add({color:'red', title:err?.Message || 'Delete error:'})
+      }
+    }
+  });
 }
 
 async function confirmDelete() {

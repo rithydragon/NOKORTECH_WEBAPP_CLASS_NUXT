@@ -1,571 +1,105 @@
-<template>
-  <UModal v-model="isOpen" :ui="ui">
-      <div
-        class="modal-content"
-        :class="[sizeClass, {'is-visible': modelValue}]"
-        :style="{ maxWidth: maxWidth, maxHeight: maxHeight }"
-        role="dialog"
-        aria-modal="true"
-        :aria-labelledby="modalTitleId"
-      >
-        <!-- Header -->
-        <div class="modal-header">
-          <h3 :id="modalTitleId" class="modal-title">{{ modalTitle }}</h3>
-          <button 
-            @click="handleClose"
-            class="modal-close-btn"
-            aria-label="Close modal"
-          >
-            <i class="ri-close-line"></i>
-          </button>
-        </div>
+<script setup>
+const SIZES = { sm: '24rem', md: '28rem', lg: '32rem', xl: '36rem', full: '100%' }
 
-        <!-- Body -->
-        <div class="modal-body">
-          <slot></slot>
-        </div>
-      </div>
-    <div v-if="$slots.footer && !hideFooter" class="modal-footer">
-      <slot name="footer" />
-    </div>
+const isOpen = defineModel({ type: Boolean })
+
+const props = defineProps({
+  title: { type: String, default: 'Modal Title' },
+  size: { type: String, default: 'md', validator: v => ['sm', 'md', 'lg', 'xl', 'full'].includes(v) },
+  maxWidth: { type: String, default: null }, // overrides `size`
+  maxHeight: { type: String, default: '90dvh' },
+  hideFooter: Boolean,
+  preventClose: Boolean,
+  closeOnOverlayClick: { type: Boolean, default: true },
+  closeOnEsc: { type: Boolean, default: true },
+  beforeClose: { type: Function, default: null } // may be async; return false to cancel
+})
+
+const emit = defineEmits(['close', 'cancel', 'confirm', 'action'])
+
+const titleId = useId()
+let closing = false
+
+async function close() {
+  if (props.preventClose || closing) return
+  closing = true
+  try {
+    if (await props.beforeClose?.() === false) return
+    isOpen.value = false
+    emit('close')
+  } finally {
+    closing = false
+  }
+}
+
+function emitAndClose(event, ...args) {
+  if (props.preventClose) return
+  emit(event, ...args)
+  return close()
+}
+
+const confirm = () => emitAndClose('confirm')
+const cancel = () => emitAndClose('cancel')
+const action = payload => emitAndClose('action', payload)
+
+// UModal only requests a close here for overlay clicks: Esc is intercepted below.
+const onOverlayClose = () => props.closeOnOverlayClick && close()
+
+function onEsc(event) {
+  const handledByChild = event.defaultPrevented
+  event.preventDefault()
+  event.stopPropagation() // keep Headless UI from treating it as a dismiss
+  if (!handledByChild && props.closeOnEsc) close()
+}
+
+const modalUi = {
+  overlay: { background: 'bg-black/50 dark:bg-black/50' },
+  container: 'flex min-h-full items-center justify-center text-center',
+  padding: 'p-4',
+  margin: '',
+  width: 'w-full sm:max-w-[var(--rm-max-w)]',
+  background: 'bg-[var(--bg-wrapper)] dark:bg-[var(--bg-wrapper)]',
+  shadow: 'shadow-2xl'
+}
+
+const cardUi = {
+  base: 'flex flex-col max-h-[var(--rm-max-h)] outline-none',
+  background: 'bg-transparent dark:bg-transparent',
+  // divide: 'divide-y divide-[var(--nokor-w-b-3)] dark:divide-[var(--nokor-w-b-3)]',
+  ring: 'ring-0',
+  shadow: 'shadow-none',
+  header: { base: 'flex items-center justify-between gap-4', padding: 'px-6 py-4 sm:px-6' },
+  body: { base: 'flex-1 min-h-0 overflow-y-auto', padding: 'p-6 sm:p-6' },
+  footer: { base: 'flex flex-col sm:flex-row sm:justify-end gap-2 sm:gap-3', padding: 'px-6 py-4 sm:px-6' }
+}
+</script>
+
+<template>
+  <UModal
+    :model-value="isOpen"
+    :ui="modalUi"
+    :style="{ '--rm-max-w': maxWidth || SIZES[size], '--rm-max-h': maxHeight }"
+    :aria-labelledby="titleId"
+    @update:model-value="onOverlayClose"
+  >
+    <!-- tabindex keeps focus (and Esc) inside the card after clicking non-focusable content -->
+    <UCard :ui="cardUi" tabindex="-1" @keydown.esc="onEsc">
+      <template #header>
+        <h3 :id="titleId" class="text-lg font-semibold">{{ title || '' }}</h3>
+        <UButton
+          color="gray"
+          variant="ghost"
+          icon="i-ri-close-line"
+          :ui="{ rounded: 'rounded-full' }"
+          :disabled="preventClose"
+          aria-label="Close modal"
+          @click="close"
+        />
+      </template>
+      <slot />
+      <template #footer v-if="$slots.footer && !hideFooter">
+        <div class="w-full flex flex-row gap-2 justify-end"><slot name="footer" :close="close" :confirm="confirm" :cancel="cancel" :action="action" /></div>
+      </template>
+    </UCard>
   </UModal>
 </template>
-
-<script setup>
-import { computed, defineProps, defineEmits, ref, onMounted, onUnmounted } from 'vue'
-const isOpen = defineModel()
-const props = defineProps({
-  modelValue: Boolean,
-  modalTitle: {
-    type: String,
-    default: 'Modal Title'
-  },
-  actionButtons: {
-    type: Array,
-    default: () => []
-  },
-  size: {
-    type: String,
-    default: 'md',
-    validator: (value) => ['sm', 'md', 'lg', 'xl', 'full'].includes(value)
-  },
-  maxWidth: {
-    type: String,
-    default: '90vw'
-  },
-  maxHeight: {
-    type: String,
-    default: '90vh'
-  },
-  hideFooter: Boolean,
-  closeOnOverlayClick: {
-    type: Boolean,
-    default: true
-  },
-  animationDuration: {
-    type: Number,
-    default: 300
-  }
-  ,  preventClose: {
-    type: Boolean,
-    default: false
-  },
-  closeOnOverlayClick: {
-    type: Boolean,
-    default: true
-  },
-  closeOnEsc: {
-    type: Boolean,
-    default: true
-  },
-  beforeClose: {
-    type: Function,
-    default: null
-  }
-})
-
-const emit = defineEmits([
-  'update:modelValue',
-  'close',
-  'cancel',
-  'confirm',
-  'action',
-  'open'
-])
-
-// const handleOverlayClick = () => {
-//   if (!props.closeOnOverlayClick || props.preventClose) return
-//   attemptClose()
-// }
-
-const handleCloseClick = () => {
-  if (props.preventClose) return
-  attemptClose()
-}
-
-const handleConfirm = () => {
-  if (props.preventClose) return
-  emit('confirm')
-  attemptClose()
-}
-const handleAction = (action) => {
-  if (props.preventClose) return
-  emit('action', action)
-  attemptClose()
-}
-const handleOpen = () => {
-  emit('open', true)
-  document.body.style.overflow = 'hidden'
-}
-
-const handleCancel = () => {
-  if (props.preventClose) return
-  emit('cancel')
-  attemptClose()
-}
-
-const attemptClose = () => {
-  if (props.beforeClose) {
-    const shouldClose = props.beforeClose()
-    if (shouldClose !== false) {
-      doClose()
-    }
-  } else {
-    doClose()
-  }
-}
-
-const ui = computed(() => {
-  root:'rmodal-root'
-})
-const closeModal = () => {
-  isOpen.value = false
-  emit('update:modelValue', false)
-  emit('close')
-}
-const handleClose = () => {
-  closeModal()
-  if (props.preventClose) return
-}
-
-const doClose = () => {
-  emit('update:modelValue', false)
-  emit('close')
-}
-
-// Handle ESC key
-const handleKeydown = (e) => {
-  if (props.modelValue && props.closeOnEsc && !props.preventClose && e.key === 'Escape') {
-    emit('update:modelValue', false)
-    attemptClose()
-  }
-}
-
-const modalTitleId = ref(`modal-title-${Math.random().toString(36).substring(2, 9)}`)
-const sizeClass = computed(() => `is-${props.size}`)
-
-// Handle ESC key press
-// const handleKeydown = (e) => {
-//   if (props.modelValue && props.closeOnEsc && e.key === 'Escape') {
-//     emit('update:modelValue', false)
-//   }
-// }
-
-onMounted(() => {
-  document.addEventListener('keydown', handleKeydown)
-  if (props.modelValue) {
-    document.body.style.overflow = 'hidden'
-  }
-})
-
-onUnmounted(() => {
-  document.removeEventListener('keydown', handleKeydown)
-  document.body.style.overflow = ''
-})
-
-watch(() => props.modelValue, (newVal) => {
-  document.body.style.overflow = newVal ? 'hidden' : ''
-})
-</script>
-
-<style lang="scss">
-@use "sass:math";
-
-// Variables
-$modal-z-index: 1000;
-$modal-overlay-z-index: $modal-z-index + 1;
-$modal-content-z-index: $modal-z-index + 2;
-$modal-animation-duration: 300ms;
-$modal-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275);
-
-// Button Variables
-$btn-primary: #3b82f6;
-$btn-danger: #ef4444;
-$btn-success: #10b981;
-$btn-warning: #f59e0b;
-$btn-secondary: #6b7280;
-// Animation variables
-$modal-z-index: 999 !default;
-$modal-overlay-z-index: $modal-z-index + 1 !default;
-$modal-content-z-index: $modal-z-index + 2 !default;
-$modal-animation-duration: 300ms !default;
-$modal-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275) !default;
-
-.rmodal-root{
-  background: var(--bg-wrapper);
-}
-// Base styles
-.modal {
-  &-container {
-    position: fixed;
-    inset: 0;
-    z-index: 50 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    &-close-btn {
-    &[disabled] {
-      opacity: 0.5;
-      cursor: not-allowed;
-      
-      &:hover {
-        background-color: transparent !important;
-      }
-    }
-  }
-  }
-
-  &-overlay {
-    position: absolute;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    opacity: 0;
-    transition: opacity $modal-animation-duration ease-out;
-    will-change: opacity;
-    z-index: $modal-overlay-z-index;
-
-    &.is-visible {
-      opacity: 1;
-    }
-  }
-
-  &-content {
-    position: relative;
-    background-color: var(--bg-wrapper);
-    border-radius: 0.5rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    display: flex;
-    flex-direction: column;
-    max-height: 90vh;
-    transform: translateY(20px) scale(0.95);
-    opacity: 0;
-    transition: all $modal-animation-duration $modal-timing-function;
-    will-change: transform, opacity;
-    z-index: 5000;
-    width: 100%;
-    margin: 0 auto;
-
-    &.is-visible {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    // Size variants
-    &.is-sm { max-width: 24rem; }
-    &.is-md { max-width: 28rem; }
-    &.is-lg { max-width: 32rem; }
-    &.is-xl { max-width: 36rem; }
-    &.is-full { max-width: 100%; }
-  }
-
-  &-header {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--nokor-w-b-3);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  &-title {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
-    margin: 0;
-  }
-
-  &-close-btn {
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    color: #6b7280;
-    transition: all 0.2s ease;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-
-    &:hover {
-      background-color: #f3f4f6;
-      color: #1f2937;
-    }
-
-    i {
-      font-size: 1.25rem;
-    }
-  }
-
-  &-body {
-    padding: 1.5rem;
-    overflow-y: auto;
-    flex: 1;
-
-    // Custom scrollbar
-    &::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 10px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: #c1c1c1;
-      border-radius: 10px;
-      transition: background 0.3s;
-
-      &:hover {
-        background: #a8a8a8;
-      }
-    }
-  }
-
-  // &-footer {
-  //   padding: 1rem 1.5rem;
-  //   border-top: 1px solid #e5e7eb;
-  //   display: flex;
-  //   justify-content: flex-end;
-  //   gap: 0.75rem;
-  //   position: sticky;
-  //   bottom: 0;
-  //   z-index: 10;
-  // }
-  &-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    padding: 1rem 1.5rem;
-    border-top: 1px solid var(--nokor-w-b-3);
-    
-    // Responsive buttons on small screens
-    @media (max-width: 640px) {
-      flex-direction: column;
-      gap: 0.5rem;
-      
-      .modal-btn {
-        width: 100%;
-      }
-    }
-  }
- 
-  &-btn {
-    position: relative;
-    padding: 0.5rem 1.25rem;
-    border-radius: 0.375rem;
-    font-weight: 500;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    transition: all 150ms ease;
-    border: none;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transform: translateY(0);
-
-    &:not(.is-disabled):hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    &:not(.is-disabled):active {
-      transform: translateY(1px);
-    }
-
-    &.is-disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    // Disabled state
-    &[disabled] {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none !important;
-      box-shadow: none !important;
-    }
-
-    // Button variants
-    &.is-primary {
-      background-color: $btn-primary;
-      color: white;
-      
-      &:not([disabled]):hover {
-        background-color: var(--nokor-w-b-5);
-        transform: translateY(-1px);
-      }
-    }
-    
-    &.is-danger {
-      background-color: $btn-danger;
-      color: white;
-      
-      &:not([disabled]):hover {
-        background-color: var(--nokor-w-b-3);
-      }
-    }
-    
-    &.is-success {
-      background-color: $btn-success;
-      color: white;
-      
-      &:not([disabled]):hover {
-        background-color: var(--nokor-w-b-3);
-      }
-    }
-    
-    &.is-warning {
-      background-color: $btn-warning;
-      color: white;
-      
-      &:not([disabled]):hover {
-        background-color: var(--nokor-w-b-3);
-      }
-    }
-    
-    &.is-secondary {
-      background-color: $btn-secondary;
-      color: white;
-      
-      &:not([disabled]):hover {
-        background-color: var(--nokor-w-b-3);
-      }
-    }
-    
-    &.is-cancel {
-      background-color: #f3f4f6;
-      color: #4b5563;
-      
-      &:not([disabled]):hover {
-        background-color: #e5e7eb;
-      }
-    }
-
-    // Loading state
-    &.is-loading {
-      color: transparent !important;
-      pointer-events: none;
-      
-      &::after {
-        content: "";
-        position: absolute;
-        width: 1rem;
-        height: 1rem;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: white;
-        animation: spin 1s linear infinite;
-      }
-    }
-  }
-  
-}
-
-// Transition animations
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity $modal-animation-duration ease;
-}
-
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
-</style>
-<!-- 
-Basic Close Prevention:
-<RModal
-  v-model="showModal"
-  modal-title="Important Action"
-  :prevent-close="true"
->
-  <p>You must complete this action before closing</p>
-  <template #footer>
-    <button @click="completeAction" class="modal-btn is-primary">
-      Complete Action
-    </button>
-  </template>
-</RModal>
-
-Custom Before-Close Check:
-<RModal
-  v-model="showModal"
-  modal-title="Unsaved Changes"
-  :before-close="checkForUnsavedChanges"
->
-</RModal>
-
-<script setup>
-const checkForUnsavedChanges = () => {
-  if (hasUnsavedChanges.value) {
-    return confirm('You have unsaved changes. Really close?')
-  }
-  return true
-}
-</script>
-
-Conditional Close Prevention:
-<RModal
-  v-model="showModal"
-  modal-title="Form Submission"
-  :prevent-close="formIsDirty"
-  @close="handleCloseAttempt"
->
-</RModal> -->
-<!-- 
-<template>
-  <button @click="showModal = true">Open Modal</button>
-  
-  <RModal
-    v-model="showModal"
-    modal-title="Student Details"
-    size="lg"
-    :action-buttons="[
-      { label: 'Cancel', event: 'close', class: 'bg-gray-100 hover:bg-gray-200' },
-      { label: 'Save', event: 'save', class: 'bg-blue-500 text-white hover:bg-blue-600' }
-    ]"
-    @close="showModal = false"
-    @save="handleSave"
-  >
-    <div class="p-4">
-      <p>Modal content goes here</p>
-    </div>
-  </RModal>
-</template>
-
-<script setup>
-import { ref } from 'vue'
-const showModal = ref(false)
-
-const handleSave = () => {
-  console.log('Data saved')
-  showModal.value = false
-}
-</script> -->

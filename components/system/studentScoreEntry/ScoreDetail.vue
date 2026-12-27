@@ -1,5 +1,5 @@
 <template>
-  <RModal v-model="isModalOpen" max-width="70vw" max-height="60vh" :prevent-close="true">
+  <RModal v-model="isModalOpen" max-width="70vw" max-height="60vh">
     <div class="w-full">
       <!-- Student Info -->
       <div class="flex items-center gap-3 mb-4">

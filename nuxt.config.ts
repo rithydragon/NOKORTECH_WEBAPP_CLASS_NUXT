@@ -1,5 +1,5 @@
 import { version } from 'vue'
-import getComponentPaths from './utils/getComponentPaths'
+import getComponentPaths from './utils/getComponentPaths1'
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
@@ -23,7 +23,7 @@ export default defineNuxtConfig({
     assetsInclude: ['**/*.woff', '**/*.woff2', '**/*.ttf']
   },
 
-  plugins: ['~/plugins/plugin.js'],
+  plugins: ['~/plugins/plugin.ts'],
 
   css: [
     '~/assets/styles/main.scss',

@@ -1,466 +1,164 @@
-<template>
-  <USlideover
-    v-model:open="isOpen"
-    :side="resolvedSide"
-    :ui="mergedUI"
-    :transition="transition"
-    :overlay="overlay"
-    :modal="modal"
-    :dismissible="!props.noClose"
-    :close="false"
-    :content="{ style: contentStyle }"
-  >
-    <!-- Optional trigger (USlideover's default slot) -->
-    <template v-if="$slots.trigger" #default>
-      <slot name="trigger" :open="isOpen" />
-    </template>
-
-    <!-- ── Header ── -->
-    <template #header>
-      <div class="r-slider-header flex items-center justify-between w-full">
-        <div v-if="$slots.header" class="rs-header__custom">
-          <slot name="header" />
-        </div>
-        <slot v-else name="header"
-          :close="closed"
-          :fullscreen="isFullscreen"
-          :toggle-fullscreen="toggleFullscreen"
-        >
-          <div v-if="dirty" class="rs__dirty-bar" aria-hidden="true" />
-          <div class="rs-header">
-            <div class="rs-header__left">
-              <RIcon v-if="icon" :name="[icon, 'rs-header__icon']" />
-              <div>
-                <h3 v-if="title" class="rs-header__title">{{ title }}</h3>
-                <p v-if="description" class="rs-header__desc">{{ description }}</p>
-              </div>
-            </div>
-
-            <div class="rs__head-end">
-              <span v-if="dirty" class="rs__unsaved-badge" title="You have unsaved changes">
-                <i class="ri-edit-circle-line" aria-hidden="true" />
-                Unsaved
-              </span>
-
-              <button
-                v-if="expandable"
-                type="button"
-                class="rs-header__btn"
-                :aria-label="isFullscreen ? 'Exit full screen' : 'Full screen'"
-                @click="toggleFullscreen"
-              >
-                <i :class="isFullscreen ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'" />
-              </button>
-
-              <button
-                type="button"
-                class="rs-header__btn"
-                aria-label="Close"
-                :disabled="preventClose"
-                @click="closed"
-              >
-                <i :class="closeIcon || 'ri-close-line'" />
-              </button>
-            </div>
-          </div>
-        </slot>
-      </div>
-    </template>
-
-    <!-- ── Body (default slot) ── -->
-    <template #body>
-      <div ref="bodyEl" class="rs-body" :class="{ 'is-scroll': hasScroll, 'is-scrolling': isScrolling }">
-        <slot :close="closed" :fullscreen="isFullscreen" />
-      </div>
-    </template>
-
-    <!-- ── Footer (only when provided) ── -->
-    <template v-if="$slots.footer" #footer>
-      <div class="rs-footer">
-        <slot name="footer" :close="closed" />
-      </div>
-    </template>
-  </USlideover>
-</template>
-
 <script setup>
-import { computed, watch } from 'vue'
-import {
-  useScroll,
-  useResizeObserver,
-  useMutationObserver
-} from '@vueuse/core'
-const screen = useScreenStore()
+import { useScroll } from '@vueuse/core'
 
-/* ── models ── */
-const isOpen = defineModel()
-// v-model:fullscreen (controlled) or plain :fullscreen / expandable toggle (uncontrolled)
-const isFullscreen = defineModel('fullscreen', { default: false })
+defineOptions({ inheritAttrs: false })
+
+const isOpen = defineModel({ type: Boolean })
+const isFullscreen = defineModel('fullscreen', { type: Boolean, default: false })
 
 const props = defineProps({
-  title:        { type: String,  default: undefined },
-  description:  { type: String,  default: undefined },
-  icon:         { type: String,  default: undefined },
-  closeIcon:    { type: String,  default: undefined },
-  side:         { type: String,  default: 'right' },  // left | right | top | bottom (bottom on mobile)
-  width:        { type: Number,  default: undefined }, // px, left/right only (default 420)
-  maxWidth:     { type: Number,  default: 900 },       // px, left/right only
-  transition:   { type: Boolean, default: true },
-  overlay:      { type: Boolean, default: true },
-  modal:        { type: Boolean, default: true },
-  noClose:      { type: Boolean, default: false },      // overlay click / Esc
-  preventClose: { type: Boolean, default: false },     // blocks overlay, Esc AND the X button
-  expandable:   { type: Boolean, default: false },     // adds a full-screen toggle to the header
-  dirty:        { type: Boolean, default: false },     // blocks overlay/Esc close; X still works
-  ui:           { type: Object,  default: () => ({}) },
+  title: { type: String, default: undefined },
+  description: { type: String, default: undefined },
+  icon: { type: String, default: undefined },
+  closeIcon: { type: String, default: 'ri-close-line' },
+  side: { type: String, default: 'right' }, // left | right | top | bottom (always bottom on mobile)
+  width: { type: Number, default: 420 }, // px, left/right only
+  maxWidth: { type: Number, default: 900 }, // px, left/right only
+  transition: { type: Boolean, default: true },
+  overlay: { type: Boolean, default: true },
+  noClose: Boolean, // blocks overlay + Esc
+  preventClose: Boolean, // blocks overlay, Esc and the X button
+  dirty: Boolean, // blocks overlay + Esc, X still works
+  expandable: Boolean,
+  ui: { type: Object, default: () => ({}) } // extra classes: overlay, content, header, body, footer
 })
 
 const emit = defineEmits(['closed'])
 
-/* ── derived ── */
-const resolvedSide = computed(() => (screen.isMobile ? 'bottom' : props.side || 'right'))
-const isHorizontal = computed(() => resolvedSide.value === 'left' || resolvedSide.value === 'right')
-// NOTE: v4 USlideover has no `prevent-close` prop (v2 leftover) — it maps onto `dismissible`.
-const dismissible = computed(() => props.noClose)
-// const dismissible = computed(() => !props.dirty && !props.preventClose && props.noClose)
+const screen = useScreenStore()
+const side = computed(() => (screen.isMobile ? 'bottom' : props.side))
+const canDismiss = computed(() => !props.noClose && !props.preventClose && !props.dirty)
+
+const slideoverUi = computed(() => {
+  const full = isFullscreen.value
+  const rounded = { top: 'rounded-b-[var(--r-xl)]', bottom: 'rounded-t-[var(--r-xl)]' }[side.value]
+
+  return {
+    strategy: 'override', // replace the Nuxt UI classes instead of merging with them
+    wrapper: 'fixed inset-0 flex z-[1000]',
+    overlay: {
+      background: [
+        'bg-[color:color-mix(in_srgb,var(--c-bg)_60%,transparent)] [backdrop-filter:var(--glass-blur-sm)]',
+        props.ui.overlay
+      ].filter(Boolean).join(' ')
+    },
+    base: [
+      'relative flex flex-col overflow-hidden transition-all focus:outline-none',
+      side.value === 'top' && 'self-start',
+      props.ui.content
+    ].filter(Boolean).join(' '),
+    width: full ? 'w-full' : 'w-[var(--rs-w)] max-w-[min(var(--rs-max-w),100%)]',
+    height: full ? 'h-[100dvh]' : 'h-auto max-h-[92dvh]',
+    background: 'bg-[var(--bg-content,var(--bg-surface))] [backdrop-filter:var(--glass-blur)] text-[color:var(--c-text)]',
+    rounded: full ? '' : rounded ?? '',
+    shadow: '',
+    // fade instead of the default slide
+    translate: { base: 'opacity-100', left: 'opacity-0', right: 'opacity-0', top: 'opacity-0', bottom: 'opacity-0' },
+    transition: { enter: 'ease-out duration-500', leave: 'ease-in duration-300' }
+  }
+})
 
 const bodyEl = ref(null)
-const hasScroll = ref(false)
-
-const checkScroll = () => {
-  const el = bodyEl.value
-  hasScroll.value = !!el && el.scrollHeight > el.clientHeight + 1
-}
 const { isScrolling } = useScroll(bodyEl, { idle: 700 })
 
-useResizeObserver(bodyEl, checkScroll)                                    // panel resize, fullscreen toggle
-useMutationObserver(bodyEl, checkScroll, { childList: true, subtree: true }) // content added or removed
+const toggleFullscreen = () => (isFullscreen.value = !isFullscreen.value)
 
-// CSS vars go on the content element itself — the panel is teleported to <body>, so a var
-// set on this component's root (v-bind() in CSS) can't be relied on to reach it.
-const contentStyle = computed(() => ({
-  '--rs-w': props.width ? `${props.width}px` : undefined,
-  '--rs-max-w': `${props.maxWidth}px`,
-}))
-
-// Hook classes per slot; caller's `ui` is appended per slot (strings/arrays only).
-// Previously `overlay: { ...userOverlay }` always replaced 'rs-overlay' with `{}` → overlay style lost.
-function mergeSlots(base, user = {}) {
-  return Object.fromEntries(
-    [...new Set([...Object.keys(base), ...Object.keys(user || {})])].map((k) => [
-      k,
-      [base[k], user?.[k]].flat().filter((v) => typeof v === 'string' && v).join(' '),
-    ]),
-  )
+function close() {
+  if (!props.preventClose) isOpen.value = false
 }
 
-const mergedUI = computed(() => mergeSlots({
-  overlay: ['rs-overlay', props.transition && 'rs-overlay--fade'],
-  content: [
-    'rs-content divide-y-0',
-    isHorizontal.value ? 'rs-content--h' : 'rs-content--v',
-    `rs-content--${resolvedSide.value}`,
-    isFullscreen.value && 'rs-content--fullscreen',
-    props.transition && 'rs-content--fade',
-  ],
-  header: 'rs-ui-header',
-  body:   'rs-ui-body',
-  footer: 'rs-ui-footer',
-}, props.ui))
+// fires for every close path, including a parent v-model change
+watch(isOpen, (open, was) => was && !open && emit('closed'))
 
-/* ── actions ── */
-function toggleFullscreen() {
-  isFullscreen.value = !isFullscreen.value
-}
-
-function closed() {
-  if (props.preventClose) return
-  isOpen.value = false
-}
-
-// `closed` now fires for every close path (X, overlay, Esc, parent v-model) — it used to
-// fire only from the X button.
-watch(isOpen, (open, was) => {
-  if (was && !open) emit('closed')
-})
+const btnClass = 'flex size-8 shrink-0 items-center justify-center rounded-full text-base text-[color:var(--c-muted)] transition-colors enabled:hover:bg-[color:color-mix(in_srgb,var(--c-accent)_10%,transparent)] enabled:hover:text-[color:var(--c-accent)] disabled:cursor-not-allowed disabled:opacity-40'
 </script>
 
-<!--
-  GLOBAL (non-scoped), namespaced .rs-*. USlideover portals to <body>, so scoped CSS can't
-  reach the panel. No !important: Tailwind 4 utilities live in @layer and unlayered SFC CSS
-  always wins over layered CSS.
-  Removed: ResizeObserver/MutationObserver scroll detection → plain `overflow-y: auto`.
--->
-<style lang="scss">
-.rs-overlay {
-  position: fixed !important;
-  z-index: 1000 !important;
-  background: color-mix(in srgb, var(--c-bg) 60%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur-sm);
-  backdrop-filter: var(--glass-blur-sm);
-}
+<template>
+  <span v-if="$slots.trigger" class="contents" @click="isOpen = true">
+    <slot name="trigger" :open="isOpen" />
+  </span>
 
-/* ── panel ── */
-.rs-content {
-  position: fixed !important;
-  z-index: 1001 !important;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 0 !important;
-  box-shadow: none; // removes the ring (the visible left line)
-  background: var(--bg-content, var(--bg-surface));
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  color: var(--c-text);
-  transition:
-    width var(--t-base) var(--ease-out),
-    max-width var(--t-base) var(--ease-out),
-    height var(--t-base) var(--ease-out),
-    border-radius var(--t-base) var(--ease-out);
+  <USlideover
+    v-bind="$attrs"
+    v-model="isOpen"
+    :side="side"
+    :ui="slideoverUi"
+    :transition="transition"
+    :overlay="overlay"
+    :prevent-close="!canDismiss"
+    :style="{ '--rs-w': `${width}px`, '--rs-max-w': `${maxWidth}px` }"
+  >
+    <header class="w-full shrink-0" :class="ui.header">
+      <slot name="header" :close="close" :fullscreen="isFullscreen" :toggle-fullscreen="toggleFullscreen">
+        <div v-if="dirty" class="h-[3px] bg-gradient-to-r from-[var(--c-accent)] to-[var(--c-accent-2)]" aria-hidden="true" />
 
-  // left / right
-  &--h {
-    width: var(--rs-w, 420px);
-    max-width: min(var(--rs-max-w, 900px), 100%);
-    height: 100dvh;
-  }
+        <div class="flex min-h-16 items-center justify-between gap-[var(--sp-3)] px-[15px] py-2.5">
+          <div class="flex min-w-0 flex-col items-start gap-0.5">
+            <span v-if="icon" class="shrink-0 text-xl text-[color:var(--c-accent)]">
+              <RIcon :name="[icon, 'rs-header__icon']" />
+            </span>
+            <h3 v-if="title" class="max-w-full truncate text-[0.95rem] font-semibold">{{ title }}</h3>
+            <p v-if="description" class="text-[0.78rem] text-[color:var(--sub-color,var(--c-muted))]">{{ description }}</p>
+          </div>
 
-  // top / bottom (and every phone): full-width sheet
-  &--v {
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 92dvh;
-  }
+          <div class="flex shrink-0 items-center gap-1.5">
+            <span
+              v-if="dirty"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[color:color-mix(in_srgb,var(--c-accent)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--c-accent)_10%,transparent)] px-2 py-[3px] text-[0.7rem] font-semibold text-[color:var(--c-accent)]"
+              title="You have unsaved changes"
+            >
+              <i class="ri-edit-circle-line" aria-hidden="true" /> Unsaved
+            </span>
 
-  &--bottom { border-radius: var(--r-xl) var(--r-xl) 0 0; }
-  &--top    { border-radius: 0 0 var(--r-xl) var(--r-xl); }
+            <button
+              v-if="expandable"
+              type="button"
+              :class="btnClass"
+              :aria-label="isFullscreen ? 'Exit full screen' : 'Full screen'"
+              @click="toggleFullscreen"
+            >
+              <i :class="isFullscreen ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'" />
+            </button>
 
-  // must stay last so it wins on equal specificity
-  &--fullscreen {
-    width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-  }
-}
-/* ── fade open / close ── */
-.rs-overlay--fade,
-.rs-content--fade {
-  &[data-state='open'] {
-    animation: rs-fade-in var(--rs-fade-ms, 520ms) var(--ease-out, ease-out) both;
-  }
-  &[data-state='closed'] {
-    animation: rs-fade-out calc(var(--rs-fade-ms, 420ms) * 0.75) ease-in both;
-  }
-}
+            <button type="button" :class="btnClass" :disabled="preventClose" aria-label="Close" @click="close">
+              <i :class="closeIcon" />
+            </button>
+          </div>
+        </div>
+      </slot>
+    </header>
 
-@keyframes rs-fade-in  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rs-fade-out { from { opacity: 1; } to { opacity: 0; } }
+    <div
+      ref="bodyEl"
+      class="rs-body min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-[15px] py-2"
+      :class="[ui.body, { 'is-scrolling': isScrolling }]"
+    >
+      <slot :close="close" :fullscreen="isFullscreen" />
+    </div>
 
-/* ── Nuxt UI slot wrappers ── */
-.rs-ui-header {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  width: 100%;
-  min-height: 0;
-  padding: 0;
-  justify-content: start;
-  border-bottom: 0;
-}
+    <footer
+      v-if="$slots.footer"
+      class="flex min-h-14 shrink-0 items-center justify-end gap-[var(--sp-2)] px-[15px] py-2"
+      :class="ui.footer"
+    >
+      <slot name="footer" :close="close" />
+    </footer>
+  </USlideover>
+</template>
 
-.rs-ui-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden; // .rs-body scrolls
-  border: 0;
-}
-
-.rs-ui-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-shrink: 0;
-  width: 100%;
-  padding: 0;
-  // border-top: 1px solid var(--c-border);
-}
-
-/* ── dirty bar + unsaved badge ── */
-.rs__dirty-bar {
-  flex-shrink: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--c-accent), var(--c-accent-2));
-}
-
-.rs__head-end {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.rs__unsaved-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--c-accent);
-  background: color-mix(in srgb, var(--c-accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c-accent) 25%, transparent);
-  border-radius: var(--r-full);
-
-  i { font-size: 0.8rem; }
-}
-
-// [data-slot="header"]{
-//   padding: 50px;
-// }
-
-/* ── header markup ── */
-.rs-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: 64px;
-  padding: 10px 15px !important;
-  font-family: var(--font-400);
-
-  &__container { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-  &__left      { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-  &__icon      { flex-shrink: 0; font-size: 20px; color: var(--c-accent); }
-  &__title     { margin: 0; font-size: .95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  &__desc      { margin: 0; font-size: .78rem; color: var(--sub-color, var(--c-muted)); }
-  // &__icon {
-  //   flex-shrink: 0;
-  //   font-size: 20px;
-  //   color: var(--c-accent);
-  //   filter: drop-shadow(var(--glow-text));
-  // }
-
-  // &__title {
-  //   margin: 0;
-  //   font-size: 0.95rem;
-  //   font-weight: 600;
-  //   line-height: 1.3;
-  //   color: var(--c-text);
-  // }
-
-  // &__desc {
-  //   margin: 2px 0 0;
-  //   font-size: 0.78rem;
-  //   line-height: 1.4;
-  //   color: var(--c-muted);
-  // }
-
-  // close + expand buttons
-  &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    font-size: 1rem;
-    color: var(--c-muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--r-full);
-    cursor: pointer;
-    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-
-    // was `--c-hover` (a dark brown in light mode) + `--c-text` → unreadable hover
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--c-accent) 10%, transparent);
-      color: var(--c-accent);
-    }
-
-    &:disabled { opacity: 0.4; cursor: not-allowed; }
-  }
-
-  &__custom{
-    display: flex;
-    justify-content: space-between;
-    padding: 15px 15px;
-    width: 100%;
-
-    &__container{
-      display: flex;
-      flex-direction: column;
-      align-items: start;
-      gap:2px;
-    }
-
-    &__left{
-      display: flex;
-      flex-direction: column;
-      align-items: start;
-      gap:2px;
-    }
-
-    &__desc{
-      color: var(--sub-color);
-    }
-  }
-}
-
-/* ── body ── */
+<style lang="scss" scoped>
+/* scrollbar thumb shows only while scrolling or hovering */
 .rs-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 8px 15px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-gutter: stable; // no layout jump when the scrollbar appears
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--color-w-b-3) transparent;
-  border-right: none;
-  &.is-scroll { padding-right: 10px; } // content sits flush against the scrollbar
-
-  @supports selector(::-webkit-scrollbar) {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-
-    &::-webkit-scrollbar { width: 5px; }
-    &::-webkit-scrollbar-track { background: transparent; }
-    &::-webkit-scrollbar-thumb {
-      background-color: transparent;
-      background-clip: content-box;
-      border: 1px solid transparent; // 6px pill
-      border-radius: 999px;
-      transition: background-color .3s ease;
-    }
-
-    // visible while scrolling or when grabbing the thumb, like macOS
-    &.is-scrolling::-webkit-scrollbar-thumb,
-    &::-webkit-scrollbar-thumb:hover {
-      background-color: color-mix(in srgb, var(--c-text) 35%, transparent);
-    }
 }
 
-/* ── footer ── */
-.rs-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--sp-2);
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 15px;
+@supports selector(::-webkit-scrollbar) {
+  .rs-body { scrollbar-width: auto; scrollbar-color: auto; }
+  .rs-body::-webkit-scrollbar { width: 5px; }
+  .rs-body::-webkit-scrollbar-thumb { border-radius: 999px; background: transparent; }
+  .rs-body.is-scrolling::-webkit-scrollbar-thumb,
+  .rs-body::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--c-text) 35%, transparent); }
 }
-
 </style>
