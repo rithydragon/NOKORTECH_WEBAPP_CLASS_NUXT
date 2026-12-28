@@ -77,6 +77,7 @@ export default defineNuxtConfig({
         name: 'English',
         language: 'en-US',
         file: 'en.json',
+        dir: 'ltr',
         flag: 'https://flagcdn.com/w320/gb.png'
       },
       {
@@ -84,12 +85,25 @@ export default defineNuxtConfig({
         name: 'Khmer',
         language: 'km-KH',
         file: 'km.json',
+        dir: 'ltr',
         flag: 'https://flagcdn.com/w320/kh.png'
       }
     ],
     defaultLocale: 'en',
     langDir: 'lang',
-    strategy: 'prefix_except_default'
+    strategy: 'prefix_except_default',
+    lazy: true,
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      redirectOn: 'root',
+      alwaysRedirect: false,
+      fallbackLocale: 'en'
+    },
+
+    compilation: {
+      strictMessage: false
+    }
   },
 
   nitro: {

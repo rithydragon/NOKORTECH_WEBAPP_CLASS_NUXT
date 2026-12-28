@@ -1,60 +1,50 @@
 <template>
-  <Popover ref="refPopover" class="relative" v-slot="{ open }">
-    ------------
+  <!-- one field layout, shared by the tabbed and plain forms -->
+  <DefineFields v-slot="{ list }">
+    <div v-for="(row, r) in toRows(list)" :key="r" :class="['grid gap-2', row.length > 1 && 'grid-cols-2']">
+      <RFormGroup v-for="field in row" :key="field.name" :label="field.label" :name="field.name"
+        :required="field.required" class="w-full">
+        <RInputForm v-model:state="state" :input="field" :ref="el => setRefInput(el, field.name)" />
+      </RFormGroup>
+    </div>
+  </DefineFields>
+
+  <Popover class="relative" v-slot="{ open }">
     <RTooltip :text="$t('filter')">
-      <PopoverButton class="r-btn-filter" @click="fnOpen(open)">
-        <i class="ri-equalizer-2-line"></i>
+      <PopoverButton class="r-btn-filter" :aria-label="$t('filter')">
+        <i class="ri-equalizer-2-line" aria-hidden="true" />
       </PopoverButton>
-      =================
     </RTooltip>
-    <PopoverPanel class="r-popover" :class="props.class" v-slot="{ close }">
+
+    <!-- mount / unmount hooks cover every way of opening and closing: click, keyboard, Esc, outside -->
+    <PopoverPanel v-slot="{ close }" class="r-popover" :class="props.class" @vue:mounted="onPanelOpen"
+      @vue:unmounted="onPanelClose">
       <div class="r-filter-header">
-        <h3 class="font-medium text-sm">{{ $t("filter") }}</h3>
-        <i class="ri-close-fill cursor-pointer" @click="fnClose(close)"></i>
+        <h3 class="font-medium text-sm">{{ $t('filter') }}</h3>
+        <button type="button" :aria-label="$t('close')" @click="onCancel(close)">
+          <i class="ri-close-fill" aria-hidden="true" />
+        </button>
       </div>
+
       <div class="r-filter-body">
         <slot>
-          <RForm ref="refForm" :state="state" class="space-y-3 grid items-center" :class="[width]">
-            <div v-if="isNotEmpty(tabs)">
-              <RTab :items="tabs.items" :ui="tabs.ui" :orientation="tabs.orientation" :defaultIndex="tabs.defaultIndex"
-                @onChange="(v) => (isNotEmpty(tabs.onChange) ? tabs.onChange(v) : '')" ref="refTabs">
-                <template #item="data">
-                  <div v-for="i in data.item.inputs">
-                    <RFormGroup v-if="typeof i === 'object' && !Array.isArray(i) && !i.hidden" :label="i.label"
-                      :name="i.name" class="w-full mb-2" :required="i.required">
-                      <RInputForm v-model:state="state" :input="i" :ref="(elm) => setRefInput(elm, i.name)" />
-                    </RFormGroup>
-
-                    <div class="flex gap-2" v-if="typeof i === 'object' && Array.isArray(i)">
-                      <RFormGroup v-for="j in i" v-if="!j?.hidden" :label="j.label" :name="j.name" class="w-full mb-2"
-                        :required="j.required">
-                        <RInputForm v-model:state="state" :input="j" :ref="(elm) => setRefInput(elm, j.name)" />
-                      </RFormGroup>
-                    </div>
-                  </div>
-                </template>
-              </RTab>
-            </div>
-
-            <div v-else v-for="i in inputs">
-              <RFormGroup v-if="typeof i === 'object' && !Array.isArray(i) && !i.hidden" :label="i.label"
-                :name="i.name" class="w-full" :required="i.required">
-                <RInputForm v-model:state="state" :input="i" :ref="(elm) => setRefInput(elm, i.name)" />
-              </RFormGroup>
-
-              <div class="grid grid-cols-2 gap-2" v-if="typeof i === 'object' && Array.isArray(i)">
-                <RFormGroup v-for="j in i" :label="j.label" :name="j.name"
-                  :class="['w-full', j?.hidden ? 'hidden' : '']" :required="j.required">
-                  <RInputForm v-model:state="state" :input="j" :ref="(elm) => setRefInput(elm, j.name)" />
-                </RFormGroup>
-              </div>
-            </div>
+          <RForm ref="refForm" :state="state" class="space-y-3 grid items-center" :class="width">
+            <RTab v-if="isNotEmpty(tabs?.items)" ref="refTabs" :items="tabs.items" :ui="tabs.ui"
+              :orientation="tabs.orientation" :defaultIndex="tabs.defaultIndex" @onChange="v => tabs.onChange?.(v)">
+              <template #item="{ item }">
+                <div class="space-y-2">
+                  <Fields :list="item.inputs" />
+                </div>
+              </template>
+            </RTab>
+            <Fields v-else :list="fields" />
           </RForm>
         </slot>
       </div>
+
       <div class="r-filter-footer">
         <RBtn type="cancel" :noIcon="true" :label="$t('close')" :isLabelBold="true" size="xs" variant="solid"
-          @click="fnClose(close)" />
+          @click="onCancel(close)" />
         <RBtn type="apply" :noIcon="true" :label="$t('apply')" :isLabelBold="true" size="xs" variant="solid"
           @click="onApply(close)" />
       </div>
@@ -63,461 +53,203 @@
 </template>
 
 <script setup>
-import { Popover, PopoverButton, PopoverPanel } from "@headlessui/vue";
-const rChipStore = useRChipDataStore();
-import cloneDeep from "lodash-es/cloneDeep";
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
+import { createReusableTemplate } from '@vueuse/core'
+import cloneDeep from 'lodash-es/cloneDeep'
 
-const state = defineModel({ default: () => reactive({}) });
-// const state = defineModel();
-const emit = defineEmits(["onClick", "onCancel", "onOpen"]);
+const [DefineFields, Fields] = createReusableTemplate()
+
+const state = defineModel({ default: () => reactive({}) })
+const emit = defineEmits(['onClick', 'onCancel', 'onOpen'])
 const props = defineProps({
-  color: { Type: String },
-  class: { Type: String },
-  stateKey: { Type: String },
-  width: {
-    type: String,
-    default: () => 'w-[350px]'
-  },
-  tabs: {
-    items: [
-      {
-        label: "Label 1",
-        inputs: [
-          {
-            type: "select",
-            name: "CurrencyCode",
-            label: "Currency",
-            required: true,
-            disabled: false, // disCurrency.value
-            api: {
-              url: "api/currency/list",
-              method: "Post",
-              filter: {
-                Status: [],
-                UserType: [],
-              },
-            },
-            pk: "Id",
-            isNotAllowRemoteSelect: false,
-            templateLeading: {},
-            templateOption: {},
-            template: (d) => {
-              return {
-                avatar: d.ImagePath,
-                subtitle: d.ShortName,
-                title: tBy({ en: d.EnglishName, km: d.Name }),
-              };
-            },
-            mapData: (v) => {
-              const list = [];
-              v.filter((v) => {
-                if (!v.IsBase) {
-                  list.push({
-                    ...{ ImagePath: getCurrencyFlag(v.ShortName) },
-                    ...v,
-                  });
-                }
-              });
-              v.data = list;
-            },
-            title: tBy({ en: "EnglishName", km: "Name" }),
-          },
-          {
-            type: "date",
-            name: "Date",
-            label: "Date",
-            value: undefined,
-            required: true,
-          },
-        ],
-      },
-      {
-        label: "Label 2",
-        inputs: [
-          [
-            {
-              type: "number",
-              name: "ExchangeRate",
-              label: "Exchange Rate",
-              disabled: false,
-              required: true,
-              onInput: (v) => "",
-              trailingIcon: "ri-money-dollar-circle-line",
-              placeholder: "0",
-              min: 0,
-            },
-            {
-              type: "textarea",
-              name: "Description",
-              label: "Description",
-              disabled: false,
-              required: false,
-            },
-          ],
-        ],
-      },
-    ],
-    onChange: (v) => { },
-    defaultIndex: 1,
-    orientation: "",
-    ui: "",
-  },
-
-  inputs: {
-    type: Array,
-    required: true,
-    default: () => [
-      {
-        type: "email", //optional
-        name: "email",
-        label: "Email", // optional
-        // placeholder: '', // optional
-        disabled: false, // optional
-        required: false, // optional
-        value: undefined, // optional in case draw input value to update
-      },
-      {
-        type: "text",
-        name: "text",
-        label: "Text",
-        // placeholder: '',
-        disabled: false,
-        required: false,
-      },
-      [
-        {
-          type: "phone",
-          name: "phone",
-          label: "Phone",
-          // placeholder: '',
-          disabled: false,
-          required: false,
-        },
-        {
-          type: "groupCheckbox",
-          name: "groupCheckbox",
-          label: "Group Checkbox",
-          disabled: false,
-          required: false,
-          ui: "",
-          options: [
-            { value: "first", label: "First" },
-            { value: "second", label: "Second" },
-          ],
-        },
-      ],
-      {
-        type: "checkbox",
-        name: "checkbox",
-        label: "",
-        placeholder: "Checkbox",
-        disabled: false,
-        required: false,
-      },
-      {
-        type: "select",
-        name: "CurrencyCode",
-        label: "Currency",
-        required: true,
-        api: {
-          url: "api/currency/list",
-          method: "Post",
-        },
-        pk: "Id",
-        isNotAllowRemoteSelect: false,
-        templateLeading: {},
-        templateOption: {},
-      },
-      {
-        type: "radio",
-        name: "radio",
-        label: "Radio",
-        disabled: false,
-        required: false,
-        options: [
-          {
-            value: "p1",
-            label: "Option 1",
-          },
-          {
-            value: "p2",
-            label: "Option 2",
-          },
-          {
-            value: "p3",
-            label: "Option 3",
-          },
-        ],
-      },
-    ],
-  },
-});
-
-const width = computed(() => props.width);
-const tabs = computed(() => props.tabs);
-
-// Make a cloned and updated version of props.inputs
-const inputs = computed(() => {
-  const stateChip = rChipStore.getData[props.stateKey];
-  // console.log('stae chip >>>', stateChip)
-  if (!props.inputs) return [];
-
-  return props.inputs.map(input => {
-    if (Array.isArray(input)) {
-      return input.map(item => ({
-        ...item,
-        value: fnSetDataChip(stateChip, item.name)
-      }));
-    }
-
-    return {
-      ...input,
-      value: fnSetDataChip(stateChip, input.name)
-    };
-  });
-});
-
-
-function fnSetDataChip(stateChip, pk) {
-  return isNotEmpty(stateChip && stateChip?.some(e => e.pk === pk)) ? stateChip?.find(e => e.pk === pk).item : undefined
-}
-
-const refPopover = ref()
-const refForm = ref();
-const refInput = ref({});
-const refTabs = ref();
-function setRefInput(elm, name) {
-  refInput.value[name] = elm?.refInput().value[name];
-}
-
-onClickOutside(refPopover, event => {
-  fnSetStateValue()
+  color: { type: String, default: undefined },
+  class: { type: String, default: undefined },
+  stateKey: { type: String, default: undefined },
+  width: { type: String, default: 'w-[350px]' },
+  tabs: { type: Object, default: undefined }, // { items: [{ label, inputs }], defaultIndex, orientation, ui, onChange }
+  inputs: { type: Array, default: () => [] } // a nested array renders its fields side by side
 })
 
-mounted(() => {
-  console.log('mounted filter',)
-  fnSetStateValue(true)
-});
+const rChipStore = useRChipDataStore()
+const chips = computed(() => (props.stateKey ? rChipStore.getData?.[props.stateKey] : undefined))
+const chipValue = name => chips.value?.find(c => c.pk === name)?.item
 
-function fnSetStateValue(isMounted=false) {
-  if (isNotEmpty(rChipStore.getData)) {
-    if (isNotEmpty(props.stateKey)) {
-      const stateChip = rChipStore.getData[props.stateKey];
-      if (isNotEmpty(stateChip)) {
-        const keys = Object.keys(state.value)?.filter(e => e != 'undefined');
-        if (isNotEmpty(keys)) {
-          keys.forEach(key => {
-            state.value[key] = fnSetDataChip(stateChip, key);
-          })
-        } else {
-          stateChip.forEach(e => {
-            state.value[e.pk] = e.item ?? undefined;
-          });
-        }
-      }
+const withValue = field => ({ ...field, value: chipValue(field.name) })
+const fields = computed(() => props.inputs.map(i => (Array.isArray(i) ? i.map(withValue) : withValue(i))))
+const toRows = list => list.map(i => [i].flat().filter(f => !f.hidden)).filter(row => row.length)
 
-      return
-    }
+// ---------- draft (state) vs applied (what the table uses) ----------
+const applied = shallowRef({})
+let baseline = {} // state when the panel opened
+let committed = false
 
-    fnSetStateUndefined(isMounted)
+const snapshot = () => cloneDeep(toRaw(state.value ?? {}))
 
-  } else {
-    fnSetStateUndefined(isMounted)
-  }
-  // console.log('filter 2 >>>',copyWith(state.value))
-}
-
-function fnSetStateUndefined(isMounted) {
-  if (isNotEmpty(state.value) && isNotEmpty(inputs.value)) {
-    inputs.value?.forEach(input => {
-      if (Array.isArray(input)) {
-        input.forEach(item => {
-          if(isMounted) return
-          item.value = undefined;
-          state.value[item.name] = undefined;
-        });
-        return
-      }
-
-      if(isMounted) return
-      input.value =  undefined;
-      state.value[input.name] = undefined;
-    });
+function restore(source) {
+  const target = state.value
+  if (!target) return
+  for (const key of new Set([...Object.keys(target), ...Object.keys(source)])) {
+    target[key] = cloneDeep(source[key])
   }
 }
 
-function fnClose(close) {
-  fnSetStateValue()
-  emit("onCancel");
-  close();
-}
-function fnOpen(open) {
-  fnSetStateValue()
-  emit("onOpen", !open);
-  // console.log('open ===>>', !isNotEmpty(open))
-  // if (open) {
-  //   console.log('== false >>')
-  // }
+// the chip store, when used, is the saved copy of the applied filters
+function loadChips() {
+  if (!chips.value?.length || !state.value) return
+  const keys = new Set([...Object.keys(state.value), ...chips.value.map(c => c.pk)])
+  keys.delete('undefined')
+  for (const key of keys) state.value[key] = chipValue(key)
 }
 
-function _onApply(close) {
-  emit("onClick", close);
-  close();
-}
-/* ── draft (state) vs applied (what the table uses) ── */
-let applied = {};
-const snapshot = () => cloneDeep(toRaw(state.value ?? {}));
+onMounted(() => {
+  loadChips()
+  applied.value = snapshot()
+})
 
-function fnRevert(isMounted) {
-  if (isMounted) { applied = snapshot(); return; } // first mount: current state IS the applied one
-  const s = state.value;
-  if (!s) return;
-  for (const k of new Set([...Object.keys(s), ...Object.keys(applied)])) s[k] = cloneDeep(applied[k]);
+function onPanelOpen() {
+  committed = false
+  loadChips()
+  emit('onOpen', true)
+  baseline = snapshot()
+}
+
+function onPanelClose() {
+  if (!committed) restore(baseline) // discard unapplied edits
+  emit('onOpen', false)
+}
+
+function onCancel(close) {
+  emit('onCancel')
+  close()
 }
 
 function onApply(close) {
-  applied = snapshot();
-  emit("onClick", close);
-  close();
+  committed = true
+  applied.value = snapshot()
+  emit('onClick', close)
+  close()
 }
 
-/* ── applied values → request payload (same formats RFormBuilder sends) ── */
+// ---------- applied values → request payload (same formats as RFormBuilder) ----------
 const flatInputs = computed(() =>
-  (isNotEmpty(props.tabs?.items) ? props.tabs.items.flatMap((i) => i.inputs) : props.inputs).flat()
-);
-const metaOf = (name) => flatInputs.value.find((i) => i?.name === name);
+  (props.tabs?.items?.length ? props.tabs.items.flatMap(t => t.inputs) : props.inputs).flat()
+)
+const metaOf = name => flatInputs.value.find(i => i?.name === name)
 
 function toValue(v, meta) {
-  if (v == null || v === "" || v === false || (Array.isArray(v) && !v.length)) return undefined;
-  if (v instanceof Date) return ocdate(v).format("MM-dd-yyyy");
-  if (Array.isArray(v)) return v.map((x) => toValue(x, meta));
-  if (typeof v === "object") return v.isDefault ? undefined : v[meta?.pk ?? meta?.name] ?? v; // select → pk
-  return v;
+  if (v == null || v === '' || v === false || (Array.isArray(v) && !v.length)) return undefined
+  if (v instanceof Date) return ocdate(v).format('MM-dd-yyyy')
+  if (Array.isArray(v)) return v.map(x => toValue(x, meta))
+  if (typeof v === 'object') return v.isDefault ? undefined : v[meta?.pk ?? meta?.name] ?? v // select → pk
+  return v
 }
 
 function getValues() {
-  const out = {};
-  for (const [k, v] of Object.entries(applied)) {
-    const n = toValue(v, metaOf(k));
-    if (n !== undefined) out[k] = n;
-  }
-  return out;
+  return Object.fromEntries(
+    Object.entries(applied.value)
+      .map(([key, v]) => [key, toValue(v, metaOf(key))])
+      .filter(([, v]) => v !== undefined)
+  )
 }
 
 function getChips() {
-  const chips = [];
-  for (const [key, v] of Object.entries(getValues())) {
-    const meta = metaOf(key);
-    const head = meta?.label || key;
-    for (const raw of Array.isArray(v) ? v : [v]) {
-      const text =
-        (Array.isArray(meta?.options) && meta.options.find((o) => o.value === raw)?.label) ||
-        (meta?.type === "select" && (applied[key]?.EnglishName ?? applied[key]?.Name)) ||
-        raw;
-      chips.push({ key, raw, icon: String(head).charAt(0).toUpperCase(), value: `${head}: ${text}` });
-    }
-  }
-  return chips;
+  return Object.entries(getValues()).flatMap(([key, v]) => {
+    const meta = metaOf(key)
+    const head = meta?.label || key
+    return [v].flat().map(raw => {
+      const text = meta?.options?.find?.(o => o.value === raw)?.label
+        ?? (meta?.type === 'select' ? applied.value[key]?.EnglishName ?? applied.value[key]?.Name : undefined)
+        ?? raw
+      return { key, raw, icon: String(head).charAt(0).toUpperCase(), value: `${head}: ${text}` }
+    })
+  })
 }
 
 function removeChip(chip) {
   // RTblChip may hand back only { icon, value }, so fall back to matching by label
-  const hit = chip.key !== undefined ? chip : getChips().find((c) => c.value === chip.value);
-  if (!hit) return;
-  const meta = metaOf(hit.key), cur = applied[hit.key];
-  applied[hit.key] = Array.isArray(cur) ? cur.filter((x) => toValue(x, meta) !== hit.raw) : undefined;
-  fnRevert(false);
+  const hit = chip.key !== undefined ? chip : getChips().find(c => c.value === chip.value)
+  if (!hit) return
+  const meta = metaOf(hit.key)
+  const current = applied.value[hit.key]
+  applied.value = {
+    ...applied.value,
+    [hit.key]: Array.isArray(current) ? current.filter(x => toValue(x, meta) !== hit.raw) : undefined
+  }
+  restore(applied.value)
 }
 
-function reset() { applied = {}; fnRevert(false); }
+function reset() {
+  applied.value = {}
+  restore(applied.value)
+}
+
+// ---------- public API ----------
+const refForm = ref()
+const refTabs = ref()
+const refInput = ref({})
+const setRefInput = (el, name) => (refInput.value[name] = el?.refInput?.().value?.[name])
 
 defineExpose({
-  onsubmit: () => refForm.value.submit(),
+  onsubmit: () => refForm.value?.submit(), // only while the panel is open
   refInput: () => refInput.value,
-  jumpTo: (v) => refTabs.value.jumpTo(v),
-  disabledTab: (i, disabled) => refTabs.value.disabled(i, disabled),
+  jumpTo: v => refTabs.value?.jumpTo(v),
+  disabledTab: (i, disabled) => refTabs.value?.disabled(i, disabled),
   getValues, getChips, removeChip, reset
-});
+})
 </script>
 
 <style lang="scss">
 .r-btn-filter {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   font-size: 15px;
   color: var(--color-w-b-1);
   background: var(--bg-content);
 
-  &:focus-visible {
-    outline: none;
-  }
+  &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 }
 
-.rty-content,
-.rty-modal {
-  .r-btn-filter {
-    background: var(--bg-wrapper) !important;
-  }
-}
+.rty-content .r-btn-filter,
+.rty-modal .r-btn-filter { background: var(--bg-wrapper); }
 
 .r-popover {
   position: absolute;
-  margin-top: 14px;
   z-index: 100;
-  background: var(--bg-wrapper);
-  border-radius: 12px;
-  box-shadow: 6px 6px 20px #0000002d;
-
   margin-top: 14px;
+  border-radius: 12px;
+  background: var(--bg-wrapper);
+  box-shadow: 6px 6px 20px rgb(0 0 0 / 0.18);
   animation: ani-bottom 0.25s ease-in-out;
-  transform: translateY(0px);
-
-  @keyframes ani-bottom {
-    from {
-      transform: translateY(6px);
-      opacity: 0;
-    }
-
-    to {
-      transform: translateY(0px);
-      opacity: 1;
-    }
-  }
 }
 
-.customer-shadow-dialog-filter {
-  box-shadow: 6px 6px 20px rgba(0, 0, 0, 0.1);
+@keyframes ani-bottom {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
-.dark {
-  .customer-shadow-dialog-filter {
-    box-shadow: 6px 6px 20px rgba(0, 0, 0, 0.3);
-  }
-}
+.customer-shadow-dialog-filter { box-shadow: 6px 6px 20px rgb(0 0 0 / 0.1); }
+.dark .customer-shadow-dialog-filter { box-shadow: 6px 6px 20px rgb(0 0 0 / 0.3); }
 
 .r-filter-header {
-  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 4px;
   min-height: 50px;
-  padding: 0px 15px 0px 18px;
+  padding: 0 15px 0 18px;
 }
 
-.r-filter-body {
-  padding: 0 18px 6px;
-}
+.r-filter-body { padding: 0 18px 6px; }
 
 .r-filter-footer {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: end;
+  gap: 6px;
   padding: 16px 18px;
-  grid-gap: 6px;
 }
 </style>

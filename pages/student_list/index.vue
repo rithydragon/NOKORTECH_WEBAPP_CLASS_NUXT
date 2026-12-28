@@ -266,7 +266,7 @@ function askDelete(row) {
   confirm.show({
     type: 'delete',
     title: t('do_you_want_to_delete', { value: row.StudentCode }),
-    description: t('this_action_cannot_be_undone'),
+    // description: t('this_action_cannot_be_undone'),
     confirmText: t('delete'),
     onConfirm: async () => {
       try {

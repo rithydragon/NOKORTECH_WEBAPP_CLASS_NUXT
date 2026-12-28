@@ -115,7 +115,7 @@ watch(
         title.value = t("confirm");
         message.value = t("do_you_want_to_delete");
         labelBtnConfirm.value = t("delete");
-        description.value = "";
+        description.value = '' ?? t("this_action_cannot_be_undone");
       }
       if (confirmStore.data.type == "save") {
         title.value = t("confirm");
