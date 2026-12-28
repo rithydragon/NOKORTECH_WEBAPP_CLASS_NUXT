@@ -130,13 +130,14 @@ const inputUi = {
 
   // element + class outranks Nuxt UI utilities without !important
   input#{$root}__field {
-    border-radius: 13px;
+    border-radius: 11px !important;
     background-color: var(--bg-wrapper);
     color: var(--c-text);
-    border: 1px solid var(--c-muted);
-    box-shadow: inset 0 0 0 1px var(--nokor-w-b-3);
+    border: 1px solid var(--color-w-b-3);
+    box-shadow: none;
+    // box-shadow: inset 0 0 0 1px var(--color-w-b-4);
     transition: box-shadow 150ms ease;
-    height:43px !important;
+    height:35px !important;
 
     &::placeholder {
       color: var(--c-muted);

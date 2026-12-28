@@ -25,19 +25,19 @@
     "showGlobal": true
   },
   {
-    "permission": "COURSE_SETUP",
-    "id": "nav_setup",
-    "title": "setup",
-    "icon": "<i class='ri-settings-3-line'></i>",
-    "href": "/setup",
-    "showGlobal": true
-  },
-  {
     "permission": "USER_MANAGEMENT",
     "id": "nav_user_management",
     "title": "user_management",
     "icon": "<i class='ri-user-line'></i>",
     "href": "/users/userManagement",
+    "showGlobal": true
+  },
+  {
+    "permission": "COURSE_SETUP",
+    "id": "nav_setup",
+    "title": "setup",
+    "icon": "<i class='ri-settings-3-line'></i>",
+    "href": "/setup",
     "showGlobal": true
   }
 ]

@@ -6,7 +6,7 @@
         <template #headerApplyFilter>
           <RTblFilter @on-click="applyFilters" @on-open="resetDraft" @on-cancel="resetDraft">
             <div class="filter-grid">
-              <RSelect v-model="draft.ClassId" :options="classOptions" value-key="value" :placeholder="$t('class')" />
+              <RSelect v-model="draft.ClassId" :options="classOptions" :placeholder="$t('class')" searchable />
               <RSelect v-model="draft.Gender" :options="genderOptions" :placeholder="$t('gender')" />
               <RSelect v-model="draft.StudentStatus" :options="statusOptions" :placeholder="$t('status')" />
               <UButton color="neutral" variant="ghost" icon="i-lucide-x" :label="$t('clear_all')" @click="clearDraft" />
@@ -15,14 +15,8 @@
         </template>
 
         <template #headerRight>
-          <UButton color="neutral" variant="outline" icon="i-lucide-download" :label="$t('export_as_excel')"
-            :loading="isExporting" @click="exportExcel" />
-          <UButton color="neutral" variant="outline" icon="i-lucide-upload" :label="$t('import')"
-            @click="isImportOpen = true" />
-          <UButton icon="i-lucide-plus" :label="$t('add_new')" @click="openForm()" />
+          <RBtns :data="actionBtns" />
         </template>
-
-        <!-- <template #no="{ rowIndex }">{{ rowOffset + rowIndex + 1 }}</template> -->
 
         <template #avatar="{ rowData }">
           <RAvatar :src="rowData.ImagePath || ''" size="30" :gender="rowData.Gender" :active="rowData.StudentStatus" />
@@ -34,21 +28,14 @@
         </template>
 
         <template #status="{ rowData }">
-          <UBadge :color="rowData.StudentStatus === 1 ? 'success' : 'error'"
+          <UBadge variant="subtle" :color="rowData.StudentStatus === 1 ? 'success' : 'error'"
             :label="$t(rowData.StudentStatus === 1 ? 'active' : 'inactive')" />
         </template>
 
-        <template #CreatedBy="{ rowData }">
+        <template v-for="audit in AUDITS" :key="audit.slot" #[audit.slot]="{ rowData }">
           <div class="flex flex-col">
-            <span>@{{ rowData.CreatedBy ? rowData.CreatedBy : '...' }}</span>
-            <span class="color-sub-text">{{ rtydate(rowData.CreatedAt).format('MMM dd, yyyy HH:MM A') }}</span>
-          </div>
-        </template>
-
-        <template #UpdatedBy="{ rowData }">
-          <div class="flex flex-col">
-            <span>@{{ rowData.UpdatedBy ? rowData.UpdatedBy : '...' }}</span>
-            <span class="color-sub-text">{{ rtydate(rowData.UpdatedAt).format('MMM dd, yyyy hh:mm A') }}</span>
+            <span>@{{ rowData[audit.by] || '...' }}</span>
+            <span class="color-sub-text">{{ formatDateTime(rowData[audit.at]) }}</span>
           </div>
         </template>
 
@@ -61,51 +48,32 @@
 
   <StudentImportModal v-model:open="isImportOpen" :classes="classOptions" @imported="tblRef?.reload(false)" />
 
-  <RModal v-model="isFormOpen" :title="$t(form.Id ? 'edit' : 'add')" :dismissible="!isSaving">
-      <UForm id="student-form" ref="formRef" :state="form" :validate="validate" class="form-grid" @submit="saveStudent">
-        <UFormGroup name="StudentCode" :label="$t('code')" required>
-          <RInput v-model="form.StudentCode" :disabled="!!form.Id"  class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="ClassId" :label="$t('class')" required>
-          <RSelect v-model="form.ClassId" :options="classOptions" value-key="value" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="StudentName" :label="$t('surname_name')" required>
-          <RInput v-model.trim="form.StudentName" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="StudentNameEnglish" :label="$t('name_latin')" required>
-          <RInput v-model.trim="form.StudentNameEnglish" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="Gender" :label="$t('gender')" required>
-          <RSelect v-model="form.Gender" :options="genderOptions" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="StudentStatus" :label="$t('status')">
-          <RSelect v-model="form.StudentStatus" :options="statusOptions" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="DOB" :label="$t('dob')">
-          <RInput v-model="form.DOB" type="date" :max="today" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="POD" :label="$t('place_of_birth')">
-          <RInput v-model="form.POD" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="StudentEmail" :label="$t('email')">
-          <RInput v-model.trim="form.StudentEmail" type="email" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="StudentPhoneNumber" :label="$t('phone_number')">
-          <RInput v-model.trim="form.StudentPhoneNumber" type="tel" class="w-full" />
-        </UFormGroup>
-        <UFormGroup name="StudentAddress" :label="$t('address')" class="form-grid__wide">
-          <RTextarea v-model="form.StudentAddress" :rows="2" class="w-full" />
-        </UFormGroup>
-      </UForm>
+  <RSlideover v-model="isFormOpen" :title="$t(form.Id ? 'edit' : 'add')" :width="640" :prevent-close="isSaving">
+    <UForm ref="formRef" :state="form" :validate="validate" class="form-grid" @submit="saveStudent">
+      <RInput v-model="form.StudentCode" name="StudentCode" :label="$t('code')" :disabled="!!form.Id" required />
+      <RSelect v-model="form.ClassId" name="ClassId" :label="$t('class')" :options="classOptions" searchable required />
+      <RInput v-model.trim="form.StudentName" name="StudentName" :label="$t('surname_name')" required />
+      <RInput v-model.trim="form.StudentNameEnglish" name="StudentNameEnglish" :label="$t('name_latin')" required />
+      <RSelect v-model="form.Gender" name="Gender" :label="$t('gender')" :options="genderOptions" required />
+      <RSelect v-model="form.StudentStatus" name="StudentStatus" :label="$t('status')" :options="statusOptions" />
+      <RInput v-model="form.DOB" name="DOB" type="date" :max="today" :label="$t('dob')" />
+      <RInput v-model="form.POD" name="POD" :label="$t('place_of_birth')" />
+      <RInput v-model.trim="form.StudentEmail" name="StudentEmail" type="email" :label="$t('email')" />
+      <RInput v-model.trim="form.StudentPhoneNumber" name="StudentPhoneNumber" type="tel" :label="$t('phone_number')" />
+      <RTextarea v-model="form.StudentAddress" name="StudentAddress" :label="$t('address')" :rows="2"
+        class="form-grid__wide" />
+    </UForm>
 
     <template #footer>
-        <UButton color="neutral" variant="outline" :label="$t('cancel')" :disabled="isSaving" @click="isFormOpen = false" />
-        <UButton type="submit" form="student-form" :label="$t('save')" :loading="isSaving" />
+      <RBtn type="cancel" color="cancel" variant="outline" :label="$t('cancel')" :disabled="isSaving"
+        @click="isFormOpen = false" />
+      <RBtn type="save" :label="$t('save')" :loading="isSaving" @click="formRef?.submit()" />
     </template>
-  </RModal>
+  </RSlideover>
 </template>
 
 <script setup>
+import { error } from 'console'
 import { exportStudents } from '~/utils/studentExcel'
 
 definePageMeta({ layout: 'navbar', middleware: ['auth'], role: 'teacher' })
@@ -118,11 +86,11 @@ const queryParams = useQueryParams()
 const API = { url: '/api/students/list', method: 'POST' }
 const tblRef = ref()
 
-async function request(url, data) {
-  const { data: result, error } = await useHttp(url, { method: 'POST', data })
+async function request(url, data, method = 'POST') {
+  const { data:result, error } = await useHttp(url, { method, data })
   if (error.value) throw error.value
   return result.value
-}
+} 
 
 const notifyError = error =>
   toast.add({ title: t('something_went_wrong'), description: error?.message ?? error?.Message, color: 'error' })
@@ -143,8 +111,14 @@ onMounted(async () => {
 })
 
 // ---------- Table ----------
+const AUDITS = [
+  { slot: 'CreatedBy', by: 'CreatedBy', at: 'CreatedAt', title: 'created_by' },
+  { slot: 'UpdatedBy', by: 'UpdatedBy', at: 'UpdatedAt', title: 'updated_by' }
+]
+const formatDateTime = value => (value ? rtydate(value).format('MMM dd, yyyy hh:mm A') : '—')
+const isFemale = row => String(row.Gender).toUpperCase() === 'FEMALE'
+
 const columns = computed(() => [
-  // { data: null, title: t('no_num'), render: '#no', className: 'min-width all' },
   { data: 'ImagePath', title: '', render: '#avatar', orderable: false, className: 'min-width all' },
   { data: 'StudentCode', title: t('student'), className: 'all' },
   { data: 'StudentName', title: t('surname_name'), className: 'all' },
@@ -156,15 +130,15 @@ const columns = computed(() => [
     data: 'StudentPhoneNumber', title: t('phone_number'), emptyText: '—', className: 'min-tablet-l',
     format: value => formatPhoneNumber(value)
   },
-  { data: 'CreatedBy', title: t('created_by'), className:'all' },
-  { data: 'UpdatedBy', title: t('updated_by'), className:'all' },
+  // custom cells need `render: '#slotName'`
+  ...AUDITS.map(a => ({ data: a.by, title: t(a.title), render: `#${a.slot}`, className: 'min-desktop' }))
 ])
 
 // ---------- Filters ----------
-const emptyFilters = () => ({ ClassId: undefined, Gender: undefined, StudentStatus: undefined })
+const emptyFilters = () => ({ ClassId: null, Gender: null, StudentStatus: null })
 const applied = reactive(emptyFilters())
 const draft = reactive(emptyFilters())
-const rowOffset = ref(0)
+let lastQuery = {} // search, sort and filters of the current view
 
 const resetDraft = () => Object.assign(draft, applied)
 const clearDraft = () => Object.assign(draft, emptyFilters())
@@ -174,20 +148,22 @@ function applyFilters() {
   tblRef.value?.filter() // back to page 1 and fetch
 }
 
-let lastQuery = {} // search, sort and filters of the current view
-
 // RTable emits its request body before sending it: add the filters by mutating it
 function handleFilters(body) {
   for (const [key, value] of Object.entries(applied)) {
-    if (value !== undefined) body[key] = value
+    if (value != null) body[key] = value // keeps StudentStatus 0
   }
   lastQuery = { ...body }
-  rowOffset.value = ((body.Pages ?? 1) - 1) * (body.Records ?? 0)
 }
 
 // ---------- Import / export ----------
 const isImportOpen = ref(false)
 const isExporting = ref(false)
+const actionBtns = [
+  { type:'save', color:'save', label:t('export_as_excel'), variant:'outline' ,icon:'i-lucide-download',loading:isExporting.value, click:(type,data) => exportExcel},
+  { type:'edit', color:'edit', label:t('import'), variant:'outline' ,icon:'i-lucide-upload',click: () => isImportOpen.value = true },
+  { type:'add', color:'add', label:t('add_new') ,icon:'i-lucide-plus',click: () => openForm()},
+]
 
 // read every matching record in batches, not only the visible page
 async function fetchAll(batchSize = 500) {
@@ -213,9 +189,9 @@ async function exportExcel() {
 
 // ---------- Create / update ----------
 const emptyForm = () => ({
-  Id: null, StudentCode: '', ClassId: undefined, StudentName: '', StudentNameEnglish: '',
-  Gender: undefined, StudentStatus: 1, DOB: '', POD: '', StudentEmail: '',Email:'',
-  StudentPhoneNumber: '', StudentAddress: ''
+  Id: null, StudentCode: '', ClassId: null, StudentName: '', StudentNameEnglish: '',
+  Gender: null, Status: 1, DOB: '', POD: '', Email: '',
+  PhoneNumber: '', Address: ''
 })
 const form = reactive(emptyForm())
 const formRef = ref()
@@ -234,12 +210,15 @@ function openForm(row) {
 }
 
 function validate(state) {
+  // `path` is read by Nuxt UI 2, `name` by Nuxt UI 4
+  const issue = (field, key) => ({ path: field, name: field, message: t(key) })
+
   const errors = ['StudentCode', 'ClassId', 'StudentName', 'StudentNameEnglish', 'Gender']
-    .filter(name => !state[name])
-    .map(name => ({ name, message: t('required_field') }))
+    .filter(field => !state[field])
+    .map(field => issue(field, 'required_field'))
 
   if (state.StudentEmail && !/^\S+@\S+\.\S+$/.test(state.StudentEmail)) {
-    errors.push({ name: 'StudentEmail', message: t('invalid_email') })
+    errors.push(issue('StudentEmail', 'invalid_email'))
   }
   return errors
 }
@@ -250,7 +229,8 @@ async function saveStudent() {
   const { Id, ...fields } = form
   const payload = { ...fields, DOB: fields.DOB || null }
   try {
-    await request(`/api/students/${Id ? 'update' : 'create'}`, Id ? { Id, ...payload } : payload)
+    const result = await request(`/api/students/${Id ? 'update' : 'create'}`, Id ? { Id, ...payload } : payload)
+    if(!result) throw result?.Message
     toast.add({ title: t('saved'), color: 'success' })
     isFormOpen.value = false
     await tblRef.value?.reload(!!Id) // a new record: go to page 1
@@ -265,13 +245,11 @@ async function saveStudent() {
 function askDelete(row) {
   confirm.show({
     type: 'delete',
-    title: t('do_you_want_to_delete', { value: row.StudentCode }),
-    // description: t('this_action_cannot_be_undone'),
+    message: t('do_you_want_to_delete', { value: row.StudentCode }),
     confirmText: t('delete'),
     onConfirm: async () => {
       try {
-        const { data, error }  =  await useHttp(`/api/students/delete?Id=${row.Id}`,{ method: 'get'})
-        if(error.value) throw error.value
+        await request(`/api/students/delete?Id=${row.Id}`, undefined, 'GET')
         toast.add({ title: t('deleted'), color: 'success' })
         await tblRef.value?.reload()
       } catch (error) {
@@ -281,13 +259,7 @@ function askDelete(row) {
   })
 }
 
-const isFemale = row => String(row.Gender).toUpperCase() === 'FEMALE'
-
-const rowActions = [
-  { label: 'view', type: 'view', icon: 'view' },
-  { label: 'edit', type: 'edit', icon: 'edit' },
-  { label: 'delete', type: 'delete', icon: 'delete' }
-]
+const rowActions = ['view', 'edit', 'delete'].map(type => ({ type, label: type, icon: type, color: type }))
 const rowHandlers = {
   view: row => queryParams('/student_list/view', row, 'view'),
   edit: openForm,
@@ -298,9 +270,10 @@ const rowHandlers = {
 <style lang="scss" scoped>
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  gap: 0.75rem;
-  padding: 0.75rem;
+  grid-template-columns: repeat(3, minmax(180px, 1fr)) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem;
 }
 
 .form-grid {

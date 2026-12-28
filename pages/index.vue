@@ -6,7 +6,7 @@
   />
   <RPageWrapper>
     <RContent>
-      <RTable ref="tblRef" :api="listApi" :columns="columns" :options="{ paging: false }" @update:data="handleFilters">
+      <RTable ref="tblRef" :api="listApi" :columns="columns" :options="{ paging: false }" @update:data="handleFilters" @update:data-src="onRows">
         <template #headerApplyFilter>
           <RTblFilter @on-click="onApplyFilter" @on-cancel="resetDraft" @on-open="resetDraft">
             <section class="rty-card filter-card mt-4">
@@ -20,21 +20,19 @@
           </RTblFilter>
         </template>
 
+        <template #headerCenter>
+          <RTblChip :model-value="chips" @on-remove="removeFilter" />
+        </template>
+
         <template #headerRight>
           <span v-if="recordCount !== null" class="self-center text-sm">
             {{ recordCount }} {{ $t('record') }}
           </span>
-          <div class="mt-4 flex flex-wrap justify-center gap-2">
-            <RBtn
-              v-for="a in actions"
-              :key="a.type"
-              :icon="a.icon"
-              :color="a.type"
-              :label="$t(a.label)"
-              @click="openModal(a.type)"
-            />
-          </div>
-          <RBtn icon="i-lucide-plus" color="add" :label="$t('add')" @click="openForm()" />
+          <RBtns :data="actions" @click="(type,data) => openModal(type,data)" />
+        </template>
+
+        <template #title="{ rowData }">
+          <span>{{ tBy({km:rowData.CourseTitle , en: rowData.CourseTitleEnglish}) }}</span>
         </template>
 
         <template #actions="{ rowData }">
@@ -53,14 +51,8 @@
         </div>
 
         <template #footer>
-          <div class="flex w-full justify-end gap-2">
-            <RBtn color="neutral" variant="outline" @click="formOpen = false">
-              {{ $t('cancel') }}
-            </RBtn>
-            <RBtn icon="i-lucide-save" :loading="isSaving" :disabled="!canSave" @click="saveForm">
-              {{ $t('save') }}
-            </RBtn>
-          </div>
+          <RBtn type="cancel" color="cancel" variant="outline" :label="$t('cancel')" @click="formOpen = false" />
+          <RBtn type="save" color="save" icon="i-lucide-save" :label="$t('save')" :loading="isSaving" :disabled="!canSave" @click="saveForm" />
         </template>
       </RModal>
     </RContent>
@@ -102,7 +94,7 @@ async function fetchList(url, target, options) {
   }
 }
 
-onMounted(() => Promise.all([
+onMounted( async () => await Promise.all([
   fetchList('/api/course/list', courseList, { method: 'POST' }),
   fetchList('/api/room/list', roomList),
   fetchList('/api/time/list', timeList)
@@ -118,7 +110,6 @@ const recordCount = ref(null)
 const listApi = computed(() => ({
   url: '/api/teaching/list',
   method: 'POST',
-  data: { ...filters }
 }))
 
 const reloadTable = () => tblRef.value?.reload()
@@ -128,17 +119,23 @@ const resetDraft = () => Object.assign(draft, filters)
 
 async function onApplyFilter() {
   Object.assign(filters, draft)
-  await nextTick() // let RTable receive the new `api` prop
+  tblRef.value?.filter() // forces a new request from page 1
   await reloadTable()
 }
 
 // emitted by RTable after it loads; assumes the payload is the array of rows
-function handleFilters(rows) {
+function _handleFilters(rows) {
+  Object.assign(filters, draft)
   recordCount.value = Array.isArray(rows) ? rows.length : null
 }
+// runs after each successful fetch
+const onRows = rows => (recordCount.value = Array.isArray(rows) ? rows.length : null)
+
+// add the applied filters to the outgoing body (null = no filter)
+const handleFilters = body => Object.assign(body, filters)
 
 const columns = computed(() => [
-  { data: 'CourseTitle', title: t('title'), className: 'min-width all' },
+  { data: 'CourseTitle', title: t('title'), render: '#title' , className: 'min-width all' },
   { data: 'RoomName', title: t('room'), className: 'min-width all' },
   { data: 'BatchName', title: t('batch'), className: 'min-width all' },
   { data: 'Duration', title: t('time'), className: 'min-width', render: '#time', cellClass: 'truncate max-w-[200px]' },
@@ -147,11 +144,32 @@ const columns = computed(() => [
 ])
 
 const rowActions = [
-  { label: 'edit', type: 'edit', icon: 'edit' },
-  { label: 'delete', type: 'delete', icon: 'delete' },
-  { label: 'view', type: 'view', icon: 'view' }
+  { label: 'edit', type: 'edit', icon: 'edit' ,color:'edit'},
+  { label: 'delete', type: 'delete', icon: 'delete',color:'delete' },
+  { label: 'view', type: 'view', icon: 'view',color:'view' }
 ]
+// built from the applied filters only, so unapplied edits never show
+const chips = computed(() => {
+  const sources = [
+    ['Room', 'i-lucide-door-open', roomList.value, 'ID', 'ROOM_NAME'],
+    ['Time', 'i-lucide-clock', timeList.value, 'ID', 'TIME_SLOT'],
+    ['Course', 'i-lucide-book-open', courseOptions.value, 'Id', 'label']
+  ]
 
+  return sources
+    .filter(([key]) => filters[key] != null)
+    .map(([key, icon, list, id, label]) => ({
+      key,
+      icon,
+      value: list.find(o => o[id] === filters[key])?.[label] ?? String(filters[key])
+    }))
+})
+
+function removeFilter({ key }) {
+  filters[key] = null
+  resetDraft() // keep the filter panel in sync
+  tblRef.value?.filter()
+}
 const rowHandlers = {
   edit: row => openForm(row),
   delete: row => askDelete(row)
@@ -161,15 +179,17 @@ const handleAction = (type, row) => rowHandlers[type]?.(row)
 
 // ---------- Feature modals ----------
 const actions = [
-  { type: 'score', label: 'score_entry', icon: 'i-lucide-pencil-line' },
-  { type: 'attendance', label: 'attendance_entry', icon: 'i-lucide-user-check' },
-  { type: 'time', label: 'time_record', icon: 'i-lucide-calendar-clock' }
+  { type: 'score', color:'save', label: t('score_entry'), icon: 'i-lucide-pencil-line' },
+  { type: 'attendance',color:'approve', label: t('attendance_entry'), icon: 'i-lucide-user-check' },
+  { type: 'time',color:'change', label: t('time_record'), icon: 'i-lucide-calendar-clock' },
+  { type: 'add',color:'add', label: t('add'), icon: 'i-lucide-calendar-clock' }
 ]
 
 const modals = reactive({ score: false, student: false, attendance: false, time: false })
 
-function openModal(type) {
+function openModal(type, data) {
   for (const key in modals) modals[key] = key === type
+  if(type=='add') openForm()
 }
 
 // ---------- Create / update ----------
@@ -216,11 +236,18 @@ async function saveForm() {
 // ---------- Delete ----------
 function askDelete(row) {
   confirm.show({
-    type: 'warning',
-    title: t('do_you_want_to_delete_', { value: row.CourseTitle || '...' }),
-    description: t('this_action_cannot_be_undone'),
+    type: 'delete',
+    message: t('do_you_want_to_delete_', { value: row.CourseTitle || '...' }),
     confirmText: t('delete'),
-    onConfirm: () => mutate('/api/teaching/delete', { Id: row.Id }, t('deleted'))
+    onConfirm: async () => {
+      try{
+        const { data, error } = await useHttp('/api/teaching/delete', { data: {Id: row.Id} })
+        if(error.value) throw error.value
+        await reloadTable()
+      }catch(e){
+        useToast().add({title:e?.Message || 'Error deleted!',color:'red'})
+      }
+    }
   })
 }
 </script>

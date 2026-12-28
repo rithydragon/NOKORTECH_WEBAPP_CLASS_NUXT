@@ -18,14 +18,14 @@
         :class="options.classSearch"
         :autofocus="false"
       />
-      <slot name="headerCenter" />
       <slot name="headerApplyFilter" />
+      <slot name="headerCenter" />
     </div>
     <div class="right flex gap-2 flex-row items-center" v-if="!screen.isMobile && $slots.headerRight">
       <slot name="headerRight" />
     </div>
 
-        <div
+    <div
       v-if="screen.isMobile"
       class="top"
       :class="[

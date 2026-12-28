@@ -10,7 +10,7 @@
         <div class="flex gap-2">
           <UButton color="gray" variant="ghost" icon="i-heroicons-arrow-path" :loading="loading"
             aria-label="Reload" @click="fetchSchedules" />
-          <UButton icon="i-heroicons-plus" :label="$t('add')" @click="openForm()" />
+          <RBtn type="add" color="add" icon="i-heroicons-plus" :label="$t('add')" @click="openForm()" />
         </div>
       </header>
 
@@ -51,10 +51,8 @@
                             </template>
                           </dl>
                           <div class="flex justify-end gap-2">
-                            <UButton size="xs" color="gray" variant="soft" icon="i-heroicons-pencil-square"
-                              :label="$t('edit')" @click="close(); openForm(item)" />
-                            <UButton size="xs" color="red" variant="soft" icon="i-heroicons-trash"
-                              :label="$t('delete')" @click="close(); askDelete(item)" />
+                            <RBtn type="edit" icon="i-heroicons-pencil-square" color="edit" :label="$t('edit')" @click="close(); openForm(item)"/>
+                            <RBtn type="delete" icon="i-heroicons-trash" color="delete" :label="$t('delete')" @click="close(); askDelete(item)"/>
                           </div>
                         </div>
                       </template>
@@ -71,7 +69,7 @@
 
   <RSlideover v-model="isFormOpen" :title="$t(form.ScheduleId ? 'edit_schedule' : 'add_schedule')"
     :prevent-close="isSubmitting">
-    <UForm id="schedule-form" :state="form" :validate="validate" class="flex flex-col gap-4 py-2" @submit="saveSchedule">
+    <UForm ref="refForm" id="schedule-form" :state="form" :validate="validate" class="flex flex-col gap-4 py-2" @submit="saveSchedule">
       <RSelect v-model="form.ClassId" name="ClassId" :label="$t('class')" :options="options.classes" searchable required />
       <RSelect v-model="form.SubjectId" name="SubjectId" :label="$t('subject')" :options="options.subjects" searchable required />
       <RSelect v-model="form.TeacherId" name="TeacherId" :label="$t('teacher')" :options="options.teachers" searchable required />
@@ -84,8 +82,10 @@
     </UForm>
 
     <template #footer>
-      <UButton color="gray" variant="soft" :label="$t('cancel')" :disabled="isSubmitting" @click="isFormOpen = false" />
-      <UButton type="submit" form="schedule-form" :label="$t('save')" :loading="isSubmitting" />
+      <RBtn type="cancel" color="cancel" :label="$t('close')"  :disabled="isSubmitting" @click="isFormOpen = false"/>
+      <RBtn type="save" color="save" :label="$t('save')" :loading="isSubmitting" :diabled="submitting" @click="handleSubmit" />
+      <!-- <UButton color="gray" variant="soft" :label="$t('cancel')" :disabled="isSubmitting" @click="isFormOpen = false" />
+      <UButton type="submit" form="schedule-form" :label="$t('save')" :loading="isSubmitting" /> -->
     </template>
   </RSlideover>
 </template>
@@ -96,7 +96,11 @@ definePageMeta({ layout: 'navbar', middleware: ['auth'] })
 const { t } = useI18n()
 const toast = useToast()
 const confirm = useConfirmStore()
+const refForm = ref()
 
+function handleSubmit(){
+  refForm.value?.submit()
+}
 // `value` must match what the API stores in DayOfWeek
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
   .map(key => ({ key, value: key[0].toUpperCase() + key.slice(1) }))
@@ -295,8 +299,8 @@ function askDelete(item) {
 
 .schedule-scroll {
   overflow: auto;
-  max-height: calc(100dvh - 12rem);
-  border: 1px solid var(--nokor-w-b-3);
+  // max-height: calc(100dvh - 12rem);
+  border: 1px solid var(--color-w-b-3);
   border-radius: 0.75rem;
 }
 
@@ -307,8 +311,8 @@ function askDelete(item) {
 
   th, td {
     padding: 0.75rem;
-    border-bottom: 1px solid var(--nokor-w-b-3);
-    border-right: 1px solid var(--nokor-w-b-3);
+    border-bottom: 1px solid var(--color-w-b-3);
+    border-right: 1px solid var(--color-w-b-3);
     text-align: center;
   }
 
@@ -316,7 +320,7 @@ function askDelete(item) {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--nokor-w-b-5);
+    background: transparent;
     font-size: 0.75rem;
     text-transform: uppercase;
   }

@@ -38,7 +38,7 @@
               <!-- <span class="r-confirm__icon" aria-hidden="true"><i :class="typeIcon" /></span> -->
 
               <div class="r-confirm__body">
-                <h3 v-if="titleText" id="r-confirm-title" class="r-confirm__title">{{ titleText }}</h3>
+                <h3 v-if="titleText" id="r-confirm-title" v-html="titleText" class="r-confirm__title"></h3>
                 <p v-if="message" id="r-confirm-message" v-html="message" class="r-confirm__message" />
 
                 <div v-if="description" class="r-confirm__description r-confirm__extra">
@@ -113,13 +113,13 @@ watch(
         confirmStore.data.type == ""
       ) {
         title.value = t("confirm");
-        message.value = t("do_you_want_to_delete");
+        message.value = confirmStore.data?.message || t("do_you_want_to_delete");
         labelBtnConfirm.value = t("delete");
-        description.value = '' ?? t("this_action_cannot_be_undone");
+        description.value = confirmStore.data?.description || t("this_action_cannot_be_undone");
       }
       if (confirmStore.data.type == "save") {
         title.value = t("confirm");
-        message.value = t("do_you_want_to_save");
+        message.value =  confirmStore.data?.message || t("do_you_want_to_save");
         labelBtnConfirm.value = t("save");
         description.value = "";
       }
@@ -529,9 +529,9 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   &__title {
     margin: 0;
-    font-family: var(--font-600);
+    font-family: var(--font-400);
     font-size: 1.0625rem;
-    font-weight: 700;
+    font-weight: bold !important;
     line-height: 1.3;
     color: var(--c-text);
   }
@@ -541,14 +541,13 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     font-family: var(--font-400);
     font-size: 0.875rem;
     line-height: 1.55;
-    color: var(--color-w-b-2);
   }
 
   &__description {
     font-family: var(--font-400);
     font-size: 0.875rem;
     line-height: 1.55;
-    color: var(--color-sub-text);
+    color: var(--color-w-b-2);
     font-family: var(--font-400);
   }
   &__extra { margin-top: 0.25rem; }

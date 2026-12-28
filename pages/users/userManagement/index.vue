@@ -9,7 +9,7 @@
         @update:data="handleFilters" >
         <!-- Custom Header -->
         <template #headerRight>
-          <UButton :label="$t('add')" icon="i-heroicons-plus" @click="actionClickCreate" />
+          <RBtn type="add" color="add" :label="$t('add')" icon="i-heroicons-plus" @click="actionClickCreate" />
         </template>
 
         <template #UserActive="{ rowData }">
@@ -99,12 +99,8 @@
         </div>
 
         <template #footer>
-          <button class="bg-gray-500 text-white px-4 py-2 rounded-[12px] mr-2" @click="closeSlideover">
-            {{ $t('close') }}
-          </button>
-          <button @click="handleSubmit" class="bg-blue-500 text-white px-4 py-2 rounded-[12px]">
-            {{ $t('confirm') }}
-          </button>
+          <RBtn type="cancel" color="cancel" :label="$t('close')"  @click="closeSlideover"/>
+          <RBtn type="save" color="save" :label="$t('save')" :diabled="submitting" @click="handleSubmit" />
         </template>
       </RSlideover>
     </RContent>
@@ -163,21 +159,18 @@ const columns = [
   {
     data: 'Gender', title: t('gender'),
     expandable: true,
-    className: row => ({
-      'active': 'text-green-600',
-      'inactive': 'text-gray-400'
-    }[row.status])
+    className: 'min-width'
   },
   { data: 'UserType', title: t('user_type'), className:'all',expandable: (row) => row.status === 'active' },// Only expandable for active rows 
   { data: 'CreatedBy', title: t('created_by'), className:'min-width' },
   { data: 'UpdatedBy', title: t('updated_by'), className:'min-width' },
 ]
-const btnAction = [
-  { label: 'edit', type: 'edit', icon: 'edit', disabled: false },
-  { label: 'delete', type: 'delete', icon: 'delete', disabled: false },
-  { label: 'view', type: 'view', icon: 'view', disabled: false },
-]
 
+const btnAction = [
+  { type: 'edit',color:'edit', icon:'edit', disabled: false },
+  { type: 'delete',color:'delete', icon:'delete', disabled: false },
+  { type: 'view',color:'view', icon:'view', disabled: false },
+]
 // reset form for new user creation
 const createUser = () => {
   isCreate.value = true
@@ -255,11 +248,9 @@ const loadUser = (user) => {
   model.PhoneNumber = user.PhoneNumber
 }
 
-
-const queryParams = useQueryParams() // ✅ No import needed
 const viewUser = (data) => {
   const path = '/users/userManagement/info'
-  queryParams(path, data, 'user') // ✅ No error here
+  queryParams(path,'user', data, ) // ✅ No error here
 }
 
 // Handle form submission
@@ -278,26 +269,26 @@ const handleSubmit = async () => {
     isSlideoverOpen.value = false
     reloadTable()
   } catch (error) {
-    console.log('Error saving user:', error)
+    useToast().add({title: error?.Message || 'Error saving user' , color: 'red'})
   }
 }
 
 const actionDelete = async (data) => {
   confirm.show({
-    type: 'warning',
-    title: t('do_you_want_to_delete', { value: `${data?.UserCode}` }),
-    description: t('this_action_cannot_be_undone'), // Optional description
+    type: 'delete',
+    message: t('do_you_want_to_delete', { value: `${data?.UserCode}` }),
     confirmText: t('delete'), // Optional button text
     onConfirm: async () => {
+      loading.value = true;
       try {
-        loading.value = true;
-        await deleteUser(data.UserId);
+        const { data, error } = await deleteUser(data.UserId);
+        if(error.value) throw error.value
+        await reloadTable();
       } catch (error) {
-        console.log('Error deleting user:', error);
+        useToast().add({title: error?.Message || 'Error deleting user!' , color: 'red'})
       } finally {
         loading.value = false;
       }
-      await reloadTable();
     }
   });
 }
@@ -306,7 +297,7 @@ const deleteUser = async (id) => {
   try {
     const { data, error } = await useHttp(`/api/user/delete?Id=${id}`)
     if (error.value) throw  error.value
-    reloadTable()
+    await reloadTable()
   } catch (error) {
     useToast().add({ title: error?.Message || t('failed_to_delete_user'), color:'red'})
   }

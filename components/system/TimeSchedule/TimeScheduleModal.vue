@@ -35,22 +35,18 @@
           <div class="form-column">
             <h4 class="column-title">{{ $t('personal_info') }}</h4>
             <div class="form-group">
-                <label class="form-label">{{ $t('professor') }}</label>
-                <RInput
+                <RInput :label="$t('professor')"
                 v-model="formData.studentName" 
                 :placeholder="$t('enter_professor_name')"
                 icon="i-heroicons-user-circle"
-                
                 />
             </div>
             <div class="form-group">
-                <label class="form-label">{{ $t('degree_level') }}</label>
-                <RSelect
+              <RSelect :label="$t('degree_level')"
                 v-model="formData.gender"
                 :options="degreeLevels"
                 :placeholder="$t('select_degree')"
                 icon="i-heroicons-academic-cap"
-                
                 />
             </div>
             <div class="form-group">
@@ -63,8 +59,7 @@
                 />
             </div>
             <div class="form-group">
-                <label class="form-label">{{ $t('batch') }}</label>
-                <RInput
+                <RInput :label="$t('batch')"
                 v-model="formData.batch" 
                 :placeholder="$t('enter_batch')"
                 icon="i-heroicons-calendar"
@@ -86,8 +81,7 @@
             <h4 class="column-title">{{ $t('contact_academic') }}</h4>
             
             <div class="form-group">
-                <label class="form-label">{{ $t('phone_number') }}</label>
-                <RInput
+                <RInput :label="$t('phone_number')"
                 v-model="formData.phoneNumber" 
                 :placeholder="$t('enter_phone')"
                 icon="i-heroicons-phone"
@@ -96,17 +90,14 @@
                 />
             </div>
             <div class="form-group">
-                <label class="form-label">{{ $t('specialization') }}</label>
-                <RInput
+                <RInput :label="$t('specialization')"
                 v-model="formData.specialization" 
                 :placeholder="$t('enter_specialization')"
                 icon="i-heroicons-light-bulb"
-                
                 />
             </div>
             <div class="form-group">
-                <label class="form-label">{{ $t('semester') }}</label>
-                <RSelect
+                <RSelect :label="$t('semester')"
                 v-model="formData.semester"
                 :options="semesterOptions"
                 :placeholder="$t('select_semester')"
@@ -171,16 +162,13 @@
                 v-model="formData.major"
                 :placeholder="$t('enter_major')"
                 icon="i-heroicons-pencil-square"
-                
                 />
             </div>
             <div class="form-group">
-                <label class="form-label">{{ $t('hour') }}</label>
-                <RInput
+                <RInput :label="$t('hour')"
                 v-model="formData.hour" 
                 :placeholder="$t('enter_hours')"
                 icon="i-heroicons-clock"
-                
                 type="number"
                 />
             </div>
@@ -419,52 +407,50 @@ const semesterOptions = ref(['Semester 1', 'Semester 2', 'Semester 3', 'Semester
 const currentMonth = ref(new Date().toLocaleString('default', { month: 'long', year: 'numeric' }));
 
 const fetchTeachingSummary = async () => {
-      try {
-        const { data, error } = await useHttp('/api/time_record/summary', {
-            method:"POST",
-          data: {
-            ProfessorId:null,
-            // StartDate:startDate.value,
-            // EndDate:endDate.value,
-            StartDate:'',
-            EndDate:''
-          }
-        });
-
-        if (error.value) {
-          throw createError({
-            statusCode: error.statusCode,
-            statusMessage: error.data?.message || 'Failed to fetch teaching summary'
-          });
-        }
-
+  try {
+    const { data, error } = await useHttp('/api/time_record/summary', {
+      method:"POST",
+      data: {
+        ProfessorId:null,
+        // StartDate:startDate.value,
+        // EndDate:endDate.value,
+        StartDate:'',
+        EndDate:''
+      }
+    });
+    if (error.value) {
+      throw error.value
+      // throw createError({
+      //   statusCode: error.statusCode,
+      //   statusMessage: error.data?.message || 'Failed to fetch teaching summary'
+      // });
+    }
     formData.value = {
       ...formData.value,
-      professorId: data.professor.ID,
-      professorName: data.professor.NAME,
-      degreeLevel: data.professor.DEGREE_LEVEL,
-      phoneNumber: data.professor.PHONE_NUMBER,
-      specialization: data.professor.SPECIALIZATION,
-      graduationYear: data.professor.GRADUATION_YEAR,
-      dateOfBirth: data.professor.DATE_OF_BIRTH,
-      records: data.records.map(record => ({
-        id: record.ID,
-        teachDate: record.TEACHING_DATE,
-        subjectContent: record.LESSON_CONTENT,
-        times: record.TIMES,
-        hours: record.HOURS,
-        timeLength: record.DURATION,
-        attendance: record.ATTENDANCE,
-        other: record.NOTES
+      professorId: data.value?.professor.Id,
+      professorName: data.value?.professor.Name,
+      degreeLevel: data.value?.professor.DegreeLevel,
+      phoneNumber: data.value?.professor.PhoneNumber,
+      specialization: data.value?.professor.Specialization,
+      graduationYear: data.value?.professor.GraduationYear,
+      dateOfBirth: data.value?.professor.DOB,
+      records: data.value?.records.map(record => ({
+        id: record.Id,
+        teachDate: record.TeachingDate,
+        subjectContent: record.LessonContent,
+        times: record.Times,
+        hours: record.Hours,
+        timeLength: record.Duration,
+        attendance: record.Attendance,
+        other: record.Notes
       })),
-      totalHours: data.summary.totalHours
+      totalHours: data.value?.summary.totalHours
     };
-        return data.value;
-      } catch (error) {
-        console.log('Error fetching teaching summary:', error);
-        throw error;
-      }
-    };
+    return data.value;
+  } catch (error) {
+    useToast().add({title:error?.Message || 'Error fetching teaching summary', color:'red'})
+  }
+};
   
 // Fetch data on mount
 onMounted(async () => {

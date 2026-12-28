@@ -1,31 +1,29 @@
 <template>
-  <UModal v-model="isOpen" :title="$t('import')" :dismissible="!isImporting">
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="file" accept=".xlsx,.xls,.csv" :disabled="isParsing || isImporting" @change="onFile" />
-          <UButton variant="link" icon="i-lucide-download" :label="$t('download_template')" @click="downloadTemplate" />
-        </div>
-
-        <UAlert v-if="result && !errors.length" color="success" variant="subtle"
-          :title="`${result.students.length} ${$t('record')}`" />
-
-        <UAlert v-if="errors.length" color="error" variant="subtle" :title="`${errors.length} ${$t('errors')}`">
-          <template #description>
-            <ul class="max-h-60 overflow-y-auto">
-              <li v-for="(e, i) in errors.slice(0, 100)" :key="i">
-                <template v-if="e.row">{{ $t('row') }} {{ e.row }}, {{ e.field }}: </template>{{ $t(e.code) }}
-              </li>
-            </ul>
-          </template>
-        </UAlert>
+  <RModal v-model="isOpen" :title="$t('import')" :dismissible="!isImporting">
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="file" accept=".xlsx,.xls,.csv" :disabled="isParsing || isImporting" @change="onFile" />
+        <UButton variant="link" icon="i-lucide-download" :label="$t('download_template')" @click="downloadTemplate" />
       </div>
+      <UAlert v-if="result && !errors.length" color="success" variant="subtle"
+        :title="`${result.students.length} ${$t('record')}`" />
+      <UAlert v-if="errors.length" color="error" variant="subtle" :title="`${errors.length} ${$t('errors')}`">
+        <template #description>
+          <ul class="max-h-60 overflow-y-auto">
+            <li v-for="(e, i) in errors.slice(0, 100)" :key="i">
+              <template v-if="e.row">{{ $t('row') }} {{ e.row }}, {{ e.field }}: </template>{{ $t(e.code) }}
+            </li>
+          </ul>
+        </template>
+      </UAlert>
+    </div>
 
     <template #footer>
-        <UButton color="neutral" variant="outline" :label="$t('cancel')" :disabled="isImporting" @click="isOpen = false" />
-        <UButton :label="$t('import')" :loading="isImporting || isParsing"
-          :disabled="!result?.students.length || errors.length > 0" @click="submit" />
+        <RBtn type="cancel" color="cancel" variant="outline" :label="$t('cancel')" :disabled="isImporting" @click="isOpen = false" />
+        <UButton type="save" color="save" :label="$t('import')" :loading="isImporting || isParsing"
+          :RBtn="!result?.students.length || errors.length > 0" @click="submit" />
     </template>
-  </UModal>
+  </RModal>
 </template>
 
 <script setup>
@@ -68,7 +66,7 @@ async function submit() {
   if (isImporting.value) return
   isImporting.value = true
   try {
-    const { error } = await useHttp('/api/student/import', {
+    const { error } = await useHttp('/api/students/import', {
       method: 'POST',
       data: { students: result.value.students }
     })

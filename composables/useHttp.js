@@ -2,6 +2,7 @@
 // Nuxt ^3.15 auto-imports everything exported from /composables, so no import is needed at call sites.
 // Requires: npm i axios
 import axios from 'axios';
+import  getUrl  from '../utils/getUrl.js'
 
 /**
  * Axios-based HTTP composable. Never throws; resolves to refs.
@@ -101,9 +102,9 @@ export async function useHttp(endpoint, defaultOptions = {}) {
         i18nCookie.value = null;
 
         const currentPath = route.fullPath;
-        nuxtApp.runWithContext(() =>
-          navigateTo(`/auths/login?next=${encodeURIComponent(currentPath)}`, { replace: true })
-        );
+        navigateTo(`/auths/login?next=${encodeURIComponent(currentPath)}`, { replace: true })
+        // nuxtApp.runWithContext(() =>
+        // );
 
         error.value = 'Unauthorized - Redirected to login';
       } else {
@@ -114,7 +115,7 @@ export async function useHttp(endpoint, defaultOptions = {}) {
             data: err.response?.data,
           });
         }
-        error.value = err.response?.data?.message || err.message || 'Unknown error occurred';
+        error.value = err.response?.data?.Message || err.message || 'Unknown error occurred';
       }
     } finally {
       pending.value = false;

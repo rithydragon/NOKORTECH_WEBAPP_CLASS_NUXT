@@ -145,13 +145,13 @@ const menuUi = {
 
   button#{$root}__field {
     width: 100%;
-    border-radius: 13px;
+    border-radius: 12px;
     background-color: var(--bg-wrapper);
     color: var(--c-text);
-    box-shadow: inset 0 0 0 1px var(--nokor-w-b-3);
+    box-shadow: inset 0 0 0 1px var(--color-w-b-3);
     transition: box-shadow 150ms ease;
-    border: 1px solid var(--c-muted);
-    height:43px !important;
+    border: 1px solid var(--color-w-b-3);
+    height:38px !important;
 
     &:focus {
       box-shadow: inset 0 0 0 2px var(--c-accent);

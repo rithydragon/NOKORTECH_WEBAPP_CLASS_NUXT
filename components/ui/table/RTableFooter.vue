@@ -5,7 +5,7 @@
       <slot name="footerLeft" />
       <div v-if="options?.info" class="pg__info">
         <span>{{ $t('total_record') }}</span>
-        <strong class="pg__info-count">: <AnimatedValue :value="total" :num-font-size="12" :loading="loading" /></strong>
+        <strong class="pg__info-count">: {{total}}</strong>
       </div>
       <div class="pg__other">
         <slot name="footerCenter" />

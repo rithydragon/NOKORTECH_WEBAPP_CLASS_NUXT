@@ -1,61 +1,67 @@
-import CryptoJS from 'crypto-js'
-import { useRoute, useRuntimeConfig, navigateTo } from '#imports'
-
-export function useQueryParams() {
-  const route = useRoute()
-  const runtimeConfig = useRuntimeConfig()
-  const secretKey = runtimeConfig.public.encryptionSecret || 'fallback-secret-key'
-
-  const encrypt = (data) => {
-    try {
-      return CryptoJS.AES.encrypt(JSON.stringify(data), secretKey).toString()
-    } catch (err) {
-      console.log('Encryption failed:', err)
-      return null
-    }
+import { useToast } from "#imports";
+import queryString from "query-string";
+export default (key, value) => {
+  const toast = useToast();
+  const currentUrl = new URL(window.location.href);
+  const currentQueryParams = queryString.parse(currentUrl.search);
+  if (key == "keep") {
+    const updatedQueryString = queryString.stringify(currentQueryParams);
+    const updatedUrl = `?${updatedQueryString}`;
+    return updatedUrl;
   }
-
-  const decrypt = (ciphertext) => {
+  if (value == "delete") {
+    delete currentQueryParams[key];
+    const updatedQueryString = queryString.stringify(currentQueryParams);
+    const updatedUrl = `?${updatedQueryString}`;
+    // window.history.replaceState({}, '', updatedUrl);
+    return updatedUrl;
+  }
+  if ((typeof value === "object" || Array.isArray(value)) && key) {
+    // Encode an object into the query parameter
     try {
-      const bytes = CryptoJS.AES.decrypt(ciphertext, secretKey)
-      const decryptedStr = bytes.toString(CryptoJS.enc.Utf8)
-      return JSON.parse(decryptedStr)
+      const jsonString = JSON.stringify(value);
+      // const base64String = btoa(jsonString);
+      const base64String = btoa(unescape(encodeURIComponent(jsonString)));
+      const urlSafeBase64String = encodeURIComponent(base64String);
+      const newQueryParams = {
+        ...currentQueryParams,
+        [key]: urlSafeBase64String,
+      };
+      const updatedQueryString = queryString.stringify(newQueryParams);
+      if (updatedQueryString.length > 2000) {
+        toast.add({
+          color: "yellow",
+          title: "Query string exceeds 2000 characters, truncating.",
+        });
+        // return ""; // Return current URL if too long
+      }
+      const updatedUrl = `?${updatedQueryString}`;
+      return updatedUrl;
     } catch (error) {
-      console.log('Decryption failed for:', ciphertext, error)
-      return null
+      console.error("Error encoding object:", error);
+      return currentUrl.href; // Return current URL if encoding fails
     }
   }
 
-  const queryParams = (path, data, key) => {
-    // Read mode
-    if (!path) {
-      const result = {}
-      for (const [k, v] of Object.entries(route.query)) {
-        result[k] = decrypt(v)
+  // Decode the query parameter into an object
+  if (!value && !key && Object.keys(currentQueryParams).length > 0) {
+    let newObj = {};
+    for (let paramName in currentQueryParams) {
+      try {
+        const base64StringDecoded = decodeURIComponent(
+          currentQueryParams[paramName]
+        );
+        // const jsonStringDecoded = atob(base64StringDecoded);
+        const jsonStringDecoded = decodeURIComponent(
+          escape(atob(base64StringDecoded))
+        );
+        const jsonObjectDecoded = JSON.parse(jsonStringDecoded);
+        newObj[paramName] = jsonObjectDecoded; // Use paramName to assign to newObj keys
+      } catch (error) {
+        newObj[paramName] = currentQueryParams[paramName];
       }
-      console.log("Decrypted params: ", result) // ✅ Add this
-      return result
     }
-
-    // Write mode
-    const queryKey = key || '_e'
-
-    console.log( "key ==========> : ", queryKey)
-
-    if (typeof data !== 'object') {
-      console.warn('[useQueryParams] Only object or array is allowed')
-      return
-    }
-
-    const encrypted = encrypt(data)
-
-    return navigateTo({
-      path,
-      query: {
-        [queryKey]: encrypted
-      }
-    })
+    return newObj;
   }
-
-  return queryParams
-}
+  return null;
+};

@@ -16,10 +16,10 @@
       </PopoverButton>
     </RTooltip>
 
-    <!-- mount / unmount hooks cover every way of opening and closing: click, keyboard, Esc, outside -->
-    <PopoverPanel v-slot="{ close }" class="r-popover" :class="props.class" @vue:mounted="onPanelOpen"
-      @vue:unmounted="onPanelClose">
-      <div class="r-filter-header">
+    <PopoverPanel v-slot="{ close }" class="r-filter-panel" :class="props.class">
+      <!-- PopoverPanel stays mounted when closed, so hook an element inside it:
+           this covers every way of opening and closing (click, keyboard, Esc, outside) -->
+      <div class="r-filter-header" @vue:mounted="onPanelOpen" @vue:unmounted="onPanelClose">
         <h3 class="font-medium text-sm">{{ $t('filter') }}</h3>
         <button type="button" :aria-label="$t('close')" @click="onCancel(close)">
           <i class="ri-close-fill" aria-hidden="true" />
@@ -216,7 +216,13 @@ defineExpose({
 .rty-content .r-btn-filter,
 .rty-modal .r-btn-filter { background: var(--bg-wrapper); }
 
-.r-popover {
+// own class name: a generic `.r-popover` collides with other popover styles
+.r-filter-panel {
+  display: flex;
+  flex-direction: column;
+  width: max-content; // don't shrink to the width of the trigger button
+  min-width: 18rem;
+  max-width: calc(100vw - 2rem);
   position: absolute;
   z-index: 100;
   margin-top: 14px;
