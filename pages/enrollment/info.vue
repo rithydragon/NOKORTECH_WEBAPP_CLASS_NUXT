@@ -4,7 +4,7 @@
     <RContent>
       <div class="flex justify-between items-center mb-6">
         <h1 class="text-2xl font-bold">{{ $t('enrollment_detail') }}</h1>
-        <UButton :label="$t('close')" icon="i-heroicons-arrow-left" color="gray" @click="navigateTo('/enrollment')" />
+        <UButton :label="$t('close')" icon="i-heroicons-arrow-left" color="gray" @click="navigateTo(localePath('/enrollment'))" />
       </div>
 
       <p v-if="loading" role="status">{{ $t('loading') }}</p>
@@ -40,9 +40,7 @@ const loading = ref(true)
 const errorText = ref('')
 
 // ASSUMPTION: useQueryParams stores the object as JSON in route.query.enrollment.
-const enrollmentData = computed(() => {
-  queryParams()?.enrollment
-})
+const enrollmentData = computed(() => queryParams().enrollment)
 
 const formatDate = (value) => (value ? rtydate(value).format('MMM dd, yyyy') : '')
 const audit = (name, value) => [name, value && rtydate(value).format('MMM dd, yyyy hh:mm A')].filter(Boolean).join('\n')
@@ -69,16 +67,26 @@ const loadRecord = async () => {
     const { data, error } = await useHttp(`/api/enrollment/info`, { method: 'POST', data: { Id: enrollmentData.value?.Id } })
     if (error.value) error.value
     else record.value = data.value
+    if (!record.value) errorText.value = t('data_not_found')
   }catch(e){
     useToast().add({title: e?.Message || 'Error get data', color:'red'})
-    if (!record.value && !errorText.value) errorText.value = t('data_not_found')
   } finally{
     loading.value = false
   }
 }
 
-onMounted(loadRecord)
-watch(() => route.query.enrollment, loadRecord)
+// onMounted(async() => {
+//   await loadRecord()
+// })
+watch(
+  () => enrollmentData.value?.Id,
+  async (newId, oldId) => {
+    if (newId && newId !== oldId) {
+      await loadRecord()
+    }
+  },
+  { immediate: true }
+)
 
 definePageMeta({ layout: 'navbar', middleware: 'auth' })
 </script>

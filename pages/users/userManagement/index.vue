@@ -249,8 +249,9 @@ const loadUser = (user) => {
 }
 
 const viewUser = (data) => {
+  const param = queryParams('user',{ data } )
   const path = '/users/userManagement/info'
-  queryParams(path,'user', data, ) // ✅ No error here
+  navigateTo(localePath(path+param))
 }
 
 // Handle form submission

@@ -203,7 +203,10 @@ const openEdit = (row) => {
 }
 
 // Only the Id travels in the URL; the info page loads fresh data itself.
-const openInfo = (row) => queryParams('/enrollment/info','enrollment', { Id: row.Id })
+const openInfo = (row) => {
+  const param = queryParams('enrollment',{ Id: row.Id } )
+  navigateTo(localePath(`/enrollment/info${param}`))
+}
 
 const reloadTable = async () => {
   dataTable.value?.reload?.()
