@@ -1,262 +1,223 @@
 <template>
-  <div ref="dropdown" class="user-profile-wrap">
-    <button
-      type="button"
-      class="avatar-trigger"
-      :aria-expanded="dropdownOpen"
-      @click="toggleDropdown"
-    >
-      <RAvatar :src="user?.ImagePath" size="xs" />
-    </button>
-
-    <Transition name="profile-pop">
-      <div v-if="dropdownOpen" class="profile-dropdown" role="menu">
-        <!-- Header / User Info -->
-        <div class="profile-header">
-          <div class="profile-avatar-box">
-            <RAvatar :src="user?.ImagePath" :gender="user?.Gender" size="64" />
-            <button
-              type="button"
-              class="camera-badge"
-              aria-label="Change avatar"
-              :disabled="uploadingAvatar"
-              @click="pickAvatar"
-            >
-              <i :class="uploadingAvatar ? 'ri-loader-4-line animate-spin' : 'ri-camera-2-line'" />
-            </button>
-            <input
-              ref="avatarInput"
-              type="file"
-              accept="image/*"
-              class="hidden"
-              @change="onAvatarSelected"
-            />
-          </div>
-
-          <div class="profile-meta">
-            <p class="profile-name">
-              {{ tBy({ en: user?.NameEnglish, km: user?.Name }) || user?.Username || 'User' }}
-            </p>
-            <p v-if="user?.Email" class="profile-email">{{ user.Email }}</p>
-          </div>
+  <div class="user-profile-wrap">
+    <RPopover>
+      <template #default="{ open }">
+        <div type="button" class="profile-trigger" aria-label="Account menu" :aria-expanded="open">
+          <RAvatar :src="user?.ImagePath" size="xs" />
         </div>
+      </template>
 
-        <div class="profile-divider" />
+      <template #panel="{ close }">
+        <div class="profile-dropdown">
+          <!-- Header / User Info -->
+          <div class="profile-header">
+            <div class="profile-avatar-box">
+              <RAvatar :src="user?.ImagePath" :gender="user?.Gender" size="64" />
+              <button
+                type="button"
+                class="camera-badge"
+                aria-label="Change avatar"
+                :disabled="uploadingAvatar"
+                @click="pickAvatar"
+              >
+                <i :class="uploadingAvatar ? 'ri-loader-4-line animate-spin' : 'ri-camera-2-line'" />
+              </button>
+            </div>
 
-        <!-- Menu Items -->
-        <nav class="profile-menu">
-          <RLink
-            v-for="item in menuItems"
-            :key="item.name"
-            :to="item.link"
-            class="profile-menu-item"
-            role="menuitem"
-            @click="closeDropdown"
-          >
-            <i :class="item.icon" class="profile-menu-icon" />
-            <span>{{ item.name }}</span>
-          </RLink>
-        </nav>
+            <div class="profile-meta">
+              <p class="profile-name">{{ displayName }}</p>
+              <p v-if="user?.Email" class="profile-email">{{ user.Email }}</p>
+            </div>
+          </div>
 
-        <div class="profile-divider" />
+          <div class="profile-divider" />
 
-        <!-- Footer / Logout -->
-        <button
-          type="button"
-          class="profile-logout"
-          role="menuitem"
-          @click="logoutAction"
-        >
-          <i class="ri-logout-circle-r-line" />
-          <span>{{ $t("logout") }}</span>
-        </button>
-      </div>
-    </Transition>
+          <!-- Menu Items -->
+          <nav class="profile-menu">
+            <RLink
+              v-for="item in menuItems"
+              :key="item.name"
+              :to="item.link"
+              class="profile-menu-item"
+              @click="close()"
+            >
+              <i :class="item.icon" class="profile-menu-icon" />
+              <span>{{ item.name }}</span>
+            </RLink>
+          </nav>
+
+          <div class="profile-divider" />
+
+          <!-- Footer / Logout -->
+          <button type="button" class="profile-logout" @click="logout(close)">
+            <i class="ri-logout-circle-r-line" />
+            <span>{{ $t('logout') }}</span>
+          </button>
+        </div>
+      </template>
+    </RPopover>
+
+    <!-- outside the popover, so it survives the panel closing while the file dialog is open -->
+    <input ref="avatarInput" type="file" accept="image/*" class="hidden" @change="onAvatarSelected" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
-import { useRouter } from "vue-router";
-import { useAuthStore } from "~/stores/auth";
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '~/stores/auth'
 
-const authStore = useAuthStore();
-const router = useRouter();
-const dropdownOpen = ref(false);
-const dropdown = ref(null);
-const avatarInput = ref(null);
-const uploadingAvatar = ref(false);
-const user = ref(null);
+const authStore = useAuthStore()
+const router = useRouter()
+const toast = useToast()
+
+const user = ref(null)
+const avatarInput = ref(null)
+const uploadingAvatar = ref(false)
 
 const menuItems = [
-  { name: "Profile", link: "/users/profile", icon: "ri-user-2-line" },
-  { name: "Settings", link: "#", icon: "ri-settings-3-line" },
-];
+  { name: 'Profile', link: '/users/profile', icon: 'ri-user-2-line' },
+  { name: 'Settings', link: '#', icon: 'ri-settings-3-line' }
+]
 
-onMounted(async () => {
+const displayName = computed(() =>
+  tBy({ en: user.value?.NameEnglish, km: user.value?.Name }) || user.value?.Username || 'User'
+)
+
+async function loadProfile() {
   try {
-    user.value = await authStore.getUserProfile();
+    user.value = await authStore.getUserProfile()
   } catch (error) {
-    console.log("Error loading user profile in component:", error);
+    console.error('Error loading user profile:', error)
   }
-});
+}
 
-const handleClickOutside = (event) => {
-  if (dropdown.value && !dropdown.value.contains(event.target)) {
-    closeDropdown();
-  }
-};
-
-const closeDropdown = () => {
-  dropdownOpen.value = false;
-  document.removeEventListener("click", handleClickOutside);
-};
-
-const toggleDropdown = () => {
-  dropdownOpen.value = !dropdownOpen.value;
-  if (dropdownOpen.value) {
-    document.addEventListener("click", handleClickOutside);
-  } else {
-    document.removeEventListener("click", handleClickOutside);
-  }
-};
+onMounted(loadProfile)
 
 const pickAvatar = () => {
-  if (uploadingAvatar.value) return;
-  avatarInput.value?.click();
-};
+  if (!uploadingAvatar.value) avatarInput.value?.click()
+}
 
-const onAvatarSelected = async (event) => {
-  const input = event.target;
-  const file = input.files?.[0];
-  input.value = "";
-  if (!file) return;
+async function onAvatarSelected({ target }) {
+  const file = target.files?.[0]
+  target.value = '' // allow picking the same file again
+  if (!file) return
 
-  const toast = useToast();
-  const formData = new FormData();
-  formData.append("Image", file, file.name || "avatar.png");
+  const formData = new FormData()
+  formData.append('Image', file, file.name || 'avatar.png')
 
-  uploadingAvatar.value = true;
+  uploadingAvatar.value = true
   try {
-    const { data, error } = await useHttp("/api/user/upload_avatar", {
-      method: "POST",
+    const { data, error } = await useHttp('/api/user/upload_avatar', {
+      method: 'POST',
       data: formData,
-      headers: { "Content-Type": undefined },
-    });
+      headers: { 'Content-Type': undefined }
+    })
+    if (error.value) throw error.value
 
-    if (error.value) {
-      toast.add({ color: "red", title: error.value });
-      return;
-    }
+    const path = data.value?.ImagePath ?? data.value?.data?.imagepath ?? data.value?.imagepath
+    if (path && user.value) user.value = { ...user.value, ImagePath: path }
+    else await loadProfile()
 
-    const updatedPath = data.value?.ImagePath ?? data.value?.data?.imagepath ?? data.value?.imagepath;
-    if (updatedPath && user.value) {
-      user.value = { ...user.value, ImagePath: updatedPath };
-    } else {
-      user.value = await authStore.getUserProfile();
-    }
-    toast.add({ color: "green", title: "Avatar updated" });
+    toast.add({ color: 'green', title: 'Avatar updated' })
+  } catch (error) {
+    console.error('Avatar upload failed:', error)
+    toast.add({ color: 'red', title: 'Avatar upload failed', description: error?.message })
   } finally {
-    uploadingAvatar.value = false;
+    uploadingAvatar.value = false
   }
-};
+}
 
-const logoutAction = async () => {
-  closeDropdown();
-  user.value = null;
-  if (typeof clearUserData === "function") {
-    clearUserData();
-  }
-  await router.push("/auths/login");
-};
-
-onBeforeUnmount(() => {
-  document.removeEventListener("click", handleClickOutside);
-});
+async function logout(close) {
+  close()
+  user.value = null
+  if (typeof clearUserData === 'function') clearUserData()
+  await router.push('/auths/login')
+}
 </script>
 
 <style lang="scss">
 .user-profile-wrap {
-  position: relative;
   display: inline-flex;
+  flex-shrink: 0; // keeps the navbar from squeezing the avatar
   align-items: center;
+
+  --r-popover-bg: var(--nokor-w-b-5);
+  --r-popover-border: var(--color-border);
+  --r-popover-radius: 16px;
+}
+
+.profile-trigger {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 9999px;
 }
 
 .profile-dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
   width: 270px;
   padding: 14px;
-  border-radius: 16px;
-  background-color: var(--nokor-w-b-5);
   color: var(--general-text-color);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
-  z-index: 50;
 }
 
 .profile-header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
   gap: 10px;
   padding: 6px 4px 10px;
+  text-align: center;
 }
 
 .profile-avatar-box {
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .camera-badge {
   position: absolute;
   right: -2px;
   bottom: -2px;
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-wrapper);
-  color: var(--primary-color);
-  border: 1px solid var(--color-border);
+  width: 24px;
+  height: 24px;
   font-size: 13px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  color: var(--primary-color);
+  background: var(--bg-wrapper);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
 }
 
 .profile-meta {
-  min-width: 0;
   width: 100%;
+  min-width: 0;
+}
+
+.profile-name,
+.profile-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .profile-name {
-  margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .profile-email {
-  margin: 2px 0 0;
+  margin-top: 2px;
   font-size: 0.8rem;
   color: var(--nokor-w-b-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .profile-divider {
   height: 1px;
-  background: var(--color-border);
   margin: 6px 0;
+  background: var(--color-border);
 }
 
 .profile-menu {
@@ -266,62 +227,44 @@ onBeforeUnmount(() => {
   padding: 2px 0;
 }
 
-.profile-menu-item {
+.profile-menu-item,
+.profile-logout {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
   border-radius: 10px;
   font-size: 0.9rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.profile-menu-item {
   font-weight: 500;
   color: var(--general-text-color);
-  text-decoration: none;
-  transition: background-color 0.18s ease, color 0.18s ease;
+
+  .profile-menu-icon {
+    font-size: 1.05rem;
+    color: var(--nokor-w-b-3);
+    transition: color 0.18s ease;
+  }
 
   &:hover {
-    background-color: var(--bg-content);
     color: var(--primary-color);
+    background-color: var(--bg-content);
+
+    .profile-menu-icon {
+      color: var(--primary-color);
+    }
   }
-}
-
-.profile-menu-icon {
-  font-size: 1.05rem;
-  color: var(--nokor-w-b-3);
-  transition: color 0.18s ease;
-}
-
-.profile-menu-item:hover .profile-menu-icon {
-  color: var(--primary-color);
 }
 
 .profile-logout {
   width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-danger);
-  font-size: 0.9rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.18s ease;
+  color: var(--color-danger);
 
   &:hover {
     background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
   }
-}
-
-.profile-pop-enter-active,
-.profile-pop-leave-active {
-  transition: opacity 0.16s ease, transform 0.16s ease;
-}
-
-.profile-pop-enter-from,
-.profile-pop-leave-to {
-  opacity: 0;
-  transform: translateY(-6px) scale(0.98);
 }
 </style>

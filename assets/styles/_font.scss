@@ -17,6 +17,14 @@ $font-600: "en-600", "km-600";
   --font-600: "en-600", "km-600";
 }
 
+
+// // Font family variables
+:root {
+  --font-english: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-khmer: 'Khmer OS Siemreap', 'Noto Sans', sans-serif;
+  --font-base: var(--font-english); // Default to English
+}
+
 // Define font faces
 @font-face {
   font-family: 'Noto Sans';
@@ -44,14 +52,8 @@ $font-600: "en-600", "km-600";
     url('/fonts/khmer-os/KhmerOSsiemreap.woff') format('woff');
 }
 
-// // Font family variables
-// :root {
-//   --font-english: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-//   --font-khmer: 'Khmer OS Siemreap', 'Noto Sans', sans-serif;
-//   --font-base: var(--font-english); // Default to English
-// }
 
-/* Define the Khmer font (km-200) */
+//-------------------- Khmer font ---------------------
 @font-face {
   font-family: 'km-200';
   src: url('~assets/fonts/KhmerOSfreehand.ttf') format('truetype');
@@ -60,30 +62,16 @@ $font-600: "en-600", "km-600";
 }
 
 @font-face {
-  font-family: 'ralyne';
-  src: url('~assets/fonts/Ralyne Demo.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'km-os-battambang';
-  src: url('~assets/fonts/KhmerOSbattambang.ttf') format('truetype');
+  font-family: 'km-400';
+  src: url('../fonts/KhmerOSbattambang.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
 
 /* Define the Cham font (en-200) */
 @font-face {
-  font-family: 'en-200';
+  font-family: 'km-200';
   src: url('~assets/fonts/NotoSansCham-Regular.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'customfont';
-  src: url('~assets/fonts/SourceSansPro-Regular.ttf.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
 }
@@ -93,9 +81,11 @@ $font-600: "en-600", "km-600";
   src: url(assets/fonts/KhmerOSSiemreap.ttf);
 }
 
+
+// ------------------- English font -----------------------
 @font-face {
   font-family: "en-400";
-  src: url(assets/fonts/Inter_Regular.ttf);
+  src: url('../fonts/Inter_Regular.ttf') format('truetype');
 }
 
 @font-face {
@@ -108,6 +98,15 @@ $font-600: "en-600", "km-600";
   font-family: "km-500";
   src: url(assets/fonts/khmer_moul.ttf);
 }
+
+
+@font-face {
+  font-family: 'ralyne';
+  src: url('~assets/fonts/Ralyne Demo.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 
 // from variables.scss
 .font-normal {

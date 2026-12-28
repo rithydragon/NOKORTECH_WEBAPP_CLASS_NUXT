@@ -138,7 +138,7 @@ const btnClass = 'flex size-8 shrink-0 items-center justify-center rounded-full 
 
     <footer
       v-if="$slots.footer"
-      class="flex min-h-14 shrink-0 items-center justify-end gap-[var(--sp-2)] px-[15px] py-2"
+      class="flex min-h-14 shrink-0 items-center justify-end gap-2 px-[15px] py-2"
       :class="ui.footer"
     >
       <slot name="footer" :close="close" />

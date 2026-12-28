@@ -1,323 +1,318 @@
 <template>
-    <RPageWrapper>
-      <RContent>
-        <header class="w-full items-center header-font header-font">
-          <div class="text-center mb-6 w-full flex justify-end">
-            <div class="flex flex-col gap-[15px]">
-                <h1 class="text-lg font-bold khmer-moul">{{ $t('kingdom_of_cambodia')}}</h1>
-                <h1 class="text-gray-600">{{ $t('nation_religion_king')}}</h1>
+  <RTYHead :title="$t('student_list')" />
+  <RPageWrapper>
+    <RContent>
+      <RTable ref="tblRef" :api="API" :columns="columns" @update:data="handleFilters">
+        <template #headerApplyFilter>
+          <RTblFilter @on-click="applyFilters" @on-open="resetDraft" @on-cancel="resetDraft">
+            <div class="filter-grid">
+              <RSelect v-model="draft.ClassId" :options="classOptions" value-key="value" :placeholder="$t('class')" />
+              <RSelect v-model="draft.Gender" :options="genderOptions" :placeholder="$t('gender')" />
+              <RSelect v-model="draft.StudentStatus" :options="statusOptions" :placeholder="$t('status')" />
+              <UButton color="neutral" variant="ghost" icon="i-lucide-x" :label="$t('clear_all')" @click="clearDraft" />
             </div>
+          </RTblFilter>
+        </template>
+
+        <template #headerRight>
+          <UButton color="neutral" variant="outline" icon="i-lucide-download" :label="$t('export_as_excel')"
+            :loading="isExporting" @click="exportExcel" />
+          <UButton color="neutral" variant="outline" icon="i-lucide-upload" :label="$t('import')"
+            @click="isImportOpen = true" />
+          <UButton icon="i-lucide-plus" :label="$t('add_new')" @click="openForm()" />
+        </template>
+
+        <!-- <template #no="{ rowIndex }">{{ rowOffset + rowIndex + 1 }}</template> -->
+
+        <template #avatar="{ rowData }">
+          <RAvatar :src="rowData.ImagePath || ''" size="30" :gender="rowData.Gender" :active="rowData.StudentStatus" />
+        </template>
+
+        <template #gender="{ rowData }">
+          <UBadge v-if="rowData.Gender" variant="subtle" :color="isFemale(rowData) ? 'secondary' : 'info'"
+            :label="genderLabel(rowData.Gender)" />
+        </template>
+
+        <template #status="{ rowData }">
+          <UBadge :color="rowData.StudentStatus === 1 ? 'success' : 'error'"
+            :label="$t(rowData.StudentStatus === 1 ? 'active' : 'inactive')" />
+        </template>
+
+        <template #CreatedBy="{ rowData }">
+          <div class="flex flex-col">
+            <span>@{{ rowData.CreatedBy ? rowData.CreatedBy : '...' }}</span>
+            <span class="color-sub-text">{{ rtydate(rowData.CreatedAt).format('MMM dd, yyyy HH:MM A') }}</span>
           </div>
-          <div class="text-center mb-6 w-full flex justify-start">
-            <div>
-                <h1 class="text-lg font-bold">{{ $t('moeys')}}</h1>
-                <h1 class="text-gray-600">{{ $t('school') }} {{ $t('school_name') }}</h1>
-            </div>
+        </template>
+
+        <template #UpdatedBy="{ rowData }">
+          <div class="flex flex-col">
+            <span>@{{ rowData.UpdatedBy ? rowData.UpdatedBy : '...' }}</span>
+            <span class="color-sub-text">{{ rtydate(rowData.UpdatedAt).format('MMM dd, yyyy hh:mm A') }}</span>
           </div>
-        </header>
-        <div class="flex flex-col justify-center items-center header-font">
-            <div class="flex-1 gap-2 text-center items-center">
-                <div class="text-center pb-4">
-                    <h1 class="text-lg font-bold">{{ $t('student_score_record_list') }}</h1>
-                </div>
-                <div class="flex gap-[20px] justify-center">
-                    <div class="flex items-center "><h1>{{ $t('major') }} : Mojor</h1></div>
-                    <div class="flex items-center"><h1>{{ $t('subject') }} : Subject</h1></div>
-                </div>
-                <div  class="flex gap-[20px]  justify-center">
-                    <div class="flex items-center"><h1>{{ $t('group') }} : Group</h1></div>
-                    <div class="flex items-center"><h1>{{ $t('batch') }} : Batch </h1></div>
-                    <div class="flex items-center"><h1>{{ $t('time') }} : Time</h1> </div>
-                </div>
-                <div class="flex gap-[20px]  justify-center">
-                    <div class="flex items-center"><h1>{{ $t('academic_year') }} : Group</h1></div>
-                    <div class="flex items-center"><h1>{{ $t('semester') }} : Batch</h1></div>
-                </div>
-            </div>
-        </div>
-        <RBtnReload @click="reloadData()" />
-        <UProgress v-if="isLoading" size="xs" orientation="horizontal" color="neutral" />
-      <div class="student-table-container">
-        <table class="creative-table">
-          <thead>
-            <tr>
-              <th colspan="2">{{ $t('no_num') }}</th>
-              <th>{{ $t('code') }}</th>
-              <th>{{ $t('surname_name') }}</th>
-              <th>{{ $t('name_latin') }}</th>
-              <th>{{ $t('gender') }}</th>
-              <th>{{ $t('status') }}</th>
-              <th>{{ $t('dob') }}</th>
-              <th>{{ $t('phone_number') }}</th>
-              <th>{{ $t('note') }}</th>
-              <th>{{ $t('action') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(student, index) in students" :key="index">
-              <td>{{ index + 1 }}</td>
-              <td>
-                <div class="avatar-cell">
-                  <RAvatar
-                    :src="student?.ImagePath || ''"
-                    size="30"
-                    :gender="student?.StudentGender"
-                    :active="student?.StudentStatus"
-                  />
-                </div>
-              </td>
-              <td>{{ student.StudentCode }}</td>
-              <td>{{ student.StudentName }}</td>
-              <td>{{ student.StudentNameEnglish }}</td>
-              <td>
-                <span class="gender-badge" :class="genderStatus(student?.Gender)">
-                  {{ student.Gender }}
-                </span>
-              </td>
-                <td>
-                <span class="status-tag" :class="getStatusClass(student.StudentStatus)">
-                  {{ student.StudentStatus == 1 ? $t('active') : $t('inactive') }}
-                </span>
-              </td>
-              <td>{{ rtydate(student.StudentDOB).format('MMMM dd, yyyy') }}</td>
-              <td>{{ student.StudentPhoneNumber ? formatPhoneNumber(student.StudentPhoneNumber) : '—' }}</td>
-              <td>
-                <span> {{ student.Note ? student.Note : '...' }} </span>
-              </td>
-              <td class="action-cell">
-                <RTblBtns :actions="actionList" @click="viewScore(student, student.Id)" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="flex items-center justify-end pb-3">
-          <!-- <button>{{ $t('goto_telegram_group') }}</button> -->
-          <div class="flex gap-2 items-center">
-              <button>{{ $t('export_as_excel') }}</button>
-              <button>{{ $t('import') }}</button>
-          </div>
-      </div>
-      <div class="p-4">
-          <p>{{ tBy({ en: "Teaching hours total 5", km: "ម៉ោងបង្រៀនសរុប ៥" }) }}</p>
-          <p>{{ tBy({ en: "Class hours: 10 hours per subject", km: "សិស្សសរុប ១០ ម៉ោង ក្នុងមួយមុខវិជ្ជា" }) }}</p>
-          <p>{{ tBy({ en: "Theory hours: 0 hours per subject", km: "និស្សិតថ្នាក់ ០ ម៉ោង ក្នុងមួយមុខវិជ្ជា" }) }}</p>
-          <p>{{ tBy({ en: "Lab hours: 0 hours per subject", km: "សិស្សបច្ចេកទេស ០ ម៉ោង ក្នុងមួយមុខវិជ្ជា" }) }}</p>
-          <p>{{ tBy({ en: "Total hours per subject", km: "សិស្សសរុប ១ម៉ោង ក្នុងមួយមុខវិជ្ជា" }) }}</p>
-          <h2 class="font-bold mt-4">{{ tBy({ en: "Teacher's Signature", km: "ហត្ថលេខា និស្សិតអានា" }) }}</h2>
-          <p>
-          {{ tBy({ en: "Date: .......... Month .......... Year ..........", km: "កាលបរិច្ឆេទ ថ្ងៃ .......... ខែ .......... ឆ្នាំ .........." }) }}
-          </p>
-          <h3 class="mt-4 font-semibold">
-          {{ tBy({ en: "5. Administrative Officer", km: "៥. សមាសភាពវិស័យការងារ" }) }}
-          </h3>
-          <p>
-          {{ tBy({ en: "Administrative Officer Name", km: "សមាសភាពវិស័យការងារ" }) }}
-          </p>
-      </div>
-      <div class="flex items-center gap-2">
-          <button @click="closeModal" class="bg-green-500 text-white px-4 py-2 rounded">{{$t('close')}}</button>
-          <button @click="print" class="bg-green-500 text-white px-4 py-2 rounded">{{$t('print')}}</button>
-          <button @click="handleSave" class="bg-red-500 text-white px-4 py-2  rounded">{{$t('save')}}</button>
-      </div>
-      </RContent>
+        </template>
+
+        <template #actions="{ rowData }">
+          <RTblBtns :items="rowActions" @actionClick="(type) => rowHandlers[type]?.(rowData)" />
+        </template>
+      </RTable>
+    </RContent>
   </RPageWrapper>
-  <StudentScoreModal v-if="isModalOpenScore" v-model="isModalOpenScore" :studentId="selectedStudentId" :userData="userData"  @close="closeModalScore"/>
+
+  <StudentImportModal v-model:open="isImportOpen" :classes="classOptions" @imported="tblRef?.reload(false)" />
+
+  <RModal v-model="isFormOpen" :title="$t(form.Id ? 'edit' : 'add')" :dismissible="!isSaving">
+      <UForm id="student-form" ref="formRef" :state="form" :validate="validate" class="form-grid" @submit="saveStudent">
+        <UFormGroup name="StudentCode" :label="$t('code')" required>
+          <RInput v-model="form.StudentCode" :disabled="!!form.Id"  class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="ClassId" :label="$t('class')" required>
+          <RSelect v-model="form.ClassId" :options="classOptions" value-key="value" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="StudentName" :label="$t('surname_name')" required>
+          <RInput v-model.trim="form.StudentName" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="StudentNameEnglish" :label="$t('name_latin')" required>
+          <RInput v-model.trim="form.StudentNameEnglish" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="Gender" :label="$t('gender')" required>
+          <RSelect v-model="form.Gender" :options="genderOptions" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="StudentStatus" :label="$t('status')">
+          <RSelect v-model="form.StudentStatus" :options="statusOptions" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="DOB" :label="$t('dob')">
+          <RInput v-model="form.DOB" type="date" :max="today" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="POD" :label="$t('place_of_birth')">
+          <RInput v-model="form.POD" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="StudentEmail" :label="$t('email')">
+          <RInput v-model.trim="form.StudentEmail" type="email" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="StudentPhoneNumber" :label="$t('phone_number')">
+          <RInput v-model.trim="form.StudentPhoneNumber" type="tel" class="w-full" />
+        </UFormGroup>
+        <UFormGroup name="StudentAddress" :label="$t('address')" class="form-grid__wide">
+          <RTextarea v-model="form.StudentAddress" :rows="2" class="w-full" />
+        </UFormGroup>
+      </UForm>
+
+    <template #footer>
+        <UButton color="neutral" variant="outline" :label="$t('cancel')" :disabled="isSaving" @click="isFormOpen = false" />
+        <UButton type="submit" form="student-form" :label="$t('save')" :loading="isSaving" />
+    </template>
+  </RModal>
 </template>
 
 <script setup>
-import { ref, onMounted,computed } from 'vue';
+import { exportStudents } from '~/utils/studentExcel'
+
+definePageMeta({ layout: 'navbar', middleware: ['auth'], role: 'teacher' })
+
 const { t } = useI18n()
-const isModalOpenScore = ref(false);
-const selectedStudentId = ref(null);
-const students = ref({})
-const userData = ref({})
-const isLoading = ref(false)
-
-
-const btnAction = [
-  { label: t('view'), type: 'view', icon: 'view', disabled: false },
-]
-const getStatusClass = (status) => {
-  if (!status) return 'status-inactive';
-  return status === 1 ? 'status-active' : 'status-inactive';
-};
-
-const genderStatus = (d) => {
-    if(!d) return
-    return d == 'Female' ? 'female' : 'male'
-}
-const studentData = async () => {
-    isLoading.value = true
-    const { data, error } = await useHttp('/api/student/list',{
-        method:'POST'
-    });
-
-  if (error) {
-    console.log('Error fetching data:', error);
-  } else {
-    students.value = data;
-  }
-  isLoading.value = false
-};
-
-function viewScore8(data,studentId){
-    selectedStudentId.value = studentId
-    userData.value = data
-    isModalOpenScore.value = true;
-}
-
-const queryParams = useQueryParams() // ✅ No import needed
-const viewScore = (data) => {
-  userData.value = data
-  const path = '/student_list/view'
-  queryParams(path, data, 'view') // ✅ No error here
-}
-
-async function reloadData() {
-    await studentData()
-}
-  const openModal = () => {
-    isModalOpenScore.value = true;
-  };
-
 const toast = useToast()
-defineProps({
-    isModalOpen: Boolean,
-    modalMode: String,
-    modalData: Object,
-    confirmMessage: String,
-});
+const confirm = useConfirmStore()
+const queryParams = useQueryParams()
 
+const API = { url: '/api/students/list', method: 'POST' }
+const tblRef = ref()
 
-function exportExcel(a) {
-    console.log(a)
+async function request(url, data) {
+  const { data: result, error } = await useHttp(url, { method: 'POST', data })
+  if (error.value) throw error.value
+  return result.value
 }
 
+const notifyError = error =>
+  toast.add({ title: t('something_went_wrong'), description: error?.message ?? error?.Message, color: 'error' })
 
-const actionList = [
-  { type: 'view', size: 'medium' },
-]
+// ---------- Options ----------
+const classList = ref([])
+const classOptions = computed(() => classList.value.map(c => ({ value: c.Id, label: c.ClassName ?? c.Room })))
+const genderLabel = value => t(String(value).toLowerCase())
+const genderOptions = computed(() => ['MALE', 'FEMALE'].map(value => ({ value, label: genderLabel(value) })))
+const statusOptions = computed(() => [{ value: 1, label: t('active') }, { value: 0, label: t('inactive') }])
 
-// Close modal function
-const closeModalScore = () => {
-    isModalOpenScore.value = false;
-};
-
-function view(studentId){
-    console.log(studentId);
-    closeModal()
-    selectedStudentId.value = studentId;
-    isModalOpenScore.value = true;
-};
-
-const emit = defineEmits(["close", "submit", "confirm"]);
-
-// Methods for handling events
-const closeModal = () => emit("close");
-const handleSubmit = () => emit("submit", modalData);
-const handleConfirm = () => emit("confirm", modalData);
-
-onMounted( async () => {
-   await studentData()
-});
-watch(async () => {
-    await studentData()
+onMounted(async () => {
+  try {
+    classList.value = await request('/api/class/class_list') ?? []
+  } catch (error) {
+    notifyError(error)
+  }
 })
 
-definePageMeta({ layout: 'navbar', middleware: ['auth'], role: "teacher" });
-</script>
+// ---------- Table ----------
+const columns = computed(() => [
+  // { data: null, title: t('no_num'), render: '#no', className: 'min-width all' },
+  { data: 'ImagePath', title: '', render: '#avatar', orderable: false, className: 'min-width all' },
+  { data: 'StudentCode', title: t('student'), className: 'all' },
+  { data: 'StudentName', title: t('surname_name'), className: 'all' },
+  { data: 'StudentNameEnglish', title: t('name_latin'), className: 'min-tablet-p' },
+  { data: 'Gender', title: t('gender'), render: '#gender', className: 'min-tablet-p' },
+  { data: 'StudentStatus', title: t('status'), render: '#status' },
+  { data: 'DOB', title: t('dob'), type: 'date', emptyText: '—', className: 'min-tablet-l' },
+  {
+    data: 'StudentPhoneNumber', title: t('phone_number'), emptyText: '—', className: 'min-tablet-l',
+    format: value => formatPhoneNumber(value)
+  },
+  { data: 'CreatedBy', title: t('created_by'), className:'all' },
+  { data: 'UpdatedBy', title: t('updated_by'), className:'all' },
+])
 
+// ---------- Filters ----------
+const emptyFilters = () => ({ ClassId: undefined, Gender: undefined, StudentStatus: undefined })
+const applied = reactive(emptyFilters())
+const draft = reactive(emptyFilters())
+const rowOffset = ref(0)
 
-<style scoped lang="scss">
-.student-table-container {
-//   overflow-x: auto;
-//   padding: 16px;
-//   background: #f9fafc;
-//   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+const resetDraft = () => Object.assign(draft, applied)
+const clearDraft = () => Object.assign(draft, emptyFilters())
 
+function applyFilters() {
+  Object.assign(applied, draft)
+  tblRef.value?.filter() // back to page 1 and fetch
 }
 
-.creative-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: 'Inter', sans-serif;
-  background: var(--nokor-w-b-5);
-  border-radius: 10px;
-  overflow: hidden;
-  border: 2px solid var(--nokor-w-b-4);
+let lastQuery = {} // search, sort and filters of the current view
 
-  thead {
-    background-color: var(--nokor-w-b-4);
-
-    th {
-      padding: 12px;
-      font-size: 13px;
-      text-transform: uppercase;
-      text-align: center;
-    }
+// RTable emits its request body before sending it: add the filters by mutating it
+function handleFilters(body) {
+  for (const [key, value] of Object.entries(applied)) {
+    if (value !== undefined) body[key] = value
   }
+  lastQuery = { ...body }
+  rowOffset.value = ((body.Pages ?? 1) - 1) * (body.Records ?? 0)
+}
 
-  tbody {
-    tr {
-      transition: background 0.2s;
+// ---------- Import / export ----------
+const isImportOpen = ref(false)
+const isExporting = ref(false)
 
-      &:hover {
-        background: var(--nokor-w-b-4);
-      }
-    }
-
-    td {
-      padding: 12px;
-      text-align: center;
-      border-top: 1px solid var(--nokor-w-b-4)
-    }
-
-    .avatar-cell {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .gender-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 12px;
-      font-size: 12px;
-      color: #fff;
-
-      &.male {
-        background-color: #3b82f6;
-      }
-
-      &.female {
-        background-color: #ec4899;
-      }
-    }
-
-    .status-tag {
-      font-size: 12px;
-      padding: 4px 10px;
-      font-weight: 500;
-      display: inline-block;
-      border-radius: 12px;
-    }
-
-    .status-active {
-      background-color: #10b981;
-      color: white;
-    }
-
-    .status-inactive {
-      background-color: #b31e1e;
-      color: white;
-    }
-
-    .action-cell {
-      display: flex;
-      justify-content: center;
-    }
+// read every matching record in batches, not only the visible page
+async function fetchAll(batchSize = 500) {
+  const rows = []
+  for (let page = 1; page <= 200; page++) {
+    const batch = await request(API.url, { ...lastQuery, Pages: page, Records: batchSize }) ?? []
+    rows.push(...batch)
+    if (!batch.length || rows.length >= (batch[0].TotalRecord ?? 0)) break
   }
+  return rows
+}
+
+async function exportExcel() {
+  isExporting.value = true
+  try {
+    await exportStudents(await fetchAll())
+  } catch (error) {
+    notifyError(error)
+  } finally {
+    isExporting.value = false
+  }
+}
+
+// ---------- Create / update ----------
+const emptyForm = () => ({
+  Id: null, StudentCode: '', ClassId: undefined, StudentName: '', StudentNameEnglish: '',
+  Gender: undefined, StudentStatus: 1, DOB: '', POD: '', StudentEmail: '',Email:'',
+  StudentPhoneNumber: '', StudentAddress: ''
+})
+const form = reactive(emptyForm())
+const formRef = ref()
+const isFormOpen = ref(false)
+const isSaving = ref(false)
+const today = new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
+
+function openForm(row) {
+  const values = emptyForm()
+  if (row) {
+    for (const key in values) values[key] = row[key] ?? values[key]
+    values.DOB = row.DOB?.slice(0, 10) ?? ''
+  }
+  Object.assign(form, values)
+  isFormOpen.value = true
+}
+
+function validate(state) {
+  const errors = ['StudentCode', 'ClassId', 'StudentName', 'StudentNameEnglish', 'Gender']
+    .filter(name => !state[name])
+    .map(name => ({ name, message: t('required_field') }))
+
+  if (state.StudentEmail && !/^\S+@\S+\.\S+$/.test(state.StudentEmail)) {
+    errors.push({ name: 'StudentEmail', message: t('invalid_email') })
+  }
+  return errors
+}
+
+async function saveStudent() {
+  if (isSaving.value) return
+  isSaving.value = true
+  const { Id, ...fields } = form
+  const payload = { ...fields, DOB: fields.DOB || null }
+  try {
+    await request(`/api/students/${Id ? 'update' : 'create'}`, Id ? { Id, ...payload } : payload)
+    toast.add({ title: t('saved'), color: 'success' })
+    isFormOpen.value = false
+    await tblRef.value?.reload(!!Id) // a new record: go to page 1
+  } catch (error) {
+    notifyError(error)
+  } finally {
+    isSaving.value = false
+  }
+}
+
+// ---------- View / delete ----------
+function askDelete(row) {
+  confirm.show({
+    type: 'delete',
+    title: t('do_you_want_to_delete', { value: row.StudentCode }),
+    description: t('this_action_cannot_be_undone'),
+    confirmText: t('delete'),
+    onConfirm: async () => {
+      try {
+        const { data, error }  =  await useHttp(`/api/students/delete?Id=${row.Id}`,{ method: 'get'})
+        if(error.value) throw error.value
+        toast.add({ title: t('deleted'), color: 'success' })
+        await tblRef.value?.reload()
+      } catch (error) {
+        notifyError(error)
+      }
+    }
+  })
+}
+
+const isFemale = row => String(row.Gender).toUpperCase() === 'FEMALE'
+
+const rowActions = [
+  { label: 'view', type: 'view', icon: 'view' },
+  { label: 'edit', type: 'edit', icon: 'edit' },
+  { label: 'delete', type: 'delete', icon: 'delete' }
+]
+const rowHandlers = {
+  view: row => queryParams('/student_list/view', row, 'view'),
+  edit: openForm,
+  delete: askDelete
+}
+</script>
+
+<style lang="scss" scoped>
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+
+  &__wide { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .filter-grid,
+  .form-grid { grid-template-columns: 1fr; }
 }
 </style>

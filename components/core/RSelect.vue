@@ -151,6 +151,7 @@ const menuUi = {
     box-shadow: inset 0 0 0 1px var(--nokor-w-b-3);
     transition: box-shadow 150ms ease;
     border: 1px solid var(--c-muted);
+    height:43px !important;
 
     &:focus {
       box-shadow: inset 0 0 0 2px var(--c-accent);
