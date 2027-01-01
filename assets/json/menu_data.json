@@ -9,6 +9,38 @@
     "showGlobal": true
   },
   {
+    "permission": "ACADEMIC",
+    "id": "nav_academic",
+    "title": "academic_setting",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/academic",
+    "showGlobal": true
+  },
+  {
+    "permission": "DEPARTMENT",
+    "id": "nav_department",
+    "title": "department",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/department",
+    "showGlobal": true
+  },
+  {
+    "permission": "COURSE",
+    "id": "nav_course",
+    "title": "course",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/course",
+    "showGlobal": true
+  },
+  {
+    "permission": "SUBJECT",
+    "id": "nav_subject",
+    "title": "subject",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/subject",
+    "showGlobal": true
+  },
+  {
     "permission": "STUDENT",
     "id": "nav_student",
     "title": "student_list",
@@ -19,9 +51,25 @@
   {
     "permission": "SCHEDULE_CLASS",
     "id": "nav_schedule_class",
-    "title": "schedule_class",
+    "title": "schedule",
     "icon": "<i class='ri-calendar-schedule-line'></i>",
     "href": "/dailySchedule",
+    "showGlobal": true
+  },
+  {
+    "permission": "CLASS",
+    "id": "nav_class",
+    "title": "class",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/class",
+    "showGlobal": true
+  },
+  {
+    "permission": "ATTENDANCE",
+    "id": "nav_attendance",
+    "title": "attendance",
+    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "href": "/attendance",
     "showGlobal": true
   },
   {
@@ -35,9 +83,9 @@
   {
     "permission": "COURSE_SETUP",
     "id": "nav_setup",
-    "title": "setup",
+    "title": "settings",
     "icon": "<i class='ri-settings-3-line'></i>",
-    "href": "/setup",
+    "href": "/settings",
     "showGlobal": true
   }
 ]

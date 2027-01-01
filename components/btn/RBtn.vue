@@ -39,9 +39,7 @@
       <slot />
     </span>
     <!-- Label section -->
-    <div class="btn-label" :class="{ 'text-bold': isLabelBold }">
-      {{ label }}
-    </div>
+    <div class="btn-label" v-html="label" :class="{ 'text-bold': isLabelBold }" />
   </button>
 </template>
 <script setup>

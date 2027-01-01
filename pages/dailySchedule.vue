@@ -24,7 +24,7 @@
           </thead>
           <tbody>
             <tr v-if="loading && !schedules.length">
-              <td :colspan="DAYS.length + 1"><USkeleton class="h-24 w-full" /></td>
+              <td :colspan="DAYS.length + 1"><USkeleton class="h-24 w-full !bg-[var(--color-w-b-5)]" /></td>
             </tr>
             <tr v-else-if="!timeSlots.length">
               <td :colspan="DAYS.length + 1" class="schedule-empty">{{ $t('no_data') }}</td>
@@ -67,7 +67,7 @@
     </RContent>
   </RPageWrapper>
 
-  <RSlideover v-model="isFormOpen" :title="$t(form.ScheduleId ? 'edit_schedule' : 'add_schedule')"
+  <RSlideover v-model="isFormOpen" :title="$t(form.ClassId ? 'edit_schedule' : 'add_schedule')"
     :prevent-close="isSubmitting">
     <UForm ref="refForm" id="schedule-form" :state="form" :validate="validate" class="flex flex-col gap-4 py-2" @submit="saveSchedule">
       <RSelect v-model="form.ClassId" name="ClassId" :label="$t('class')" :options="options.classes" searchable required />
@@ -152,13 +152,13 @@ onMounted(() => Promise.all([
   loadLookup('rooms', '/api/room/list'),
   loadLookup('subjects', '/api/subject/list'),
   loadLookup('users', '/api/user/list'),
-  loadLookup('classes', '/api/class/class_list')
+  loadLookup('classes', '/api/class/list')
 ]))
 
 // computed, so options fill in after loading and follow the locale
 const options = computed(() => ({
   rooms: lookups.rooms.map(r => ({ value: r.Id, label: r.RoomName })),
-  subjects: lookups.subjects.map(s => ({ value: s.SubjectId, label: tBy({ km: s.SubjectName, en: s.SubjectNameEnglish }) })),
+  subjects: lookups.subjects.map(s => ({ value: s.SubjectId, label: tBy({ km: s.Name, en: s.NameEnglish }) })),
   teachers: lookups.users.map(u => ({ value: u.Id, label: tBy({ km: u.Name, en: u.NameEnglish }) })),
   classes: lookups.classes.map(c => ({ value: c.Id, label: c.ClassName ?? c.Room })),
   days: DAYS.map(d => ({ value: d.value, label: t(d.key) }))
@@ -188,7 +188,7 @@ function formatTime(value) {
 }
 
 const labelOf = (list, id) => list.find(o => o.value === id)?.label
-const subjectName = s => labelOf(options.value.subjects, s.SubjectId) ?? s.SubjectName
+const subjectName = s => labelOf(options.value.subjects, s.SubjectId) ?? tBy({km:s.SubjectName,en: s.SubjectEnglishName})
 const roomName = s => labelOf(options.value.rooms, s.RoomId) ?? s.RoomName
 
 const details = s => [
@@ -244,11 +244,11 @@ async function saveSchedule() {
   isSubmitting.value = true
   const { ScheduleId, ...payload } = form
   try {
-    await request(`/api/schedules/${ScheduleId ? 'update' : 'create'}`, {
+    const result = await request(`/api/schedules/${ScheduleId ? 'update' : 'create'}`, {
       method: 'POST',
       data: ScheduleId ? { ScheduleId, ...payload } : payload
     })
-    toast.add({ title: t('saved'), color: 'green' })
+    toast.add({ title: result?.Message || t('saved'), color: 'green' })
     isFormOpen.value = false
     await fetchSchedules()
   } catch (error) {
@@ -262,9 +262,8 @@ async function saveSchedule() {
 function askDelete(item) {
   confirm.show({
     type: 'delete',
-    title: t('do_you_want_to_delete', { value: subjectName(item) }),
-    description: t('this_action_cannot_be_undone'),
-    confirmText: t('delete'),
+    message: t('do_you_want_to_delete', { value: subjectName(item) }),
+    confirmText: t('agree_delete'),
     onConfirm: async () => {
       try {
         const { data, error } = await useHttp(`/api/schedules/delete?Id=${item.Id}`, {method:'GET'})
@@ -300,7 +299,7 @@ function askDelete(item) {
 .schedule-scroll {
   overflow: auto;
   // max-height: calc(100dvh - 12rem);
-  border: 1px solid var(--color-w-b-3);
+  border: 1px solid var(--color-w-b-5);
   border-radius: 0.75rem;
 }
 
@@ -311,8 +310,8 @@ function askDelete(item) {
 
   th, td {
     padding: 0.75rem;
-    border-bottom: 1px solid var(--color-w-b-3);
-    border-right: 1px solid var(--color-w-b-3);
+    border-bottom: 1px solid var(--color-w-b-5);
+    border-right: 1px solid var(--color-w-b-5);
     text-align: center;
   }
 
@@ -350,6 +349,7 @@ function askDelete(item) {
   padding: 1rem;
 
   dl { display: grid; grid-template-columns: auto 1fr; gap: 0.375rem 0.75rem; }
-  dt { color: var(--c-muted); }
+  dt { color: var(--color-w-b-1); display: flex; flex-direction: column; justify-content: start;}
+  dd { color: var(--color-w-b-1); display: flex; flex-direction: column; justify-content: start; }
 }
 </style>

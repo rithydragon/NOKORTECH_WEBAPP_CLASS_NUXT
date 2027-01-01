@@ -1,14 +1,7 @@
 <template>
-  <div>
-    <header class="flex justify-end items-center z-50 sticky pr-6 py-2 ">
-      <div class="flex justify-center items-center space-x-4">
-        <DarkModeToggle></DarkModeToggle>
-        <LanguageSwitcher></LanguageSwitcher>
-        <UserProfile />
-      </div>
-    </header>
-  </div>
+  <header class="sticky top-0 z-50 flex items-center justify-end gap-3 py-2 pr-6">
+    <DarkModeToggle />
+    <LanguageSwitcher />
+    <UserProfile />
+  </header>
 </template>
-
-<script setup>
-</script>

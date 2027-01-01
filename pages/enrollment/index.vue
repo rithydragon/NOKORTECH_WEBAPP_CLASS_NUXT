@@ -1,7 +1,6 @@
 <template>
   <RTYHead :title="$t('enrollment')" />
   <RPageWrapper>
-    <RContent>
       <div class="flex justify-between items-center mb-6">
         <h1 class="text-2xl font-bold">{{ $t('enrollment_list') }}</h1>
       </div>
@@ -21,44 +20,44 @@
           </div>
         </template>
 
-        <template #StudentName="{ data }">
+        <template #Student="{ rowData }">
           <div class="flex items-center gap-2">
-            <RAvatar size="30" :gender="data.StudentGender" :active="data.Status === 'Enrolled'" />
+            <RAvatar size="s" :active="rowData.Status === 'Enrolled'" />
             <div class="flex flex-col">
-              <span>{{ data.StudentName }}</span>
-              <span class="color-sub-text text-xs">{{ data.StudentCode || '-' }}</span>
+              <span>{{ tBy({km:rowData.StudentName,en:rowData.StudentNameEnglish}) }}</span>
+              <span class="color-sub-text text-xs">{{ rowData.StudentCode || '-' }}</span>
             </div>
           </div>
         </template>
 
-        <template #CourseTitle="{ data }">
+        <template #Course="{ rowData }">
           <div class="flex flex-col">
-            <span>{{ data.CourseTitle }}</span>
-            <span class="color-sub-text text-xs">{{ data.CourseCode || '-' }}</span>
+            <span>{{ tBy({km:rowData.CourseTitle,en:rowData.CourseTitleEnglish}) }}</span>
+            <span class="color-sub-text text-xs">{{ rowData.CourseCode || '-' }}</span>
           </div>
         </template>
 
-        <template #EnrolledDate="{ data }">
-          {{ data.EnrolledDate ? rtydate(data.EnrolledDate).format('MMM dd, yyyy') : '-' }}
+        <template #EnrolledDate="{ rowData }">
+          {{ rowData.EnrolledDate ? rtydate(rowData.EnrolledDate).format('MMM dd, yyyy') : '-' }}
         </template>
 
-        <template #Status="{ data }">
-          <span class="status-badge" :class="`status-${(data.Status || 'Enrolled').toLowerCase()}`">
-            {{ statusLabel(data.Status) }}
+        <template #Status="{ rowData }">
+          <span class="status-badge" :class="`status-${(rowData.Status || 'Enrolled').toLowerCase()}`">
+            {{ statusLabel(rowData?.Status) }}
           </span>
         </template>
 
-        <template #CreatedBy="{ data }">
+        <template #CreatedBy="{ rowData }">
           <div class="flex flex-col">
-            <span>@{{ data.CreatedBy || '-' }}</span>
-            <span class="color-sub-text text-xs">{{ formatDateTime(data.CreatedAt) }}</span>
+            <span>@{{ rowData.CreatedBy || '-' }}</span>
+            <span class="color-sub-text text-xs">{{ formatDateTime(rowData.CreatedAt) }}</span>
           </div>
         </template>
 
-        <template #UpdatedBy="{ data }">
+        <template #UpdatedBy="{ rowData }">
           <div class="flex flex-col">
-            <span>@{{ data.UpdatedBy || '-' }}</span>
-            <span class="color-sub-text text-xs">{{ formatDateTime(data.UpdatedAt) }}</span>
+            <span>@{{ rowData.UpdatedBy || '-' }}</span>
+            <span class="color-sub-text text-xs">{{ formatDateTime(rowData.UpdatedAt) }}</span>
           </div>
         </template>
 
@@ -66,37 +65,36 @@
           <RTblBtns :items="rowActions" @actionClick="(action) => handleAction(action, rowData)" />
         </template>
       </RTable>
-
       <RSlideover v-model="isFormOpen" :title="isCreate ? $t('new_enrollment') : $t('edit_enrollment')">
         <div class="space-y-4">
-          <UFormGroup v-if="!isCreate" :label="$t('enrollment_code')">
+          <RFormGroup v-if="!isCreate" :label="$t('enrollment_code')">
             <RInput :modelValue="model.Code" disabled />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup :label="$t('student')" required>
+          <RFormGroup :label="$t('student')" required>
             <RSelect v-model="model.StudentId" :options="studentOptions" :placeholder="$t('select_student')" searchable value-attribute="value" option-attribute="label" />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup :label="$t('class')" required>
+          <RFormGroup :label="$t('class')" required>
             <RSelect v-model="model.ClassId" :options="classOptions" :placeholder="$t('select_class')" searchable value-attribute="value" option-attribute="label" @update:modelValue="onClassChange" />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup :label="$t('course')" required>
+          <RFormGroup :label="$t('course')" required>
             <RSelect v-model="model.CourseId" :options="courseOptions" :placeholder="$t('select_course')" searchable value-attribute="value" option-attribute="label" />
-          </UFormGroup>
+          </RFormGroup>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup :label="$t('enrolled_date')">
+            <RFormGroup :label="$t('enrolled_date')">
               <RInput v-model="model.EnrolledDate" type="date" />
-            </UFormGroup>
-            <UFormGroup :label="$t('status')">
+            </RFormGroup>
+            <RFormGroup :label="$t('status')">
               <RSelect v-model="model.Status" :options="statusOptions" value-attribute="value" option-attribute="label" />
-            </UFormGroup>
+            </RFormGroup>
           </div>
 
-          <UFormGroup :label="$t('note')">
-            <RTextarea v-model="model.Note" rows="3" />
-          </UFormGroup>
+          <RFormGroup :label="$t('note')">
+            <RTextarea v-model="model.Description" rows="3" />
+          </RFormGroup>
         </div>
 
         <template #footer>
@@ -104,7 +102,6 @@
             <RBtn type="save" color="save" :label="$t('save')" :diabled="submitting" @click="handleSubmit" />
         </template>
       </RSlideover>
-    </RContent>
   </RPageWrapper>
 </template>
 
@@ -129,7 +126,7 @@ const today = () => new Date().toLocaleDateString('en-CA')
 
 const emptyModel = () => ({
   Id: null, Code: '', StudentId: null, ClassId: null, CourseId: null,
-  EnrolledDate: today(), Status: 'Enrolled', Note: '',
+  EnrolledDate: today(), Status: 'Enrolled', Description: '',
 })
 const model = ref(emptyModel())
 
@@ -140,40 +137,42 @@ const statusLabel = (status) => t((status || 'Enrolled').toLowerCase())
 const formatDateTime = (value) => (value ? rtydate(value).format('MMM dd, yyyy hh:mm A') : '')
 
 const studentOptions = computed(() =>
-  students.value.map((s) => ({ value: s.Id, label: `${s.StudentCode || ''} - ${s.StudentName || ''}` }))
+  students.value.map((s) => ({ value: s.Id, label: `${s.StudentCode || ''} - ${tBy({km:s.StudentName,en:s.StudentNameEnglish}) || ''}` }))
 )
 const classOptions = computed(() =>
-  classes.value.map((c) => ({ value: c.Id, label: `${c.Code || ''} - ${c.CourseTitle || ''} (${c.Room || ''})` }))
+  classes.value.map((c) => ({ value: c.Id, label: `${c.Code || ''} - ${tBy({km:c.CourseTitle, en:c.CourseTitleEnglish}) || ''} (${c.Room || ''})` }))
 )
 const courseOptions = computed(() =>
-  courses.value.map((c) => ({ value: c.Id, label: `${c.Code || ''} - ${c.Title || ''}` }))
+  courses.value?.map((c) => ({ value: c.Id, label: `${c.Code || ''} - ${tBy({km:c.Title,en:c.TitleEnglish}) || ''}` }))
 )
 
 const columns = [
+  { data: 'StudentName', title: t('student'),render:"#Student" ,className:'min-width all'},
   { data: 'EnrollmentCode', title: t('enrollment_code') ,className:'min-width all'},
-  { data: 'StudentName', title: t('student') ,className:'min-width all'},
-  { data: 'ClassCode', title: t('class')  ,className:'min-width'},
-  { data: 'CourseTitle', title: t('course'),className:'min-width'},
-  { data: 'EnrolledDate', title: t('enrolled_date'), slot: true,className:'min-width' },
-  { data: 'Status', title: t('status'), slot: true,className:'all' },
-  { data: 'CreatedBy', title: t('created_by'),className:'min-width'},
-  { data: 'UpdatedBy', title: t('updated_by'),className:'min-width'},
+  { data: 'ClassCode', title: t('class') ,className:'min-width'},
+  { data: 'CourseTitle', title: t('course'),render:"#Course", className:'min-width'},
+  { data: 'EnrolledDate', title: t('enrolled_date'), render:"#EnrolledDate",className:'min-width' },
+  { data: 'Status', title: t('status'), render:"#Status",className:'min-width' },
+  { data: 'Description', title: t('note'),className:'all' },
+  { data: 'CreatedBy', title: t('created_by'),render:"#CreatedBy",className:'min-width'},
+  { data: 'UpdatedBy', title: t('updated_by'),render:"#UpdatedBy",className:'min-width'},
 ]
 
 const rowActions = ['edit', 'delete', 'view'].map((type) => ({ type, color: type, icon: type, disabled: false }))
 
-const errorMessage = (error) => error.value?.data?.Message || error.value?.Message || t('save_error')
+const errorMessage = (error) => error?.Message || t('save_error')
 
 const loadOptions = async () => {
-  const { data, error } = await useHttp(`${API}/options`, { method: 'POST' })
-  if (error.value) {
-    toast.add({ title: errorMessage(error), color: 'red' })
-    return
+  try{
+    const { data, error } = await useHttp(`${API}/options`, { method: 'POST' })
+    if (error.value) throw error.value
+    const result = unref(data)
+    students.value = result?.Students || []
+    classes.value = result?.Classes || []
+    courses.value = result?.Courses || []
+  } catch(e){
+    toast.add({ title: errorMessage(e), color: 'red' })
   }
-  const result = unref(data)
-  students.value = result?.Students || []
-  classes.value = result?.Classes || []
-  courses.value = result?.Courses || []
 }
 
 const onClassChange = (classId) => {
@@ -197,7 +196,7 @@ const openEdit = (row) => {
     CourseId: row.CourseId,
     EnrolledDate: row.EnrolledDate?.substring(0, 10) || '',
     Status: row.Status || 'Enrolled',
-    Note: row.Note || '',
+    Description: row.Description || '',
   }
   isFormOpen.value = true
 }
@@ -221,16 +220,14 @@ const handleSubmit = async () => {
 
   submitting.value = true
   try {
-    const { error } = await useHttp(`${API}/${isCreate.value ? 'create' : 'update'}`, { method: 'POST', data: model.value })
-    if (error.value) {
-      toast.add({ title: errorMessage(error), color: 'red' })
-      return
-    }
+    const { data,error } = await useHttp(`${API}/${isCreate.value ? 'create' : 'update'}`, { method: 'POST', data: model.value })
+    if (error.value) throw error.value
     isFormOpen.value = false
     toast.add({ title: t(isCreate.value ? 'enrollment_created_successfully' : 'enrollment_updated_successfully') })
     await reloadTable()
-  } finally {
     submitting.value = false
+  } catch(e){
+    toast.add({ title: e, color: 'red' })
   }
 }
 
@@ -243,7 +240,7 @@ const confirmDelete = (row) => {
     onConfirm: async () => {
       const { error } = await useHttp(`${API}/delete?Id=${row.Id}`)
       if (error.value) {
-        toast.add({ title: errorMessage(error), color: 'red' })
+        toast.add({ title: errorMessage(error.value), color: 'red' })
         return
       }
       toast.add({ title: t('enrollment_deleted_successfully'), color: 'green' })

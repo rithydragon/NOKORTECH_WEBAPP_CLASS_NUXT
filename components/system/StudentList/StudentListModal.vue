@@ -166,7 +166,7 @@ const genderStatus = (d) => {
 const studentData = async () => {
   isLoading.value = true
   try{
-    const { data, error } = await useHttp('/api/student/list',{
+    const { data, error } = await useHttp('/api/students/list',{
         method:'POST'
     });
     if (error.value) throw error.value 

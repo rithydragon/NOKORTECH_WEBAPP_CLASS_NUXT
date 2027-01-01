@@ -49,3 +49,57 @@ div.r-popover {
   }
 }
 </style>
+<!-- 
+<template>
+  <Popover v-slot="{ open }" class="r-popover">
+    <PopoverButton as="template">
+      <slot :open="open" />
+    </PopoverButton>
+
+    <transition name="r-popover">
+      <PopoverPanel v-slot="{ close }" class="r-popover__panel" :class="panelClass">
+        <slot name="panel" :close="close" />
+      </PopoverPanel>
+    </transition>
+  </Popover>
+</template>
+
+<script setup>
+// Headless UI, not UPopover: its slots differ between Nuxt UI 2 and 4
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
+
+defineProps({
+  panelClass: { type: String, default: '' }
+})
+</script>
+
+<style lang="scss">
+// theme with the --r-popover-* variables
+.r-popover {
+  position: relative;
+  display: inline-flex;
+}
+
+.r-popover__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 100;
+  border-radius: var(--r-popover-radius, 0.75rem);
+  background: var(--r-popover-bg, var(--bg-wrapper));
+  box-shadow:
+    0 0 0 1px var(--r-popover-border, var(--nokor-w-b-3)),
+    0 14px 36px rgb(0 0 0 / 0.14);
+}
+
+.r-popover-enter-active,
+.r-popover-leave-active {
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.r-popover-enter-from,
+.r-popover-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+</style> -->

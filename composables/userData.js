@@ -8,7 +8,6 @@ const isHttps = () => (import.meta.client ? window.location.protocol === "https:
 const base = () => ({ path: "/", sameSite: "lax", secure: isHttps() });
 
 export const useUserData = (val) => {
-  console.log("user data val ===== ", val)
   try {
     if (isNotEmpty(val) && typeof val === "object") {
       const persistent = val.remember !== false;

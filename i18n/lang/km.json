@@ -450,7 +450,6 @@
   "saturday": "ថ្ងៃសៅរ៍",
   "daily_schedule": "កាលវិភាគប្រចាំថ្ងៃ",
   "schedule": "កាលបវិភាគ",
-  "schedule_class":"កាលវិភាគថ្នាក់រៀន",
   "enrollment":"ការចុះឈ្មោះ",
   "enrollment_list":"បញ្ជីការចុះឈ្មោះ",
   "new_enrollment":"ចុះឈ្មោះថ្មី",
@@ -474,5 +473,12 @@
   "required_field": "វាលនេះតម្រូវឱ្យបំពេញ",
   "schedule_conflict": "មានការប៉ះទង្គិចគ្នានៃកាលវិភាគ",
   "title":"ចំណងជើង",
-  "remove":"យកចេញ"
+  "remove":"យកចេញ",
+  "add_schedule":"បន្ថែមកាលវិភាគ",
+  "edit_schedule":"កែប្រែកាលវិភាគ",
+  "agree_delete":"យល់ព្រមលុប",
+  "teacher":"គ្រូ",
+  "day_of_week":"ថ្ងៃក្នុងសប្ដាហ៍",
+  "start_time":"ម៉ោងផ្ដើម",
+  "end_time":"ម៉ោងបញ្ចប់"
 }

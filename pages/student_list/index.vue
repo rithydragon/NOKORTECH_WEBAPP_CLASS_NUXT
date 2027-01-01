@@ -1,17 +1,19 @@
 <template>
   <RTYHead :title="$t('student_list')" />
   <RPageWrapper>
-    <RContent>
       <RTable ref="tblRef" :api="API" :columns="columns" @update:data="handleFilters">
         <template #headerApplyFilter>
           <RTblFilter @on-click="applyFilters" @on-open="resetDraft" @on-cancel="resetDraft">
             <div class="filter-grid">
-              <RSelect v-model="draft.ClassId" :options="classOptions" :placeholder="$t('class')" searchable />
-              <RSelect v-model="draft.Gender" :options="genderOptions" :placeholder="$t('gender')" />
-              <RSelect v-model="draft.StudentStatus" :options="statusOptions" :placeholder="$t('status')" />
+              <RSelect v-model="draft.ClassId" :options="classOptions" :label="$t('class')" searchable />
+              <RSelect v-model="draft.Gender" :options="genderOptions" :label="$t('gender')" />
+              <RSelect v-model="draft.Status" :options="statusOptions" :label="$t('status')" />
               <UButton color="neutral" variant="ghost" icon="i-lucide-x" :label="$t('clear_all')" @click="clearDraft" />
             </div>
           </RTblFilter>
+        </template>
+        <template #headerCenter>
+          <RTblChip :model-value="chips" @on-remove="removeFilter" />
         </template>
 
         <template #headerRight>
@@ -19,7 +21,13 @@
         </template>
 
         <template #avatar="{ rowData }">
-          <RAvatar :src="rowData.ImagePath || ''" size="30" :gender="rowData.Gender" :active="rowData.StudentStatus" />
+          <div class="flex flex-row items-center gap-2">
+            <RAvatar :src="rowData.ImagePath || ''" size="30" :gender="rowData.Gender" :active="rowData.Status" />
+            <div class="flex flex-col justify-center">
+              <span>{{ tBy({km:rowData.Name,en:rowData.NameEnglish}) }}</span>
+              <span class="color-sub-text">{{ rowData.Code ? rowData.Code : rowData.Code }}</span>
+            </div>
+          </div>
         </template>
 
         <template #gender="{ rowData }">
@@ -28,8 +36,8 @@
         </template>
 
         <template #status="{ rowData }">
-          <UBadge variant="subtle" :color="rowData.StudentStatus === 1 ? 'success' : 'error'"
-            :label="$t(rowData.StudentStatus === 1 ? 'active' : 'inactive')" />
+          <UBadge variant="subtle" :color="rowData.Status === 1 ? 'success' : 'error'"
+            :label="$t(rowData.Status === 1 ? 'active' : 'inactive')" />
         </template>
 
         <template v-for="audit in AUDITS" :key="audit.slot" #[audit.slot]="{ rowData }">
@@ -43,24 +51,23 @@
           <RTblBtns :items="rowActions" @actionClick="(type) => rowHandlers[type]?.(rowData)" />
         </template>
       </RTable>
-    </RContent>
   </RPageWrapper>
 
   <StudentImportModal v-model:open="isImportOpen" :classes="classOptions" @imported="tblRef?.reload(false)" />
 
-  <RSlideover v-model="isFormOpen" :title="$t(form.Id ? 'edit' : 'add')" :width="640" :prevent-close="isSaving">
+  <RSlideover v-model="isFormOpen" :title="$t(form.Id ? 'edit' : 'add')" :prevent-close="isSaving">
     <UForm ref="formRef" :state="form" :validate="validate" class="form-grid" @submit="saveStudent">
-      <RInput v-model="form.StudentCode" name="StudentCode" :label="$t('code')" :disabled="!!form.Id" required />
+      <RInput v-model="form.Code" name="Code" :label="$t('code')" :disabled="!!form.Id" required />
       <RSelect v-model="form.ClassId" name="ClassId" :label="$t('class')" :options="classOptions" searchable required />
-      <RInput v-model.trim="form.StudentName" name="StudentName" :label="$t('surname_name')" required />
-      <RInput v-model.trim="form.StudentNameEnglish" name="StudentNameEnglish" :label="$t('name_latin')" required />
+      <RInput v-model.trim="form.Name" name="Name" :label="$t('surname_name')" required />
+      <RInput v-model.trim="form.NameEnglish" name="NameEnglish" :label="$t('name_latin')" required />
       <RSelect v-model="form.Gender" name="Gender" :label="$t('gender')" :options="genderOptions" required />
-      <RSelect v-model="form.StudentStatus" name="StudentStatus" :label="$t('status')" :options="statusOptions" />
+      <RSelect v-model="form.Status" name="Status" :label="$t('status')" :options="statusOptions" />
       <RInput v-model="form.DOB" name="DOB" type="date" :max="today" :label="$t('dob')" />
       <RInput v-model="form.POD" name="POD" :label="$t('place_of_birth')" />
-      <RInput v-model.trim="form.StudentEmail" name="StudentEmail" type="email" :label="$t('email')" />
-      <RInput v-model.trim="form.StudentPhoneNumber" name="StudentPhoneNumber" type="tel" :label="$t('phone_number')" />
-      <RTextarea v-model="form.StudentAddress" name="StudentAddress" :label="$t('address')" :rows="2"
+      <RInput v-model.trim="form.Email" name="Email" type="email" :label="$t('email')" />
+      <RInput v-model.trim="form.PhoneNumber" name="PhoneNumber" type="tel" :label="$t('phone_number')" />
+      <RTextarea v-model="form.Address" name="Address" :label="$t('address')" :rows="2"
         class="form-grid__wide" />
     </UForm>
 
@@ -73,7 +80,6 @@
 </template>
 
 <script setup>
-import { error } from 'console'
 import { exportStudents } from '~/utils/studentExcel'
 
 definePageMeta({ layout: 'navbar', middleware: ['auth'], role: 'teacher' })
@@ -81,7 +87,6 @@ definePageMeta({ layout: 'navbar', middleware: ['auth'], role: 'teacher' })
 const { t } = useI18n()
 const toast = useToast()
 const confirm = useConfirmStore()
-const queryParams = useQueryParams()
 
 const API = { url: '/api/students/list', method: 'POST' }
 const tblRef = ref()
@@ -99,12 +104,12 @@ const notifyError = error =>
 const classList = ref([])
 const classOptions = computed(() => classList.value.map(c => ({ value: c.Id, label: c.ClassName ?? c.Room })))
 const genderLabel = value => t(String(value).toLowerCase())
-const genderOptions = computed(() => ['MALE', 'FEMALE'].map(value => ({ value, label: genderLabel(value) })))
+const genderOptions = computed(() => ['male', 'female'].map(value => ({ value, label: genderLabel(value) })))
 const statusOptions = computed(() => [{ value: 1, label: t('active') }, { value: 0, label: t('inactive') }])
 
 onMounted(async () => {
   try {
-    classList.value = await request('/api/class/class_list') ?? []
+    classList.value = await request('/api/class/list') ?? []
   } catch (error) {
     notifyError(error)
   }
@@ -120,22 +125,19 @@ const isFemale = row => String(row.Gender).toUpperCase() === 'FEMALE'
 
 const columns = computed(() => [
   { data: 'ImagePath', title: '', render: '#avatar', orderable: false, className: 'min-width all' },
-  { data: 'StudentCode', title: t('student'), className: 'all' },
-  { data: 'StudentName', title: t('surname_name'), className: 'all' },
-  { data: 'StudentNameEnglish', title: t('name_latin'), className: 'min-tablet-p' },
-  { data: 'Gender', title: t('gender'), render: '#gender', className: 'min-tablet-p' },
-  { data: 'StudentStatus', title: t('status'), render: '#status' },
-  { data: 'DOB', title: t('dob'), type: 'date', emptyText: '—', className: 'min-tablet-l' },
+  { data: 'Gender', title: t('gender'), render: '#gender', className: 'min-width' },
+  { data: 'Status', title: t('status'), render: '#status' },
+  { data: 'DOB', title: t('dob'), type: 'date', emptyText: '—' },
   {
-    data: 'StudentPhoneNumber', title: t('phone_number'), emptyText: '—', className: 'min-tablet-l',
+    data: 'PhoneNumber', title: t('phone_number'), emptyText: '—', className: 'all',
     format: value => formatPhoneNumber(value)
   },
   // custom cells need `render: '#slotName'`
-  ...AUDITS.map(a => ({ data: a.by, title: t(a.title), render: `#${a.slot}`, className: 'min-desktop' }))
+  ...AUDITS.map(a => ({ data: a.by, title: t(a.title), render: `#${a.slot}`, className: 'min-width' }))
 ])
 
 // ---------- Filters ----------
-const emptyFilters = () => ({ ClassId: null, Gender: null, StudentStatus: null })
+const emptyFilters = () => ({ ClassId: null, Gender: null, Status: null })
 const applied = reactive(emptyFilters())
 const draft = reactive(emptyFilters())
 let lastQuery = {} // search, sort and filters of the current view
@@ -151,11 +153,34 @@ function applyFilters() {
 // RTable emits its request body before sending it: add the filters by mutating it
 function handleFilters(body) {
   for (const [key, value] of Object.entries(applied)) {
-    if (value != null) body[key] = value // keeps StudentStatus 0
+    if (value != null) body[key] = value // keeps Status 0
   }
   lastQuery = { ...body }
 }
+// built from the applied filters only, so unapplied edits never show
+const chips = computed(() => {
+  const sources = [
+    ['ClassId', 'i-lucide-door-open', classOptions.value, 'ClassId', 'ClassName'],
+    ['Gender', 'i-lucide-clock', genderOptions.value, 'Gender', 'Gender'],
+    ['Status', 'i-lucide-book-open', statusOptions.value, 'Status', 'Status']
+  ]
 
+  const chip =  sources
+    .filter(([key]) => applied[key] != null)
+    .map(([key, icon, list, id, label]) => ({
+      key,
+      icon,
+      value: list.find(o => o[id] === applied[key])?.[label] ?? String(applied[key])
+    }))
+  console.log("chip apply ------- ", chip)
+  return chip
+})
+
+function removeFilter({ key }) {
+  applied[key] = null
+  resetDraft() // keep the filter panel in sync
+  tblRef.value?.filter()
+}
 // ---------- Import / export ----------
 const isImportOpen = ref(false)
 const isExporting = ref(false)
@@ -188,16 +213,16 @@ async function exportExcel() {
 }
 
 // ---------- Create / update ----------
+const today = new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 const emptyForm = () => ({
-  Id: null, StudentCode: '', ClassId: null, StudentName: '', StudentNameEnglish: '',
-  Gender: null, Status: 1, DOB: '', POD: '', Email: '',
+  Id: null, Code: '', ClassId: null, Name: '', NameEnglish: '',
+  Gender: null, Status: 1, DOB: today, POD: '', Email: '',
   PhoneNumber: '', Address: ''
 })
 const form = reactive(emptyForm())
 const formRef = ref()
 const isFormOpen = ref(false)
 const isSaving = ref(false)
-const today = new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 
 function openForm(row) {
   const values = emptyForm()
@@ -213,12 +238,12 @@ function validate(state) {
   // `path` is read by Nuxt UI 2, `name` by Nuxt UI 4
   const issue = (field, key) => ({ path: field, name: field, message: t(key) })
 
-  const errors = ['StudentCode', 'ClassId', 'StudentName', 'StudentNameEnglish', 'Gender']
+  const errors = ['Code', 'ClassId', 'Name', 'NameEnglish', 'Gender']
     .filter(field => !state[field])
     .map(field => issue(field, 'required_field'))
 
-  if (state.StudentEmail && !/^\S+@\S+\.\S+$/.test(state.StudentEmail)) {
-    errors.push(issue('StudentEmail', 'invalid_email'))
+  if (state.Email && !/^\S+@\S+\.\S+$/.test(state.Email)) {
+    errors.push(issue('Email', 'invalid_email'))
   }
   return errors
 }
@@ -245,7 +270,7 @@ async function saveStudent() {
 function askDelete(row) {
   confirm.show({
     type: 'delete',
-    message: t('do_you_want_to_delete', { value: row.StudentCode }),
+    message: t('do_you_want_to_delete', { value: row.Code }),
     confirmText: t('delete'),
     onConfirm: async () => {
       try {
@@ -270,7 +295,7 @@ const rowHandlers = {
 <style lang="scss" scoped>
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(180px, 1fr)) auto;
+  grid-template-columns: repeat(1, minmax(100px, 1fr)) auto;
   align-items: center;
   gap: 0.875rem;
   padding: 1rem;

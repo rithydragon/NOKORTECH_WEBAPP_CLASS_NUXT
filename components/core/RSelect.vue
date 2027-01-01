@@ -20,7 +20,7 @@ const props = defineProps({
   disabled: Boolean,
   multiple: Boolean,
   searchable: Boolean,
-  clearable: Boolean,
+  clearable: { type: Boolean, default: true},
   loading: Boolean
 })
 
@@ -68,7 +68,7 @@ const menuUi = {
 
 <template>
   <div class="r-select" :class="[$attrs.class, { 'r-select--clearable': canClear }]">
-    <UFormGroup
+    <RFormGroup
       :ui="groupUi"
       :label="label"
       :name="name"
@@ -121,7 +121,7 @@ const menuUi = {
           <UIcon name="i-ri-close-circle-line" />
         </button>
       </div>
-    </UFormGroup>
+    </RFormGroup>
   </div>
 </template>
 
@@ -148,9 +148,9 @@ const menuUi = {
     border-radius: 12px;
     background-color: var(--bg-wrapper);
     color: var(--c-text);
-    box-shadow: inset 0 0 0 1px var(--color-w-b-3);
+    box-shadow: inset 0 0 0 1px var(--color-w-b-4);
     transition: box-shadow 150ms ease;
-    border: 1px solid var(--color-w-b-3);
+    border: 1px solid var(--color-w-b-5);
     height:38px !important;
 
     &:focus {
@@ -190,7 +190,7 @@ const menuUi = {
     }
 
     &:focus-visible {
-      outline: 2px solid var(--c-accent);
+      outline: 1px solid var(--c-accent);
     }
   }
 

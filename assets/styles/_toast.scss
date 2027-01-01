@@ -38,6 +38,9 @@ div.r-toast.r-toast {
     height: 3px;
     background-color: var(--r-toast-accent);
   }
+  .r-toast_position{
+    z-index: 999999999999999999999999 !important;
+  }
 }
 
 @each $name, $value in $accents {

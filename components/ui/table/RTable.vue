@@ -121,6 +121,9 @@
                     class="rt-clamp line-clamp-2" @mouseenter="hoverClamp" @click="openDetail($event, cell.getValue())">
                     {{ cell.getValue() }}
                   </div>
+                  <!-- <slot v-else-if="mt(cell.column).slot" :name="mt(cell.column).slot" v-bind="sp(cell, row)" /> V1
+                  <span v-else-if="mt(cell.column).fn" v-html="html(cell, row)" />
+                  <template v-else>{{ cell.getValue() ?? "" }}</template> -->
                   <slot v-else-if="mt(cell.column).slot" :name="mt(cell.column).slot" v-bind="sp(cell, row)">{{ fmt(cell) }}</slot>
                   <CellFn v-else-if="mt(cell.column).fn" :cell="cell" :row="row" />
                   <template v-else>{{ fmt(cell) }}</template>
@@ -140,6 +143,9 @@
                           <div v-if="mt(cell.column).isLineClamp && isNotEmpty(cell.getValue())"
                             class="rt-clamp line-clamp-2" @mouseenter="hoverClamp"
                             @click="openDetail($event, cell.getValue())">{{ cell.getValue() }}</div>
+                          <!-- <slot v-else-if="mt(cell.column).slot" :name="mt(cell.column).slot" v-bind="sp(cell, row)" /> V1
+                          <span v-else-if="mt(cell.column).fn" v-html="html(cell, row)" />
+                          <template v-else>{{ cell.getValue() ?? "" }}</template> -->
                           <slot v-else-if="mt(cell.column).slot" :name="mt(cell.column).slot" v-bind="sp(cell, row)">{{ fmt(cell) }}</slot>
                           <CellFn v-else-if="mt(cell.column).fn" :cell="cell" :row="row" />
                           <template v-else>{{ fmt(cell) }}</template>
@@ -150,6 +156,18 @@
                 </td>
               </tr>
             </template>
+
+            <!-- <template v-if="showSkeleton">
+              <tr v-for="n in skeletonCount" :key="`sk-${n}`" class="rt-skel-row" aria-hidden="true">
+                <td v-for="(h, ci) in heads" :key="h.id" :style="pin(ci)" :class="mt(h.column).className">
+                  <span v-if="h.id === SEL" class="rt-skel rt-skel-box" />
+                  <span v-else-if="h.id === DRG" class="rt-skel rt-skel-dot" />
+                  <span v-else-if="h.id === CTL" />
+                  <span v-else-if="h.id === ACT" class="rt-skel rt-skel-pill" />
+                  <span v-else class="rt-skel" :style="{ width: skelWidth(n, ci) }" />
+                </td>
+              </tr>
+            </template> -->
 
             <template v-if="showSkeleton">
               <tr v-for="n in skeletonCount" :key="`sk-${n}`" class="rt-skel-row" aria-hidden="true">
@@ -162,6 +180,9 @@
                 </td>
               </tr>
             </template>
+            <!-- <tr v-if="!rows?.length" class="rt-empty">
+              <td :colspan="heads?.length || 1">{{ emptyText }}</td>
+            </tr> -->
             <tr v-if="!rows?.length && !loading" class="rt-empty">
               <td :colspan="heads?.length || 1">
                 <RTableEmpty :searching="query" :selected="isShowSelected" />
@@ -494,7 +515,7 @@ const emptyText = computed(() => {
 // const mt = (column) => column.columnDef.meta;
 const mt = (column) => {
   const m = column?.columnDef?.meta;
-  if (!m && import.meta.dev) console.warn("[RTableTank] column without meta:", column?.id ?? column);
+  // if (!m && import.meta.dev) console.warn("[RTableTank] column without meta:", column?.id ?? column);
   return m ?? {};
 };
 // column that hosts the responsive expand button
@@ -670,20 +691,9 @@ async function getData(force = false) {
   loading.value = true;
   try {
     const { data, error } = await useHttp(api.value.url, { method: api.value.method, signal: mine.signal, data: body });
-    // if (!alive) return null;
     if (error.value) throw error.value;
     let res = data.value;
-    console.log("res data in table ------------- ", res)
-    console.log("[RTableTank] api", { rows: Array.isArray(res) ? res.length : typeof res });
-    // if (pkOnly.value) listAllSelect = res?.[props.selectAllPk] ?? [];
-    // if (pkOnly.value) {
-    //   listAllSelect = res?.[props.selectAllPk] ?? [];
-    //     if (!Array.isArray(res?.[props.selectAllPk])) warnOnce(tBy({
-    //       km: `រកមិនឃើញ \`selectAllPk\` "${props.selectAllPk}" (ជា array) នៅក្នុង API response ទេ។`,
-    //       en: `\`selectAllPk\` "${props.selectAllPk}" was not found (as an array) in the API response.`,
-    //       zh: `在 API 响应中未找到（数组类型的）\`selectAllPk\` "${props.selectAllPk}"。`,
-    //     }));
-    // }
+
     if (pkOnly.value) {
       const ids = res?.[props.selectAllPk];
 
@@ -724,7 +734,6 @@ async function __headload(force = false) {
   if (res) resultData.value = Array.isArray(res) ? copyWith(res) : [];
 }
 onErrorCaptured((err, _inst, info) => {
-  console.error("[RTableTank] render error:", info, err);
   warnOnce(tBy({
     km: `មានកំហុសពេលបង្ហាញទិន្នន័យ (${info}): ${err?.message ?? err}`,
     en: `Render error (${info}): ${err?.message ?? err}`,
@@ -734,15 +743,12 @@ onErrorCaptured((err, _inst, info) => {
 });
 async function load(force = false) {
   const res = await getData(force);
-  // if (!alive || !res) return;
-  // if (!res) return;
   if (!Array.isArray(res)) warnOnce(tBy({
     km: "API response មិនមែនជា array ទេ។ សូមពិនិត្យ `api.where` ឬទម្រង់ response (`dataSrc`)។",
     en: "API response is not an array. Check `api.where` or the response shape (`dataSrc`).",
     zh: "API 响应不是数组。请检查 `api.where` 或响应结构（`dataSrc`）。",
   }));
   resultData.value = Array.isArray(res) ? copyWith(res) : [];
-  console.log("[RTableTank] assigned", { got: Array.isArray(res) ? res.length : typeof res, now: resultData.value.length });
 }
 
 async function boot() {
@@ -774,8 +780,6 @@ async function searchTable(s) {
   if (api.value) await load();
   else { table.setGlobalFilter(query.value || undefined); save(); }
 }
-// function clearSearch() { searching.value = ""; searchTable(""); }
-// live search: debounced, no Enter needed
 const runSearch = debounce((s) => {
   if ((s ?? "") !== query.value) searchTable(s);
 }, 300);
@@ -853,24 +857,6 @@ async function recalc() {
   colW.value = w;
 
   const _hide = new Set();
-  // if (!opts.value.fixedColumns && !opts.value.scrollX) { //V1
-  //   const cur = BP.findIndex(([, max]) => window.innerWidth <= max);
-  //   const forced = (d) => classes(d).includes("none") || classes(d).some((k) => {
-  //     const [, kind, name] = k.match(/^(min|max|not)-(.+)$/) ?? [];
-  //     const i = BP.findIndex(([n]) => n === name);
-  //     return kind && i > -1 && (kind === "min" ? cur < i : kind === "max" ? cur > i : cur === i);
-  //   });
-  //   const shown = colDefs.value.filter((d) => !(d.id in cfgHidden.value));
-  //   shown.filter(forced).forEach((d) => hide.add(d.id));
-  //   let width = sum(shown.filter((d) => !hide.has(d.id)).map((d) => w[d.id] ?? 0));
-  //   const avail = el.clientWidth;
-  //   if (hide.size || width > avail) {
-  //     width += CTL_W;
-  //     shown.filter((d) => !hide.has(d.id) && !classes(d).includes("all"))
-  //       .sort((a, b) => (b.meta.responsivePriority ?? 1e4) - (a.meta.responsivePriority ?? 1e4) || b.meta.idx - a.meta.idx)
-  //       .forEach((d) => { if (width > avail) { hide.add(d.id); width -= w[d.id] ?? 0; } });
-  //   }
-  // }
   const hide = new Set();
   const mode = opts.value.responsive ?? "class"; // 'class' | 'auto' | false
   if (mode !== false && !opts.value.fixedColumns && !opts.value.scrollX) {
@@ -959,9 +945,6 @@ onMounted(async () => {
     ctl?.abort();
   });
   await boot();
-  console.log("[RTableTank] after boot", {
-    resultData: resultData.value.length, tableRows: table.getRowModel().rows.length, total: total.value,
-  });
   validate();
   refit();
 });
@@ -974,12 +957,7 @@ const canReorderNow = computed(() => { //// allow data api rowRecorder
   return !sorting.value.length && !query.value;
 });
 
-// const canReorderNow = computed(() =>
-//   !!opts.value.rowReorder && !api.value && !isShowSelected.value
-//   && !sorting.value.length && !query.value);
-
-
-  let sortable, startNext = null;
+let sortable, startNext = null;
 
 function __moveRow(from, to, e) { // /// don't allow data api rowRecorder 
   const before = resultData.value;
@@ -1018,52 +996,8 @@ function moveRow(from, to, e) {/// allow data api rowRecorder
   emits("onRowReorder", e, diff, { row: moved, offset, page: page.value, pageSize: record.value });
 }
 
-// onMounted(async () => { // with local data only
-//   console.log("[RTableTank] reorder-------------------", {
-//   rowReorder: opts.value.rowReorder, api: !!api.value, can: canReorderNow.value,
-//   sorting: sorting.value, query: query.value, hasSortable: !!sortable,
-//   grips: refBody.value?.querySelectorAll(".r-drag-handle").length,
-// });
-//   const { default: Sortable } = await import("sortablejs"); // client only, SSR-safe
-//   // if (!refBody.value) return;
-//   if (!opts.value.rowReorder || api.value) return;
-//   // let Sortable;
-//   // try { ({ default: Sortable } = await import("sortablejs")); }
-//   // catch { return warnOnce(tBy({
-//   //   km: "`rowReorder` ត្រូវការ package `sortablejs`: npm i sortablejs",
-//   //   en: "`rowReorder` needs the `sortablejs` package: npm i sortablejs",
-//   //   zh: "`rowReorder` 需要 `sortablejs` 包：npm i sortablejs",
-//   // })); } //The early return also stops Sortable from loading on tables that don’t use reordering. That means canReorderNow can’t toggle it later, which is fine because rowReorder and api are static in practice.
-//   // if (!refBody.value) return;
-//   sortable = Sortable.create(refBody.value, {
-//     draggable: "tr.rt-row",          // child rows are not draggable
-//     filter: "input, button, a, textarea, select",
-//     handle: ".r-drag-handle",   // replaces filter / preventOnFilter
-//     // preventOnFilter: false,          // checkboxes and buttons still work
-//     animation: 200,
-//     easing: "cubic-bezier(0.2, 0, 0, 1)",
-//     ghostClass: "rt-ghost",          // the slot where the row will land
-//     chosenClass: "rt-chosen",
-//     disabled: !canReorderNow.value,
-//     onStart: (e) => { startNext = e.item.nextSibling; },
-//     onEnd: (e) => {
-//       // Sortable moved the DOM node itself. Put it back so Vue's vdom stays in sync,
-//       // then let Vue re-render from the data.
-//       e.from.insertBefore(e.item, startNext);
-//       const a = e.oldDraggableIndex, b = e.newDraggableIndex;
-//       if (a == null || b == null || a === b) return;
-//       const from = rows.value[a]?.index, to = rows.value[b]?.index;
-//       if (from != null && to != null) moveRow(from, to, e);
-//     },
-//   });
-//   off.push(() => sortable?.destroy());
-// });
-
 // let Sortable;
 async function initSortable() {
-  // const want = !!opts.value.rowReorder && !api.value; // ///don't  allow data api rowRecorder 
-  // const want = !!opts.value.rowReorder;   // was: && !api.value ///// allow data api rowRecorder 
-  // if (!want) { sortable?.destroy(); sortable = null; return; }
   const want = !!opts.value.rowReorder;
   if (!want || !refBody.value) { sortable?.destroy(); sortable = null; return; }
   if (sortable && sortable.el !== refBody.value) { sortable.destroy(); sortable = null; } // tbody was re-created
@@ -1071,16 +1005,6 @@ async function initSortable() {
   if (sortable || !refBody.value) return;
   const { default: Sortable } = await import("sortablejs"); // client only, SSR-safe
   if (!refBody.value) return;
-  // if (!Sortable) {
-  //   try { ({ default: Sortable } = await import("sortablejs"));
-  //   // if (!alive) return; 
-  // }
-  //   catch { return warnOnce(tBy({
-  //     km: "`rowReorder` ត្រូវការ package `sortablejs`: npm i sortablejs",
-  //     en: "`rowReorder` needs the `sortablejs` package: npm i sortablejs",
-  //     zh: "`rowReorder` 需要 `sortablejs` 包：npm i sortablejs",
-  //   })); }
-  // }
   sortable = Sortable.create(refBody.value, {
     draggable: "tr.rt-row",
     // handle: ".r-drag-handle",  This is don't allow hand corsor move row recorder      // filter removed: handle is enough
@@ -1089,14 +1013,6 @@ async function initSortable() {
     ghostClass: "rt-ghost",
     chosenClass: "rt-chosen",
     disabled: !canReorderNow.value,
-    // onStart: (e) => { startNext = e.item.nextSibling; },
-    // onEnd: (e) => {
-    //   e.from.insertBefore(e.item, startNext);
-    //   const a = e.oldDraggableIndex, b = e.newDraggableIndex;
-    //   if (a == null || b == null || a === b) return;
-    //   const from = rows.value[a]?.index, to = rows.value[b]?.index;
-    //   if (from != null && to != null) moveRow(from, to, e);
-    // },
     onStart: (e) => { startNext = e.item.nextSibling; },
     onEnd: (e) => {
       const parent = e.from;
@@ -1115,7 +1031,6 @@ async function initSortable() {
 
 onMounted(initSortable);
 watch(() => opts.value.rowReorder, () => nextTick(initSortable)); /// allow data api rowRecorder 
-// watch(() => [opts.value.rowReorder, !!api.value], () => nextTick(initSortable)); ///don't  allow data api rowRecorder 
 onBeforeUnmount(() => { sortable?.destroy(); sortable = null; });
 watch(canReorderNow, (v) => sortable?.option("disabled", !v));
 
@@ -1141,7 +1056,6 @@ function updateRowData(row, pk) {
 }
 defineExpose({ table, filter, reload, responsive: refit, setListData, addRowData, updateRowData });
 
-
 // ───────────── usage checks (dev only) ─────────────
 const CHECK = import.meta.dev && import.meta.client;
 const warned = new Set();
@@ -1162,7 +1076,6 @@ const IGNORED_PROPS = ["waitFilter"]; // accepted by RTankTable only
 function warnOnce(msg) {
   if (!CHECK || warned.has(msg)) return;
   warned.add(msg);
-  console.warn(`[RTableTank] ${msg}`);
   toast.add({ color: "warning", title: "RTableTank", description: msg, duration: 8000 });
 }
 
@@ -1469,11 +1382,6 @@ function checkColumns() {
         en: `${at}: uses render "${c.render}" but that slot is missing.`,
         zh: `${at}：使用了 render "${c.render}"，但缺少该插槽。`,
       }));
-      // } else if (c.render != null && typeof c.render !== "function") warnOnce(tBy({
-      //   km: `${at}: \`render\` ត្រូវតែជា "#slotName" ឬ function។`,
-      //   en: `${at}: \`render\` must be "#slotName" or a function.`,
-      //   zh: `${at}：\`render\` 必须是 "#slotName" 或函数。`,
-      // }));
       } else if (c.render != null && typeof c.render !== "function" && typeof c.render !== "object") warnOnce(tBy({
         km: `${at}: \`render\` ត្រូវតែជា "#slotName", function, component ឬ { component, props }។`,
         en: `${at}: \`render\` must be "#slotName", a function, a component or { component, props }.`,
@@ -1675,22 +1583,6 @@ $bd: 1px solid var(--border-table);
     cursor: grab;
     &.disabled { cursor: not-allowed; opacity: 0.4; }
   }
-  // .rt-table td.oc-drag-col {
-  //   white-space: nowrap;
-  //   width: 1px;
-  //   padding: 8px 10px;
-
-  //   .rt-expand { margin-right: 4px; }
-  // }
-
-  // .rt-table tbody tr.rt-draggable { cursor: grab; 
-  //   // user-select: none; 
-  // }
-  // .rt-table tbody tr.rt-chosen { cursor: grabbing; }
-  // .rt-table tbody tr.rt-ghost > td {
-  //   background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
-  //   opacity: 0.7;
-  // }
 
   .rt-table tbody tr.rt-draggable { cursor: grab; }
   .rt-table tbody tr.rt-draggable button,
@@ -1923,15 +1815,6 @@ $bd: 1px solid var(--border-table);
         align-items: center;
         padding: 4px 0;
       }
-
-      // .dtr-title {
-      //   font-weight: 400;
-      //   color: var(--color-w-b-2);
-      //   white-space: nowrap;
-      //   .multi-sort-wrapper { display: none; }
-
-      //   // &::after { content: ":"; position: absolute; right: -4px; }
-      // }
       .dtr-title {
         position: static;
         min-width: 0;
@@ -2021,26 +1904,6 @@ $bd: 1px solid var(--border-table);
       &.icon-ordering-desc .icon-order::after { opacity: 0.6; }
     }
   }
-// ── skeleton ──
-  // .rt-skel { // old
-  //   display: block;
-  //   height: 12px;
-  //   max-width: 220px;
-  //   min-width: 28px;
-  //   border-radius: 6px;
-  //   background: linear-gradient(
-  //     90deg,
-  //     color-mix(in srgb, currentColor 8%, transparent) 25%,
-  //     color-mix(in srgb, currentColor 16%, transparent) 37%,
-  //     color-mix(in srgb, currentColor 8%, transparent) 63%
-  //   );
-  //   background-size: 400% 100%;
-  //   animation: rt-shimmer 1.4s ease infinite;
-
-  //   &.rt-skel-box { width: 15px; min-width: 15px; height: 15px; border-radius: 4px; }
-  //   &.rt-skel-dot { width: 14px; min-width: 14px; height: 14px; border-radius: 50%; }
-  //   &.rt-skel-pill { width: 64px; height: 24px; border-radius: 8px; }
-  // }
 
   .rt-table tbody tr.rt-skel-row {
     pointer-events: none;

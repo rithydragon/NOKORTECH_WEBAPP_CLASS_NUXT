@@ -60,7 +60,7 @@ const inputUi = {
     class="r-input"
     :class="[$attrs.class, { 'r-input--wide': canClear && (isPassword || $slots.trailing) }]"
   >
-    <UFormGroup
+    <RFormGroup
       :ui="groupUi"
       :label="label"
       :name="name"
@@ -110,7 +110,7 @@ const inputUi = {
           </div>
         </template>
       </UInput>
-    </UFormGroup>
+    </RFormGroup>
   </div>
 </template>
 
@@ -133,7 +133,7 @@ const inputUi = {
     border-radius: 11px !important;
     background-color: var(--bg-wrapper);
     color: var(--c-text);
-    border: 1px solid var(--color-w-b-3);
+    border: 1px solid var(--color-w-b-4);
     box-shadow: none;
     // box-shadow: inset 0 0 0 1px var(--color-w-b-4);
     transition: box-shadow 150ms ease;

@@ -120,12 +120,8 @@
                   </div>
 
                   <div class="form-actions">
-                    <UButton type="submit" color="primary" icon="ri-check-line" :loading="isSubmitting">
-                      {{ editingId ? $t('update') : $t('submit') }} {{ $t('attendance') }}
-                    </UButton>
-                    <UButton  @click="resetForm" color="gray" variant="ghost" icon="ri-close-line">
-                      {{ editingId ? $t('cancel') : $t('reset') }}
-                    </UButton>
+                    <RBtn :type="editingId ? 'edit' : 'save'" :color="editingId ? 'edit' :'save'" :icon="editingId ? 'edit' : 'save'" :label="`${editingId ? $t('update') : $t('submit')} ${$t('attendance')}`"  :loading="isSubmitting" @click="submitAttendance()"/>
+                    <RBtn :type="editingId ? 'cancel' : 'reset'" :color="editingId ? 'cancel' :'reset'" :icon="editingId ? 'cancel' : 'reset'" :label="editingId ? $t('cancel') : $t('reset')" @click="resetForm"/>
                   </div>
                 </fieldset>
               </form>
@@ -165,9 +161,9 @@
                     <tr v-for="(record,index) in filteredAttendance" :key="record.AttendanceId">
                       <td class="student-cell">
                         <div class="student-info">
-                          <RAvatar size="30" />
+                          <RAvatar size="s" :gender="record.Gender"/>
                           <div class="flex flex-col">
-                            <div class="student-code">{{ record.StudentName || '...' }}</div>
+                            <div class="student-code">{{ tBy({en:record.StudentEnglishName, km:record.StudentName}) || '...' }}</div>
                             <div class="student-name">{{ record.StudentCode || '...' }}</div>
                           </div>
                         </div>
@@ -315,7 +311,7 @@ const attendance = ref({
 });
 
 // Fetch initial data
-onMounted(async () => {
+watch(isModalOpen,async () => {
   await Promise.all([
     await fetchStudents(),
     await fetchAttendanceTypes(),
@@ -325,7 +321,7 @@ onMounted(async () => {
 
 async function fetchStudents() {
   try{
-    const { data, error } = await useHttp('/api/student/list', {
+    const { data, error } = await useHttp('/api/students/list', {
       method: 'POST'
     });
     if(error.value) throw error.value
@@ -372,12 +368,9 @@ const fetchTodaysAttendance = async () => {
       method: "POST",
       data: { Date: today }  // 🔹 Send the date in request body
     })
-
-    if (data.value) {
-      todaysAttendance.value = data.value?.attendance
-    } else {
-      console.log("Error fetching attendance:", error)
-    }
+    todaysAttendance.value = data.value?.attendance
+  }catch(e){
+    useToast().add({ title:'Error get!'})
   } finally {
     isLoading.value = false
   }
@@ -397,8 +390,8 @@ const editAttendance = (record,i) => {
 
 const actionAttendance = async (id,data) => {
   confirm.show({
-    type: 'warning',
-    title: t('do_you_want_to_delete_', { value: tBy({en:data.StudentEnglishName,km:data.StudentName }) || '...' }),
+    type: 'delete',
+    title: t('do_you_want_to_delete_', { value: tBy({en:data.StudentEnglishName,km:data.Name }) || '...' }),
     description: t('this_action_cannot_be_undone'), // Optional description
     confirmText: t('delete'), // Optional button text
     onConfirm: async () => {
@@ -459,8 +452,8 @@ const submitAttendance = async () => {
     resetForm();
     await fetchTodaysAttendance();
   } catch (err) {
-    toast.add({color:'red',title: err?.Message || "Unexpected error:"})
-    console.log("Unexpected error:", err);
+    console.log("err-------------------", err)
+    toast.add({color:'red',title: err?.Message ?? "Unexpected error:"})
   } finally {
     isSubmitting.value = false;
   }
@@ -490,8 +483,8 @@ const currentDate = computed(() => {
 const studentOptions = computed(() => {
   if (!Array.isArray(studentList.value)) return []
   return studentList.value.map(student => {
-    const name = student?.StudentNameEnglish || student?.StudentName || 'Unnamed'
-    const label = `${name} - ${student?.StudentCode}`
+    const name = student?.NameEnglish || student?.Name || 'Unnamed'
+    const label = `${name} - ${student?.Code}`
     return {
       value: student.Id,
       label
@@ -503,9 +496,9 @@ const filteredAttendance = computed(() => {
   if (!searchQuery.value) return todaysAttendance.value
   const query = searchQuery.value?.toLowerCase();
   return todaysAttendance.value.filter(record =>
-    record.StudentName.toLowerCase().includes(query) ||
-    record.StudentNameEnglish.toLowerCase().includes(query) ||
-    record.StudentCode.toLowerCase().includes(query))
+    record.Name.toLowerCase().includes(query) ||
+    record.NameEnglish.toLowerCase().includes(query) ||
+    record.Code.toLowerCase().includes(query))
 })
 
 // Methods
@@ -549,10 +542,6 @@ const confirmDelete = (id) => {
   isDeleteModalOpen.value = true
 }
 
-// Lifecycle hooks
-onMounted(async () => {
-  await fetchTodaysAttendance()
-})
 // Load Data on Component Mount
 definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
 

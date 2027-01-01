@@ -88,8 +88,8 @@ confirm.show({
 import { h, isVNode, computed, defineComponent, onBeforeUnmount, nextTick } from 'vue'
 import { useConfirmStore } from '../../stores/confirm'
 const confirmStore = useConfirmStore();
-const confirmText = computed(() => confirmStore.data?.confirmText ?? "Confirm");
 const { t,te } = useI18n()
+const confirmText = computed(() => confirmStore.data?.confirmText ?? t("confirm"));
 const toast = useToast();
 const type = ref("");
 const title = ref("");
@@ -114,13 +114,13 @@ watch(
       ) {
         title.value = t("confirm");
         message.value = confirmStore.data?.message || t("do_you_want_to_delete");
-        labelBtnConfirm.value = t("delete");
+        labelBtnConfirm.value = confirmText.value || t("delete");
         description.value = confirmStore.data?.description || t("this_action_cannot_be_undone");
       }
       if (confirmStore.data.type == "save") {
         title.value = t("confirm");
         message.value =  confirmStore.data?.message || t("do_you_want_to_save");
-        labelBtnConfirm.value = t("save");
+        labelBtnConfirm.value = confirmText.value || t("save");
         description.value = "";
       }
       if (confirmStore.data.type == "update") {
@@ -132,49 +132,49 @@ watch(
       if (confirmStore.data.type == "confirm") {
         type.value = "save";
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "warning") {
         type.value = "print";
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "view") {
         type.value = "view";
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "create") {
         type.value = "create";
         message.value = '';
-        labelBtnConfirm.value = t("create");
+        labelBtnConfirm.value = confirmText.value || t("create");
         description.value = "";
       }
       if (confirmStore.data.type == "update") {
         type.value = "update";
         message.value = '';
-        labelBtnConfirm.value = t("update");
+        labelBtnConfirm.value = confirmText.value || t("update");
         description.value = "";
       }
       if (confirmStore.data.type == "info") {
         type.value = "info";
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
      if (confirmStore.data.type == "cancel") {
         type.value = "cancel";
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "custom") {
         type.value = "custom";
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
 

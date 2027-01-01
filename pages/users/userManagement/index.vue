@@ -1,7 +1,6 @@
 <template>
   <RTYHead :title="$t('user_management')" />
   <RPageWrapper>
-    <RContent>
       <div class="flex justify-between items-center mb-6">
         <h1 class="text-2xl font-bold">{{ $t('user_management') }}</h1>
       </div>
@@ -41,61 +40,61 @@
       <!-- Slideover for Create/Edit -->
       <RSlideover v-model="isSlideoverOpen" :title="isCreate ? $t('new_user') : $t('edit_user')">
         <div class="space-y-4">
-          <UFormGroup label="User Code" required>
+          <RFormGroup label="User Code" required>
             <RInput v-model="model.UserCode" :disabled="operationType === 'edit'" />
-          </UFormGroup>
+          </RFormGroup>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup label="Name" required>
+            <RFormGroup label="Name" required>
               <RInput v-model="model.Name" />
-            </UFormGroup>
+            </RFormGroup>
 
-            <UFormGroup label="Name (English)">
+            <RFormGroup label="Name (English)">
               <RInput v-model="model.NameEnglish" />
-            </UFormGroup>
+            </RFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup label="Username" required>
+            <RFormGroup label="Username" required>
               <RInput v-model="model.Username" />
-            </UFormGroup>
+            </RFormGroup>
 
-            <UFormGroup label="Email" required>
+            <RFormGroup label="Email" required>
               <RInput v-model="model.Email" type="email" />
-            </UFormGroup>
+            </RFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup v-if="isCreate" label="Password" required>
+            <RFormGroup v-if="isCreate" label="Password" required>
               <RInput v-model="model.Password" type="password" required />
-            </UFormGroup>
-            <UFormGroup label="Gender">
+            </RFormGroup>
+            <RFormGroup label="Gender">
               <RSelect v-model="model.Gender" :options="['Male', 'Female', 'Custom']" />
-            </UFormGroup>
+            </RFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup label="User Type">
+            <RFormGroup label="User Type">
               <RSelect v-model="model.UserType" searchable 
                 :options="['Admin', 'User', 'Manager', 'General', 'System', 'Student', 'Teacher']" />
-            </UFormGroup>
+            </RFormGroup>
 
-            <UFormGroup label="Date of Birth">
+            <RFormGroup label="Date of Birth">
               <RInput v-model="model.DateOfBirth" type="date" />
-            </UFormGroup>
+            </RFormGroup>
           </div>
 
-          <UFormGroup label="Place of Birth">
+          <RFormGroup label="Place of Birth">
             <RInput v-model="model.PlaceOfBirth" />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup label="Address">
+          <RFormGroup label="Address">
             <RTextarea v-model="model.Address" rows="3" />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup label="Phone Number">
-            <RInput v-model="model.PhoneNumber" type="tel" />
-          </UFormGroup>
+          <RFormGroup label="Phone Number">
+            <RInput v-model="model.PhoneNumber" type="number" />
+          </RFormGroup>
         </div>
 
         <template #footer>
@@ -103,7 +102,6 @@
           <RBtn type="save" color="save" :label="$t('save')" :diabled="submitting" @click="handleSubmit" />
         </template>
       </RSlideover>
-    </RContent>
   </RPageWrapper>
 </template>
 
@@ -158,12 +156,11 @@ const columns = [
   },
   {
     data: 'Gender', title: t('gender'),
-    expandable: true,
     className: 'min-width'
   },
-  { data: 'UserType', title: t('user_type'), className:'all',expandable: (row) => row.status === 'active' },// Only expandable for active rows 
-  { data: 'CreatedBy', title: t('created_by'), className:'min-width' },
-  { data: 'UpdatedBy', title: t('updated_by'), className:'min-width' },
+  { data: 'UserType', title: t('user_type'), className:'all' },// Only expandable for active rows 
+  { data: 'CreatedBy', title: t('created_by'),render:"#CreatedBy", className:'min-width' },
+  { data: 'UpdatedBy', title: t('updated_by'),render:"#UpdatedBy", className:'min-width' },
 ]
 
 const btnAction = [
@@ -274,35 +271,25 @@ const handleSubmit = async () => {
   }
 }
 
-const actionDelete = async (data) => {
+async function actionDelete(data){
   confirm.show({
     type: 'delete',
     message: t('do_you_want_to_delete', { value: `${data?.UserCode}` }),
-    confirmText: t('delete'), // Optional button text
     onConfirm: async () => {
       loading.value = true;
       try {
-        const { data, error } = await deleteUser(data.UserId);
-        if(error.value) throw error.value
-        await reloadTable();
+        console.log("data ------- ", data)
+        const { data, error } = await useHttp(`/api/user/delete?Id=${data.Id}`)
+        if (error.value) throw  error.value
+        await reloadTable()
       } catch (error) {
-        useToast().add({title: error?.Message || 'Error deleting user!' , color: 'red'})
+        useToast().add({ title: error?.Message || t('failed_to_delete_user'), color:'red'})
       } finally {
         loading.value = false;
       }
     }
   });
 }
-
-const deleteUser = async (id) => {
-  try {
-    const { data, error } = await useHttp(`/api/user/delete?Id=${id}`)
-    if (error.value) throw  error.value
-    await reloadTable()
-  } catch (error) {
-    useToast().add({ title: error?.Message || t('failed_to_delete_user'), color:'red'})
-  }
-};
 
 // Improved reloadTable function with error handling
 const reloadTable = async () => dataTable.value?.reload()

@@ -8,48 +8,46 @@
 
         <div class="flex items-center justify-between sm:flex-row gap-4 mb-6">
           <div class="flex items-center gap-2">
-            <UFormGroup :label="$t('class')" class="min-w-[200px]">
+            <RFormGroup :label="$t('class')" class="min-w-[200px]">
               <RSelect
                 v-model="classes.Id"
                 :options="classList"
                 :placeholder="$t('all_class')"
-                option-attribute="Room"
                 value-attribute="Id"
                 icon="i-ri-building-line"
                 clearable
                 clear-icon="i-ri-close-line"
                 @clear="handleStatusClear"
               />
-            </UFormGroup>
+            </RFormGroup>
 
-            <UFormGroup :label="$t('status')" class="min-w-[200px]">
+            <RFormGroup :label="$t('status')" class="min-w-[200px]">
               <RSelect
                 v-model="selectedStatus"
                 :options="attendanceType"
                 option-attribute="Name"
-                value-attribute="attendanceTypeId"
                 :placeholder="$t('select_status')"
                 icon="i-ri-list-check-2"
                 clearable
                 clear-icon="i-ri-close-line"
                 @clear="handleStatusClear"
               />
-            </UFormGroup>
-            <UFormGroup :label="$t('start_date')" class="flex-1">
+            </RFormGroup>
+            <RFormGroup :label="$t('start_date')" class="flex-1">
               <RInput 
                 type="date" 
                 v-model="startDate"
                 icon="i-heroicons-calendar-days-20-solid"
               />
-            </UFormGroup>
+            </RFormGroup>
 
-            <UFormGroup :label="$t('end_date')" class="flex-1">
+            <RFormGroup :label="$t('end_date')" class="flex-1">
               <RInput 
                 type="date" 
                 v-model="endDate"
                 icon="i-heroicons-calendar-days-20-solid"
               />
-            </UFormGroup>
+            </RFormGroup>
           </div>
           <div class="self-end">
             <UButton
@@ -147,23 +145,18 @@
 
           <template #actions-data="{ row }">
             <div class="flex gap-2">
-              <UButton
+              <RBtn
+                type="edit"
+                icon="edit"
+                color="edit"
+                :label="$t('edit')"
                 @click="openEditModal(row)"
-                icon="i-ri-edit-line"
-                color="gray"
-                variant="ghost"
-                size="xs"
-                :ui="{ rounded: 'rounded-full' }"
-                aria-label="Edit"
               />
-              <UButton
-                @click="deleteAttendance(row.AttendanceId)"
+              <RBtn
+                type="delete", :label="$t('delete')"
                 icon="i-ri-delete-bin-line"
-                color="red"
-                variant="ghost"
-                size="xs"
-                :ui="{ rounded: 'rounded-full' }"
-                aria-label="Delete"
+                color="delete"
+                @click="deleteAttendance(row)"
               />
             </div>
           </template>
@@ -217,18 +210,18 @@
       <!-- Edit Modal -->
       <RModal v-model="isEditModalOpen" :title="$t('edit_attendant_record')">
         <UForm :state="editForm" @submit="saveAttendance">
-          <UFormGroup label="Student" name="student">
+          <RFormGroup label="Student" name="student">
             <RInput v-model="editForm.studentName" disabled />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup label="Date" name="date">
+          <RFormGroup label="Date" name="date">
             <RInput 
               :model-value="editForm.attendanceDate ? rtydate(editForm.attendanceDate).format('MMM dd, yyyy') : ''"
               disabled
             />
-          </UFormGroup>
+          </RFormGroup>
 
-          <UFormGroup label="Status" name="status" required>
+          <RFormGroup label="Status" name="status" required>
             <RSelect
               v-model="editForm.attendanceTypeId"
               :options="attendanceType"
@@ -236,10 +229,10 @@
               value-attribute="id"
               placeholder="Select status"
             />
-          </UFormGroup>
-          <UFormGroup label="Notes" name="notes">
+          </RFormGroup>
+          <RFormGroup label="Notes" name="notes">
             <RTextarea v-model="editForm.notes" />
-          </UFormGroup>
+          </RFormGroup>
           <template #footer>
             <UButton
               type="button"
@@ -279,7 +272,6 @@ const startDate = ref(null)
   const isDeleteModalOpen = ref(false)
   const saving = ref(false)
   const deleting = ref(false)
-  const selectedRecordId = ref(null)
   const classList = ref([])
 
   const editForm = ref({
@@ -375,10 +367,6 @@ const startDate = ref(null)
     }
   })
   
-async function name(params) {
-  const { data, error } = await useHttp("/api/class/class_list", {method:'POST'})
-  classList.value = data
-}
   // Methods
   const getStatusColor = (status) => {
     switch (status) {
@@ -425,9 +413,9 @@ async function name(params) {
         }
       })
       if(error.value) throw error.value
-      attendanceRecords.value = data.value?.records
+      attendanceRecords.value = data.value?.Records
 
-      classes.value = [...new Set(data.classes.map(r => ({
+      classes.value = [...new Set(data.value?.Classes.map(r => ({
         ClassId: r.ClassID,
         ClassName: r.ClassName
       })))]
@@ -445,9 +433,10 @@ async function name(params) {
   
   const fetchClasses = async () => {
     try {
-      const { data,error } = await useHttp('/api/class/class_list',{method:"POST"})
+      const { data,error } = await useHttp('/api/class/list',{method:"POST"})
       if(error.value) throw error.value
-      classes.value = data.value
+      // classes.value = data.value
+      classList.value = data.value.map((d) => ({ value:d.Id, label: d.Room ?? ''}))
     } catch (error) {
       useToast().add({title:error?.Message || 'Failed to fetch classes', color: 'red'})
     }
@@ -482,16 +471,16 @@ async function name(params) {
     }
   }
   
-  const deleteAttendance = async () => {
+  const deleteAttendance = async (data) => {
     confirm.show({
-      type: 'warning',
-      title: t('do_you_want_to_delete_', { value: tBy({en:data.StudentEnglishName,km:data.StudentName }) || '...' }),
+      type: 'delete',
+      message: t('do_you_want_to_delete_', { value: tBy({en:data.StudentEnglishName,km:data.StudentName }) + ' - ' + data.StudentCode || '...' }),
       description: t('this_action_cannot_be_undone'), // Optional description
       confirmText: t('delete'), // Optional button text
       onConfirm: async () => {
         try {
           deleting.value = true
-          const { data ,error } = await useHttp(`/api/student_attendance/delete?Id=${selectedRecordId.value}`)
+          const { data ,error } = await useHttp(`/api/student_attendance/delete?Id=${data.Id}`)
           if(error.value) throw error.value
           useToast().add({
             title: 'Success',

@@ -175,7 +175,6 @@ const showChangePasswordModal = ref(false)
 const showResetPasswordModal = ref(false)
 const { notify } = useNotification()
 
-const queryParams = useQueryParams();
 const param = queryParams().user;
 
 console.log("User param ----------:", param);

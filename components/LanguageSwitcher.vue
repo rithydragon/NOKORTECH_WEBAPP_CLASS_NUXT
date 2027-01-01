@@ -64,7 +64,6 @@ import { useCookie } from '#app'; // Nuxt 3 composable
 
 const { locale, locales, t, setLocale } = useI18n();
 const router = useRouter();
-const route = useRoute();
 
 const isOpen = ref(false);
 const tooltipVisible = ref(false);
@@ -81,8 +80,8 @@ const currentLocaleName = ref('');
 
 // Load saved locale or default
 onMounted(() => {
-  const cookieLocale = useCookie('i18n_redirected').value;
-  const activeLocale = cookieLocale || locale.value;
+  const cookieLocale = useCookie('i18n_redirected');
+  const activeLocale = cookieLocale.value || locale.value;
 
   const current = languageOptions.find(lang => lang.code === activeLocale);
   if (current) {
@@ -115,8 +114,7 @@ function switchLocale(code) {
   // DO NOT do this with no_prefix:
   // router.push(`/${code}`);  // ❌ This causes 404 if nuxt.config use strategy: 'no_prefix',
 
-  router.go(0); // ⬅️ Reloads the page to apply new locale
-
+  // router.go(0); // ⬅️ Reloads the page to apply new locale
 }
 
 // Toggle dropdown

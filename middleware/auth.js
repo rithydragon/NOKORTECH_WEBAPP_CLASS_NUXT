@@ -1,44 +1,38 @@
-// Define route patterns
-const publicRoutes = ['/auths/login', '/auths/register', '/auths/forgot_password']
-const authRoutes = ['/auths/login', '/auths/register']
-
-function isTokenValid(userData, accessToken) {
-  if (!accessToken) return false
-  if (userData?.expires_at && Date.now() >= Number(userData.expires_at)) return false
-  return true
-}
+import {
+  defineNuxtRouteMiddleware,
+  navigateTo,
+  useUserData,
+} from "#imports";
+import { differenceInMinutes } from 'date-fns'
 
 export default defineNuxtRouteMiddleware(async (to) => {
-  const userData = useUserData().value
-  const accessToken = useCookie('rty_access_token').value || userData?.access_token
-
-  // 1. Allow public routes, but redirect if already authenticated
-  if (to.meta?.public === true || publicRoutes.includes(to.path)) {
-    if (isTokenValid(userData, accessToken) && authRoutes.includes(to.path)) {
-      return navigateTo('/', { replace: true })
-    }
-    return
+  await new Promise((r) => setTimeout(r, 100));
+  const userData = useUserData().value;
+  if (!userData) {
+    return navigateTo(localePath(`/login?next=${to.fullPath}`));
   }
+  // Check refresh expired
+  // const dif = ocdate().diff(userData.created_at).minutes;
+  const dif = diff(userData.created_at).minutes;
+  console.log("dif ========== ",dif)
+  const refreshExpired = dif >= _refreshLiftTime(userData.refresh_lifetime);
+  console.log("refreshExpirec --------------- ", refreshExpired)
 
-  // 2. Check access token; if missing/expired, try refreshing via composables/auth.js (useAuth)
-  if (!isTokenValid(userData, accessToken)) {
-    if (userData?.refresh_token || useCookie('rty_refresh_token')) {
-      const { data, error } = await useAuth()
-      if (error?.value || !data?.value?.access_token) {
-        clearUserData()
-        return handleUnauthorized(to, 'Session expired. Please login again.')
-      }
-    } else {
-      return handleUnauthorized(to, 'Missing or expired token. Please login again.')
-    }
+  if (refreshExpired) {
+    return navigateTo(localePath(`/login?next=${to.fullPath}`));
   }
-})
+});
 
-function handleUnauthorized(to, message = 'Unauthorized') {
-  if (import.meta.client) {
-    console.warn('Unauthorized access:', message)
+function _refreshLiftTime(val) {
+  try {
+    return parseInt(val, 10);
+  } catch (e) {
+    return 0;
   }
-  return navigateTo(`/auths/login?next=${encodeURIComponent(to.fullPath)}`, {
-    replace: true,
-  })
+}
+
+function diff(d){
+  const target = new Date(d);
+  const currentDate = new Date()
+  return { minutes: differenceInMinutes(currentDate, target)}
 }

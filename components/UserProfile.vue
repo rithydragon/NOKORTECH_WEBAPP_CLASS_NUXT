@@ -1,10 +1,8 @@
 <template>
   <div class="user-profile-wrap">
     <RPopover>
-      <template #default="{ open }">
-        <div type="button" class="profile-trigger" aria-label="Account menu" :aria-expanded="open">
-          <RAvatar :src="user?.ImagePath" size="xs" />
-        </div>
+      <template #default>
+        <div class="img-profile"><img :src="userData?.ImagePath" loading="lazy" @error="fnErrorImg"/></div>
       </template>
 
       <template #panel="{ close }">
@@ -12,7 +10,7 @@
           <!-- Header / User Info -->
           <div class="profile-header">
             <div class="profile-avatar-box">
-              <RAvatar :src="user?.ImagePath" :gender="user?.Gender" size="64" />
+              <RAvatar :src="userData?.ImagePath" :gender="userData?.Gender" size="md" />
               <button
                 type="button"
                 class="camera-badge"
@@ -26,7 +24,7 @@
 
             <div class="profile-meta">
               <p class="profile-name">{{ displayName }}</p>
-              <p v-if="user?.Email" class="profile-email">{{ user.Email }}</p>
+              <p v-if="userData?.Email" class="profile-email">{{ userData.Email }}</p>
             </div>
           </div>
 
@@ -34,16 +32,15 @@
 
           <!-- Menu Items -->
           <nav class="profile-menu">
-            <RLink
+            <div
               v-for="item in menuItems"
               :key="item.name"
-              :to="item.link"
               class="profile-menu-item"
-              @click="close()"
+              @click="menuClick(item),close()"
             >
               <i :class="item.icon" class="profile-menu-icon" />
               <span>{{ item.name }}</span>
-            </RLink>
+            </div>
           </nav>
 
           <div class="profile-divider" />
@@ -59,6 +56,7 @@
 
     <!-- outside the popover, so it survives the panel closing while the file dialog is open -->
     <input ref="avatarInput" type="file" accept="image/*" class="hidden" @change="onAvatarSelected" />
+    <UserProfileInfo v-model="openProfile" />
   </div>
 </template>
 
@@ -66,27 +64,34 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '~/stores/auth'
+const defaultImg = UseDefaultImageStore()
 
 const authStore = useAuthStore()
 const router = useRouter()
 const toast = useToast()
+const openProfile = ref(false)
 
-const user = ref(null)
+const userData = ref(null)
 const avatarInput = ref(null)
 const uploadingAvatar = ref(false)
-
+const fnErrorImg = (e) => { e.target.src = '/images/defaultProfile.png' }
 const menuItems = [
   { name: 'Profile', link: '/users/profile', icon: 'ri-user-2-line' },
-  { name: 'Settings', link: '#', icon: 'ri-settings-3-line' }
+  { name: 'Settings', link: '/settings', icon: 'ri-settings-3-line' }
 ]
 
+function menuClick(d) {
+  if(d.name == 'Profile') openProfile.value = true
+  if(d.name == 'Settings') navigateTo(localePath('/settings'))
+}
+
 const displayName = computed(() =>
-  tBy({ en: user.value?.NameEnglish, km: user.value?.Name }) || user.value?.Username || 'User'
+  tBy({ en: userData.value?.NameEnglish, km: userData.value?.Name }) || userData.value?.Username || 'User'
 )
 
 async function loadProfile() {
   try {
-    user.value = await authStore.getUserProfile()
+    userData.value = await authStore.getUserProfile()
   } catch (error) {
     console.error('Error loading user profile:', error)
   }
@@ -115,8 +120,8 @@ async function onAvatarSelected({ target }) {
     })
     if (error.value) throw error.value
 
-    const path = data.value?.ImagePath ?? data.value?.data?.imagepath ?? data.value?.imagepath
-    if (path && user.value) user.value = { ...user.value, ImagePath: path }
+    const path = data.value?.ImagePath
+    if (path && userData.value) userData.value = { ...userData.value, ImagePath: path }
     else await loadProfile()
 
     toast.add({ color: 'green', title: 'Avatar updated' })
@@ -130,16 +135,16 @@ async function onAvatarSelected({ target }) {
 
 async function logout(close) {
   close()
-  user.value = null
+  userData.value = null
   if (typeof clearUserData === 'function') clearUserData()
-  await router.push('/auths/login')
+  await router.push(localePath('/login'))
 }
 </script>
 
 <style lang="scss">
 .user-profile-wrap {
   display: inline-flex;
-  flex-shrink: 0; // keeps the navbar from squeezing the avatar
+  flex-shrink: 0;
   align-items: center;
 
   --r-popover-bg: var(--nokor-w-b-5);
@@ -147,10 +152,20 @@ async function logout(close) {
   --r-popover-radius: 16px;
 }
 
-.profile-trigger {
+.img-profile {
+  width: 26px;
+  height: 26px;
+  padding:5px;
   display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   border-radius: 9999px;
+  border: 1px solid var(--color-w-b-4);
+  &img{
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .profile-dropdown {
@@ -235,6 +250,7 @@ async function logout(close) {
   padding: 9px 10px;
   border-radius: 10px;
   font-size: 0.9rem;
+  cursor:pointer;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 

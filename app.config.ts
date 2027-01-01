@@ -11,7 +11,7 @@ export default defineAppConfig({
       default: { timeout: 4000 }
     },
     notifications: {
-      position: 'top-0 bottom-auto end-0' // delete for the default bottom-right
+      position: 'r-toast_position top-0 bottom-auto end-0' // delete for the default bottom-right
     }
   }
 })

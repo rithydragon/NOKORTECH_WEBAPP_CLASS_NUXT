@@ -9,22 +9,22 @@ export const useAuth = async (args = {}) => {
 
   const { str, config } = helper();
   const userCatch = useUserData();
-  const refreshToken = userCatch.value?.refresh_token || useCookie(str.refresh_key)
+  const refreshToken = userCatch.value?.refresh_token ?? useCookie(str.refresh_key)
 
   const isOnline = useOnline();
   const locale = useCookie(str.langCode).value;
   const deviceId = getDeviceId();
   try {
-    if (!isOnline.value) {
-      throw {
-        response: {
-          data: {
-            Message: "No internet connection",
-            StatusCode: 1001,
-          },
-        },
-      };
-    }
+    // if (!isOnline.value) {
+    //   throw {
+    //     response: {
+    //       data: {
+    //         Message: "No internet connection",
+    //         StatusCode: 1001,
+    //       },
+    //     },
+    //   };
+    // }
 
     const toPascalCase = (obj = {}) =>
       Object.fromEntries(
@@ -73,7 +73,7 @@ export const useAuth = async (args = {}) => {
     if (data) {
       if (!isActionLogin && !isNew && REFRESH_DEAD.includes(data?.Code)){
         useCookie("rty_user_data").value = null;
-        navigateTo(localePath("/auths/login"));
+        navigateTo(localePath("/login"));
       }
       return { error: ref(data), data: ref(null) };
     } else {

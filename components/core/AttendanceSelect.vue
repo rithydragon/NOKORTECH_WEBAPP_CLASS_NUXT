@@ -90,14 +90,14 @@ $dropdown-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
     align-items: center;
     justify-content: space-between;
     padding: 8px 12px;
-    background-color: $dropdown-bg;
+    background-color: var(--bg-wrapper);
     box-shadow: $dropdown-shadow;
     border-radius: 8px;
     transition: all 0.3s ease;
     font-size: 14px;
 
     .selected-text {
-      color: #333;
+      color: var(--color-w-b-1);
     }
 
     .dropdown-icon {
@@ -117,7 +117,7 @@ $dropdown-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
     left: 0;
     right: 0;
     margin-top: 4px;
-    background: $dropdown-bg;
+    background: var(--bg-wrapper);
     box-shadow: $dropdown-shadow;
     border-radius: 8px;
     padding: 8px 0;
@@ -131,11 +131,11 @@ $dropdown-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
       display: flex;
       align-items: center;
       font-size: 14px;
-      color: #333;
+      color: var(--color-w-b-1);
       transition: background 0.2s ease;
 
       &:hover {
-        background-color: $dropdown-hover;
+        background-color: var(--color-w-b-4);
       }
 
       .color-dot {

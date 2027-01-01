@@ -6,7 +6,6 @@
         <LanguageSwitcher />
         <DarkModeToggle />
       </div>
-
       <div class="login-header">
         <div class="login-logo">
           <img src="/NOKORTECH-LOGO.png" alt="NokorTech" class="w-11 h-11 object-contain" />
@@ -83,42 +82,40 @@
 import { computed, ref } from 'vue'
 import { useAuthStore } from '~/stores/auth.js'
 import { useRouter, useRoute } from 'vue-router'
+const useCatch = useUserData()
 
 definePageMeta({
   public: true,
   permission: false,
   pageTitle: 'login',
+  middleware:['login']
+  // middleware: [
+  //   function alreadyAuthed(to) {
+  //     if (useCatch.value?.access_token) {
+  //       const raw = [to.query.next].flat()[0]
+  //       const path =
+  //         typeof raw === 'string'
+  //           ? raw.split(/[?#]/)[0].replace(/^\/(?:en|km|zh)(?=\/|$)/, '') || '/'
+  //           : ''
 
-  middleware: [
-    function alreadyAuthed(to) {
-      const auth = useAuthStore()
+  //       const blocked = /^\/(?:login|register|switchdatabase)(?:\/|$)/
 
-      if (auth.token && !auth.isTokenExpired) {
-        const raw = [to.query.next].flat()[0]
+  //       const ok =
+  //         typeof raw === 'string' &&
+  //         /^\/(?![/\\])/.test(raw) &&
+  //         !raw.includes('\\') &&
+  //         !blocked.test(path)
 
-        const path =
-          typeof raw === 'string'
-            ? raw.split(/[?#]/)[0].replace(/^\/(?:en|km|zh)(?=\/|$)/, '') || '/'
-            : ''
+  //       if (ok) {
+  //         return navigateTo(raw, { replace: true })
+  //       }
 
-        const blocked = /^\/(?:login|register|switchdatabase)(?:\/|$)/
+  //       return navigateTo('/', { replace: true })
+  //     }
 
-        const ok =
-          typeof raw === 'string' &&
-          /^\/(?![/\\])/.test(raw) &&
-          !raw.includes('\\') &&
-          !blocked.test(path)
-
-        if (ok) {
-          return navigateTo(raw, { replace: true })
-        }
-
-        return navigateTo('/', { replace: true })
-      }
-
-      return
-    }
-  ]
+  //     return
+  //   }
+  // ]
 })
 
 const { t } = useI18n()

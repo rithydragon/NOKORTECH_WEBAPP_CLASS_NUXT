@@ -11,16 +11,17 @@ const isActive = (href) => route.path.startsWith(href)
 <template>
   <ul class="app-menu">
     <li v-for="item in props.menu" :key="item.id" class="app-menu__item">
-      <NuxtLink
-        :to="localePath(item.href)"
-        class="app-menu__link"
-        :class="{ 'is-active': isActive(item.href) }"
-        :aria-current="isActive(item.href) ? 'page' : undefined"
-      >
-        <div class="app-menu__icon" v-html="item.icon" />
-        <span v-if="!collapsed" class="app-menu__label">{{ $t(`${item.title}`) }}</span>
-        <span v-else class="app-menu__tooltip">{{ $t(`${item.title}`) }}</span>
-      </NuxtLink>
+      <RTooltip :text="$t(`${item.title}`)" side="right" :prevent="!collapsed">
+        <NuxtLink
+          :to="localePath(item.href)"
+          class="app-menu__link"
+          :class="{ 'is-active': isActive(item.href) }"
+          :aria-current="isActive(item.href) ? 'page' : undefined"
+        >
+          <div class="app-menu__icon" v-html="item.icon" />
+          <span v-if="!collapsed" class="app-menu__label">{{ $t(`${item.title}`) }}</span>
+        </NuxtLink>
+      </RTooltip>
     </li>
   </ul>
 </template>
@@ -36,25 +37,22 @@ const isActive = (href) => route.path.startsWith(href)
 }
 
 .app-menu__link {
-  position: relative;
   display: flex;
   align-items: center;
+  justify-content: start !important;
   gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  color: var(--nokor-w-b-3);
+  padding: 10px 10px;
   text-decoration: none;
-  font-size: 14px;
+  width: 100%;
   white-space: nowrap;
   transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover {
     background: var(--shadow-color);
-    color: var(--nokor-w-b-1);
+    color: var(--color-w-b-1);
   }
 
   &.is-active {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
     font-weight: 600;
 
@@ -68,8 +66,8 @@ const isActive = (href) => route.path.startsWith(href)
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 20px !important;
+  height: 20px !important;
   font-size: 18px;
   flex-shrink: 0;
 }
@@ -79,27 +77,7 @@ const isActive = (href) => route.path.startsWith(href)
   text-overflow: ellipsis;
 }
 
-// Only rendered when collapsed (icon-only rail) — pure CSS hover reveal,
-// no JS state needed.
-.app-menu__tooltip {
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--nokor-w-b-1);
-  color: var(--nokor-w-b-5);
-  font-size: 12.5px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-  z-index: 9999;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-}
-
-.app-menu__link:hover .app-menu__tooltip {
+.app-menu__link:hover{
   opacity: 1;
 }
 </style>

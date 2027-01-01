@@ -49,35 +49,28 @@ watch([base, () => menuData.getData], () => {
 <template>
   <aside class="app-sidebar" :class="{ 'is-collapsed': collapsed }">
     <div class="app-sidebar__brand">
-      <NuxtLink :to="localePath('/')" class="app-sidebar__brand-link">
+      <NuxtLink  :to="localePath('/')" class="app-sidebar__brand-link">
         <img src="/NOKORTECH-LOGO.png" alt="NOKORTECH" class="app-sidebar__logo" />
         <span v-if="!collapsed" class="app-sidebar__brand-name">NOKORTECH</span>
       </NuxtLink>
 
-      <button
-        type="button"
-        class="app-sidebar__toggle"
-        :aria-label="collapsed ? $t('open_sidebar') : $t('close_sidebar')"
-        :title="collapsed ? $t('open_sidebar') : $t('close_sidebar')"
-        @click="toggleCollapsed"
-      >
-        <i :class="collapsed ? 'ri-menu-unfold-line' : 'ri-menu-fold-line'" />
+      <button type="button" class="btn__toggle__expand" @click="toggleCollapsed" >
+        <RTooltip v-if="!collapsed" :text="collapsed ? $t('open_sidebar') : $t('close_sidebar')" side="right">
+          <i :class="collapsed ? 'ri-menu-unfold-line' : 'ri-menu-fold-line'" />
+        </RTooltip>
       </button>
     </div>
 
+    <!-- Expand button -->
+    <div v-if="collapsed" class="cld-section" @click="toggleCollapsed">
+      <RTooltip :text="collapsed ? $t('open_sidebar') : $t('close_sidebar')" side="right">
+          <i :class="collapsed ? 'ri-menu-unfold-line' : 'ri-menu-fold-line'" />
+      </RTooltip>
+    </div>
+
+    <div class="deride-bar"></div>
+
     <nav class="app-sidebar__nav">
-      <NuxtLink
-        :to="localePath('/')"
-        class="app-sidebar__nav-item"
-        :class="{ 'is-active': route.path === '/' }"
-        :title="collapsed ? $t('teaching') : undefined"
-      >
-        <i class="ri-graduation-cap-line" />
-        <span v-if="!collapsed">{{ $t('teaching') }}</span>
-      </NuxtLink>
-
-      <div class="app-sidebar__divider" />
-
       <AppMenu :menu="menuData.getData" :collapsed="collapsed" />
     </nav>
 
@@ -90,9 +83,9 @@ watch([base, () => menuData.getData], () => {
 <style lang="scss">
 .app-sidebar {
   --sidebar-w-expanded: 260px;
-  --sidebar-w-collapsed: 76px;
+  --sidebar-w-collapsed: 65px;
 
-  width: var(--sidebar-w-expanded);
+  width: var(--sidebar-w-expanded) !important;
   height: 100vh;
   flex-shrink: 0;
   display: flex;
@@ -103,26 +96,29 @@ watch([base, () => menuData.getData], () => {
   overflow: hidden;
 
   &.is-collapsed {
-    width: var(--sidebar-w-collapsed);
+    width: var(--sidebar-w-collapsed) !important;
 
     .app-sidebar__brand {
-      justify-content: center;
-      padding: 16px 10px;
+      // justify-content: center;
+      display: flex;
+      align-items: center;
+      padding: 16px 16px 10px 16px;
     }
 
-    .app-sidebar__brand-link {
-      display: none;
-    }
+    // .app-sidebar__brand-link {
+    //   display: none;
+    // }
   }
 }
 
 .app-sidebar__brand {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: relative;
+  // display: flex;
+  // align-items: center;
+  // justify-content: space-between;
   gap: 8px;
   padding: 16px;
-  border-bottom: 1px solid var(--nokor-w-b-4);
+  // border-bottom: 1px solid var(--nokor-w-b-4);
 }
 
 .app-sidebar__brand-link {
@@ -133,9 +129,25 @@ watch([base, () => menuData.getData], () => {
   text-decoration: none;
 }
 
+.cld-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-w-collapsed) !important;
+  padding: 5px 16px 5px 16px;
+  border: none;
+  background: transparent;
+  color: var(--color-w-b-1);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.deride-bar{
+  border-bottom: 1px solid var(--color-w-b-4);
+  border-style: dotted;
+}
 .app-sidebar__logo {
-  width: 34px;
-  height: 34px;
+  width: 30px !important;
+  height: 30px !important;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -144,76 +156,29 @@ watch([base, () => menuData.getData], () => {
 .app-sidebar__brand-name {
   font-size: 15px;
   font-weight: 700;
-  color: var(--nokor-w-b-1);
+  color: var(--color-w-b-1);
   white-space: nowrap;
 }
 
-.app-sidebar__toggle {
+.btn__toggle__expand{
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--nokor-w-b-3);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-
-  &:hover {
-    background: var(--shadow-color);
-    color: var(--nokor-w-b-1);
-  }
+  color: var(--color-w-b-1);
 }
 
 .app-sidebar__nav {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 14px 12px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.app-sidebar__nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  color: var(--nokor-w-b-3);
-  text-decoration: none;
-  font-size: 14px;
-  white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease;
-
-  i {
-    font-size: 18px;
-    width: 20px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
-  &:hover {
-    background: var(--shadow-color);
-    color: var(--nokor-w-b-1);
-  }
-
-  &.is-active {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-    font-weight: 600;
-  }
-}
-
-.app-sidebar__divider {
-  height: 1px;
-  background: var(--nokor-w-b-4);
-  margin: 8px 4px;
 }
 
 .app-sidebar__footer {

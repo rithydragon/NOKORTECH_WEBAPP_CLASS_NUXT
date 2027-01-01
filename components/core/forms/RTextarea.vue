@@ -99,7 +99,7 @@ const textareaUi = { base: 'r-textarea__field' }
     }
 
     &:focus {
-      box-shadow: inset 0 0 0 2px var(--c-accent);
+      box-shadow: inset 0 0 0 1px var(--c-accent);
     }
 
     // Nuxt UI adds this class in the error state
@@ -107,7 +107,7 @@ const textareaUi = { base: 'r-textarea__field' }
       box-shadow: inset 0 0 0 1px #ef4444;
 
       &:focus {
-        box-shadow: inset 0 0 0 2px #ef4444;
+        box-shadow: inset 0 0 0 1px #ef4444;
       }
     }
   }

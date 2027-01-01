@@ -20,8 +20,8 @@
 
     <template #footer>
         <RBtn type="cancel" color="cancel" variant="outline" :label="$t('cancel')" :disabled="isImporting" @click="isOpen = false" />
-        <UButton type="save" color="save" :label="$t('import')" :loading="isImporting || isParsing"
-          :RBtn="!result?.students.length || errors.length > 0" @click="submit" />
+        <RBtn type="save" color="save" :label="$t('import')" :loading="isImporting || isParsing"
+          :disabled="!result?.students.length> 0" @click="submit" />
     </template>
   </RModal>
 </template>
@@ -66,16 +66,16 @@ async function submit() {
   if (isImporting.value) return
   isImporting.value = true
   try {
-    const { error } = await useHttp('/api/students/import', {
+    const { data, error } = await useHttp('/api/students/import', {
       method: 'POST',
-      data: { students: result.value.students }
+      data: result.value.students
     })
     if (error.value) throw error.value
-    toast.add({ title: t('saved'), color: 'success' })
     isOpen.value = false
+    toast.add({ title: t('saved'), color: 'success' })
     emit('imported')
   } catch (error) {
-    toast.add({ title: t('something_went_wrong'), description: error?.message ?? error?.Message, color: 'error' })
+    toast.add({ title: error?.Message || t('something_went_wrong',"Error importing list"), description: error?.message ?? error?.Message, color: 'red' })
   } finally {
     isImporting.value = false
   }
