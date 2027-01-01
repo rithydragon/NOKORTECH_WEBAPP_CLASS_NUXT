@@ -224,7 +224,7 @@ const formRef = ref()
 const isFormOpen = ref(false)
 const isSaving = ref(false)
 
-function openForm(row) {
+function openForm(row) {  
   const values = emptyForm()
   if (row) {
     for (const key in values) values[key] = row[key] ?? values[key]
