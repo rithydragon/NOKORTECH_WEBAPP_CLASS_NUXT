@@ -1,4 +1,12 @@
 <template>
+      <Transition name="fade">
+      <div
+        v-if="isStarting"
+        class="fixed inset-0 z-[9999] grid place-items-center bg-slate-900 text-white"
+      >
+        <div class="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-sky-400" />
+      </div>
+    </Transition>
   <NuxtLoadingIndicator color="gold" />
   <NuxtLayout  :transition="{ name: 'page', mode: 'out-in' }">
     <div :class="{ darkMode }">
@@ -36,6 +44,19 @@ const isLoading = ref(false)
 const darkMode = ref(true) // Default dark mode
 
 const tempWeb = useTempWeb()
+
+const nuxtApp = useNuxtApp()
+const isStarting = ref(true)
+
+nuxtApp.hook('app:suspense:resolve', () => {
+  isStarting.value = false
+})
+
+onMounted(() => {
+  setTimeout(() => {
+    isStarting.value = false
+  }, 1500)
+})
 
 onMounted(async () => {
   try {
@@ -89,4 +110,11 @@ watchEffect(() => {
 
 </script>
 
-<style scoped></style>
+<style scoped>
+.fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

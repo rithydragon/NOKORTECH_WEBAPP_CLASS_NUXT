@@ -1,12 +1,19 @@
 import { version } from 'vue'
-import getComponentPaths from './utils/getComponentPaths1'
+import getComponentPaths from './utils/getComponentPaths'
+const {env } = process
+const production = env.NODE_ENV === 'production' ? true : false
+console.log("production ============ ", production)
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
 
   devtools: { enabled: false },
 
-  ssr: false,
+  ssr: production,
+  spaLoadingTemplate: './spa-loading-template.html',
+  experimental: {
+    spaLoadingTemplateLocation: 'within',
+  },
 
   // @nuxt/ui v4 ships Tailwind v4 itself. Do not add @nuxtjs/tailwindcss
   modules: ['@nuxtjs/i18n', '@nuxt/ui','@pinia/nuxt',],

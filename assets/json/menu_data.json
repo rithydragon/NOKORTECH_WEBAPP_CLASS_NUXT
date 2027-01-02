@@ -4,7 +4,7 @@
     "color": "#F67D62",
     "id": "nav_enrollment",
     "title": "enrollment",
-    "icon": "<i class='ri-article-line'></i>",
+    "icon": "i-ri-article-line",
     "href": "/enrollment",
     "showGlobal": true
   },
@@ -12,7 +12,7 @@
     "permission": "ACADEMIC",
     "id": "nav_academic",
     "title": "academic_setting",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-graduation-cap-line",
     "href": "/academic",
     "showGlobal": true
   },
@@ -20,7 +20,7 @@
     "permission": "DEPARTMENT",
     "id": "nav_department",
     "title": "department",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-building-2-line",
     "href": "/department",
     "showGlobal": true
   },
@@ -28,7 +28,7 @@
     "permission": "COURSE",
     "id": "nav_course",
     "title": "course",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-book-open-line",
     "href": "/course",
     "showGlobal": true
   },
@@ -36,7 +36,7 @@
     "permission": "SUBJECT",
     "id": "nav_subject",
     "title": "subject",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-book-2-line",
     "href": "/subject",
     "showGlobal": true
   },
@@ -44,7 +44,7 @@
     "permission": "STUDENT",
     "id": "nav_student",
     "title": "student_list",
-    "icon": "<i class='ri-user-2-line'></i>",
+    "icon": "i-ri-user-2-line",
     "href": "/student_list",
     "showGlobal": true
   },
@@ -52,7 +52,7 @@
     "permission": "SCHEDULE_CLASS",
     "id": "nav_schedule_class",
     "title": "schedule",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-calendar-schedule-line",
     "href": "/dailySchedule",
     "showGlobal": true
   },
@@ -60,7 +60,7 @@
     "permission": "CLASS",
     "id": "nav_class",
     "title": "class",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-presentation-line",
     "href": "/class",
     "showGlobal": true
   },
@@ -68,7 +68,7 @@
     "permission": "ATTENDANCE",
     "id": "nav_attendance",
     "title": "attendance",
-    "icon": "<i class='ri-calendar-schedule-line'></i>",
+    "icon": "i-ri-user-follow-line",
     "href": "/attendance",
     "showGlobal": true
   },
@@ -76,7 +76,7 @@
     "permission": "USER_MANAGEMENT",
     "id": "nav_user_management",
     "title": "user_management",
-    "icon": "<i class='ri-user-line'></i>",
+    "icon": "i-ri-user-settings-line",
     "href": "/users/userManagement",
     "showGlobal": true
   },
@@ -84,7 +84,7 @@
     "permission": "COURSE_SETUP",
     "id": "nav_setup",
     "title": "settings",
-    "icon": "<i class='ri-settings-3-line'></i>",
+    "icon": "i-ri-settings-3-line",
     "href": "/settings",
     "showGlobal": true
   }

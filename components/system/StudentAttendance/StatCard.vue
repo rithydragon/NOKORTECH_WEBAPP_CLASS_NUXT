@@ -1,11 +1,11 @@
 <template>
-    <div class="stat-card" :class="`bg-${color}-50`">
+    <div class="stat-card" :class="`bg-${color}-400`">
       <div class="icon-container" :class="`text-${color}-600`">
-        <UIcon :name="icon" class="text-2xl" />
+        <RIcon :name="icon" class="text-2xl" />
       </div>
       <div class="stat-content">
         <h3 class="stat-title">{{ title }}</h3>
-        <p class="stat-value" :class="`text-${color}-600`">{{ value || '...'}}</p>
+        <p class="stat-value" :class="`text-${color}-900`">{{ value || '...'}}</p>
       </div>
     </div>
   </template>
@@ -23,7 +23,6 @@
   </script>
   
   <style lang="scss" scoped>
-  /* stat-card.scss */
 .stat-card {
   padding: 1rem; // p-4
   border-radius: 0.5rem; // rounded-lg
@@ -48,7 +47,8 @@
     .stat-title {
       font-size: 0.875rem; // text-sm
       font-weight: 500; // font-medium
-      color: #6B7280; // text-gray-500
+      color: var(--color-w-b-1); // text-gray-500
+      font-weight: bold;
     }
 
     .stat-value {

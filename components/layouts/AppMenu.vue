@@ -18,7 +18,8 @@ const isActive = (href) => route.path.startsWith(href)
           :class="{ 'is-active': isActive(item.href) }"
           :aria-current="isActive(item.href) ? 'page' : undefined"
         >
-          <div class="app-menu__icon" v-html="item.icon" />
+          <div class="app-menu__icon"><RIcon :name="item.icon" /></div>
+          <!-- <div class="app-menu__icon" v-html="item.icon" /> -->
           <span v-if="!collapsed" class="app-menu__label">{{ $t(`${item.title}`) }}</span>
         </NuxtLink>
       </RTooltip>
@@ -70,6 +71,7 @@ const isActive = (href) => route.path.startsWith(href)
   height: 20px !important;
   font-size: 18px;
   flex-shrink: 0;
+  font-weight: 900 !important;
 }
 
 .app-menu__label {

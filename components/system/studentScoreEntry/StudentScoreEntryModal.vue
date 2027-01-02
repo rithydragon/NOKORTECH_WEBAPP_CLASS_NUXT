@@ -178,7 +178,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, watch,computed } from 'vue';
 import { useExcelExport } from '~/composables/useExportExcel'
 const { t } = useI18n()
 const isModalOpenScore = ref(false);
@@ -285,7 +285,7 @@ const btnAction = [
 ]
 
 // Fetch Data from API on Load
-const fetchTeachings = async () => {
+const getStudentList = async () => {
     try {
         isLoading.value = true;
         const { data,error } = await useHttp("/api/student/list", {
@@ -339,13 +339,15 @@ function viewScoreDetail(type, data) {
 
 
 async function reloadData() {
-    await fetchTeachings()
+    await getStudentList()
 }
 
 // // Fetch Data on Component Mount
-onMounted(fetchTeachings);
+watch(isModalOpen, async(open) => {
+  if(!open) reurn;
+  getStudentList()
+})
 definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
-
 </script>
 <style lang="scss" scoped>
 .student-table-container {

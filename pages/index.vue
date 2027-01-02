@@ -5,7 +5,7 @@
     :keywords="['website', 'nuxt']"
   />
   <RPageWrapper>
-    <RTable ref="tblRef" :api="listApi" :columns="columns" :options="{ paging: false }" @update:data="handleFilters" @update:data-src="onRows">
+    <RTable ref="tblRef" :api="listApi" :columns="columns" :options="{ paging: false }" @update:data="handleFilters">
       <template #headerApplyFilter>
         <RTblFilter @on-click="onApplyFilter" @on-cancel="resetDraft" @on-open="resetDraft">
           <section class="rty-card filter-card mt-4">
@@ -22,9 +22,6 @@
         <RTblChip :model-value="chips" @on-remove="removeFilter" />
       </template>
       <template #headerRight>
-        <span v-if="recordCount !== null" class="self-center text-sm">
-          {{ recordCount }} {{ $t('record') }}
-        </span>
         <RBtns :data="actions" @click="(type,data) => openModal(type,data)" />
       </template>
       <template #Instructor="{ rowData }">
@@ -135,8 +132,6 @@ function _handleFilters(rows) {
   Object.assign(filters, draft)
   recordCount.value = Array.isArray(rows) ? rows.length : null
 }
-// runs after each successful fetch
-const onRows = rows => (recordCount.value = Array.isArray(rows) ? rows.length : null)
 
 // add the applied filters to the outgoing body (null = no filter)
 const handleFilters = body => Object.assign(body, filters)

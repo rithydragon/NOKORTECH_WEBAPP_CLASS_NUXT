@@ -14,9 +14,7 @@
                 :options="classList"
                 :placeholder="$t('all_class')"
                 value-attribute="Id"
-                icon="i-ri-building-line"
                 clearable
-                clear-icon="i-ri-close-line"
                 @clear="handleStatusClear"
               />
             </RFormGroup>
@@ -25,11 +23,9 @@
               <RSelect
                 v-model="selectedStatus"
                 :options="attendanceType"
-                option-attribute="Name"
+                option-attribute="Id"
                 :placeholder="$t('select_status')"
-                icon="i-ri-list-check-2"
                 clearable
-                clear-icon="i-ri-close-line"
                 @clear="handleStatusClear"
               />
             </RFormGroup>
@@ -144,21 +140,7 @@
           </template>
 
           <template #actions-data="{ row }">
-            <div class="flex gap-2">
-              <RBtn
-                type="edit"
-                icon="edit"
-                color="edit"
-                :label="$t('edit')"
-                @click="openEditModal(row)"
-              />
-              <RBtn
-                type="delete", :label="$t('delete')"
-                icon="i-ri-delete-bin-line"
-                color="delete"
-                @click="deleteAttendance(row)"
-              />
-            </div>
+            <RTblBtns :items="tblBtns" @action-click="(e,type) => formActionClick(row,type)" />
           </template>
         </UTable>
 
@@ -254,12 +236,11 @@
   </template>
 
   <script setup>
-import StatCard from './StatCard.vue'
 const confirm = useConfirmStore()
 const { t } = useI18n()
-// const startDate = ref(new Date().toISOString().split('T')[0])
+const startDate = ref(new Date().toISOString().split('T')[0])
 const endDate = ref(new Date().toISOString().split('T')[0])
-const startDate = ref(null)
+// const startDate = ref(null)
 // const endDate = ref(null)
   const loading = ref(false)
   const attendanceRecords = ref([])
@@ -313,13 +294,6 @@ const startDate = ref(null)
     slot: 'actions-data'
   }]
   
-//   const attendanceTypeOptions = computed(() => {
-//     return attendanceType.value.map(type => ({
-//       value: type.Id,   // Use exact case-sensitive keys as returned from API
-//       label: type.Name
-//   }));
-// });
-
   // Status options
   const statusOptions = [
     { id: 1, name: 'Present', code: 'P' },
@@ -382,14 +356,6 @@ const startDate = ref(null)
     return name.split(' ').map(n => n[0]).join('').toUpperCase()
   }
   
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    })
-  }
-  
   const openEditModal = (record) => {
     editForm.value = {
       attendanceId: record.AttendanceID,
@@ -414,7 +380,6 @@ const startDate = ref(null)
       })
       if(error.value) throw error.value
       attendanceRecords.value = data.value?.Records
-
       classes.value = [...new Set(data.value?.Classes.map(r => ({
         ClassId: r.ClassID,
         ClassName: r.ClassName
@@ -441,7 +406,16 @@ const startDate = ref(null)
       useToast().add({title:error?.Message || 'Failed to fetch classes', color: 'red'})
     }
   }
-  
+
+const tblBtns = computed(() => [
+  { type: 'edit', color:'edit', icon:'edit',label:t('update')},
+  { type: 'delete', color:'delete', icon:'delete',label:t('delete')}
+])
+function formActionClick(data,type){
+  if(type.type == 'edit') openEditModal(data)
+  else deleteAttendance(data)
+}
+
   const saveAttendance = async () => {
     try {
       saving.value = true

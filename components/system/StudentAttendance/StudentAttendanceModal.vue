@@ -49,13 +49,6 @@
           </div>
         </div>
       </div>
-      <div class="flex items-center justify-between pb-3">
-        <button>{{ $t('goto_telegram_group') }}</button>
-        <div class="flex gap-2 items-center">
-          <button>{{ $t('export_as_excel') }}</button>
-          <button>{{ $t('import') }}</button>
-        </div>
-      </div>
 
       <div class="attendance-management">
         <!-- Header Section -->
@@ -180,8 +173,7 @@
                         </div>
                       </td>
                       <td class="actions-cell">
-                        <UButton @click="editAttendance(record,index)" icon="ri-pencil-line" color="blue" variant="ghost" size="sm" class="action-btn" />
-                        <UButton @click="actionAttendance(record.AttendanceId,record)" icon="ri-delete-bin-line" color="red" variant="ghost" size="sm" class="action-btn" />
+                        <RTblBtns :items="tblBtns" @action-click="(type) => formActionClick(record,index,type)" />
                       </td>
                     </tr>
                   </tbody>
@@ -201,9 +193,9 @@
         </div>
       </div>
 
-      <AttendanceList :attendanceType="attendanceTypes" class="mt-[15px]"/>
+      <AttendanceList :attendanceType="attendanceTypeOptions" class="mt-[15px]"/>
 
-      <div class="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
+      <div class="note-section p-4 border rounded-lg !bg-[var(--bg-content)]">
         <p class="font-semibold">{{ tBy({ en: "Note:", km: "ចំណាំ:" }) }}</p>
         <ul class="list-disc pl-5 space-y-1">
           <li>
@@ -255,19 +247,16 @@
           <li class="text-red-500">{{ tBy({ en: "Red: Rejected", km: "ក្រហម: មិនទទួលយក" }) }}</li>
         </ul>
       </div>
-
-    <template #footer>
-      <RBtns :data="footerActions" />
-    </template>
   </RModal>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { watch,computed } from 'vue';
 const toast = useToast()
 const { t } = useI18n()
 const confirm = useConfirmStore(); // Make sure to import useConfirm
-const isModalOpen = defineModel()
+const isModalOpen = defineModel({ default: false })
+
 const  props = defineProps({
   modalMode: String,
   modalData: Object,
@@ -310,15 +299,32 @@ const attendance = ref({
   notes: ''
 });
 
-// Fetch initial data
-watch(isModalOpen,async () => {
-  await Promise.all([
-    await fetchStudents(),
-    await fetchAttendanceTypes(),
-    await fetchTodaysAttendance(),
-  ])
-});
+watch(
+  isModalOpen,
+  async (open) => {
+    if (!open) return
 
+    isLoading.value = true
+    try {
+      await Promise.all([
+        fetchStudents(),
+        fetchAttendanceTypes(),
+        fetchTodaysAttendance(),
+      ])
+    } finally {
+      isLoading.value = false
+    }
+  },
+  { immediate: true }
+)
+const tblBtns = computed(() => [
+  { type: 'edit', color:'edit', icon:'edit',label:t('update')},
+  { type: 'delete', color:'delete', icon:'delete',label:t('delete')}
+])
+function formActionClick(data,index,type){
+  if(type == 'edit') editAttendance(data,index)
+  else actionAttendance(data.AttendanceId,data)
+}
 async function fetchStudents() {
   try{
     const { data, error } = await useHttp('/api/students/list', {
@@ -326,10 +332,6 @@ async function fetchStudents() {
     });
     if(error.value) throw error.value
     studentList.value = Array.isArray(data.value)
-  ? data.value
-  : Array.isArray(data.value?.data)
-    ? data.value.data
-    : []
   }catch(err){
     toast.add({ title: err?.Message || "Error get data"})
   }
@@ -358,12 +360,10 @@ const attendanceTypeOptions = computed(() => {
 
 const isLoadingAttendance = ref(false);
 
-const fetchTodaysAttendance = async () => {
+async function fetchTodaysAttendance(){
   isLoading.value = true
   try {
     const today = new Date().toISOString().split('T')[0]
-    console.log("Today:", today)
-
     const {data,error} = await useHttp('/api/student_attendance/daily_record', {
       method: "POST",
       data: { Date: today }  // 🔹 Send the date in request body
@@ -420,24 +420,17 @@ const mappedData = {
 
 const submitAttendance = async () => {
   isSubmitting.value = true;
+  if(!attendance.studentId) {
+    toast.add({title:"StudentId require!"})
+    return
+  }
   try {
     const payload = { ...attendance.value };
-    console.log("Payload ---------------------->>>>>>>>>>>", payload)
-    console.log("editingId.value --------------===========", editingId.value)
-
     // Add the ID when editing
     if (editingId.value) {
       payload.id = editingId.value;
       console.log("payload id ", payload.id)
     }
-
-//     const mappedData = {
-//   student_id: attendance.value.studentId,
-//   attendance_date: attendance.value.date,
-//   attendance_type_id: attendance.value.typeId,
-//   notes: attendance.value.notes
-// };
-
     const { data, error } = await useHttp(
       editingId.value
         ? '/api/student_attendance/update'
@@ -452,7 +445,6 @@ const submitAttendance = async () => {
     resetForm();
     await fetchTodaysAttendance();
   } catch (err) {
-    console.log("err-------------------", err)
     toast.add({color:'red',title: err?.Message ?? "Unexpected error:"})
   } finally {
     isSubmitting.value = false;
@@ -487,7 +479,7 @@ const studentOptions = computed(() => {
     const label = `${name} - ${student?.Code}`
     return {
       value: student.Id,
-      label
+      label:label
     }
   })
 })
@@ -511,29 +503,6 @@ const getStatusColor = (code) => {
     default: return 'gray'
   }
 }
-const footerActions = [
-  {
-    type: 'close',
-    icon: 'close',
-    color: 'green',
-    label: tBy({ en: 'Close', km: 'បិទ' }),
-    click: closeModal,
-  },
-  {
-    type: 'print',
-    icon: 'print',
-    color: 'green',
-    label: tBy({ en: 'Print', km: 'បោះពុម្ព' }),
-    click: print,
-  },
-  {
-    type: 'save',
-    icon: 'save',
-    color: 'red',
-    label: tBy({ en: 'Save', km: 'រក្សាទុក' }),
-    click: handleSave,
-  },
-]
 async function reloadTable(){
   await fetchTodaysAttendance()
 }
@@ -550,15 +519,15 @@ definePageMeta({ layout: 'layout', middleware: ['auth'], role: "teacher" });
 :root {
   --bg-card: #ffffff;
   --border-color: #e5e7eb;
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
+  --color-w-b-2: #111827;
+  --color-w-b-2: #6b7280;
   /* ... other variables ... */
 }
 
 .dark {
   --bg-card: #1f2937;
   --border-color: #374151;
-  --text-primary: #f9fafb;
+  --color-w-b-2: #f9fafb;
   /* ... dark mode variants ... */
 }
 
@@ -576,11 +545,6 @@ td {
 input {
   width: 100%;
   padding: 5px;
-}
-
-button {
-  margin-top: 10px;
-  padding: 5px 10px;
 }
 
 table {
@@ -607,12 +571,6 @@ input {
   width: 100%;
   padding: 5px;
 }
-
-button {
-  margin-top: 10px;
-  padding: 5px 10px;
-}
-
 
 /* Base container styles */
 .attendance-management {
@@ -642,7 +600,7 @@ button {
 .page-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--color-w-b-2);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -657,7 +615,7 @@ button {
 /* Date display */
 .date-display {
   font-size: 0.875rem;
-  color: var(--text-secondary);
+  color: var(--color-w-b-2);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -678,20 +636,20 @@ button {
 
 .attendance-card {
   padding: 15px;
-  background-color: var(--bg-card);
+  background-color: var(--bg-content);
   border-radius: 0.5rem;
   box-shadow: 0 0 5px rgba(68, 67, 67, 0.08); // ← even soft shadow all around
   // box-shadow:
   // 0 1px 3px rgba(0, 0, 0, 0.12),
   // 0 4px 6px rgba(0, 0, 0, 0.08);
 
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--color-w-b-4);
   overflow: hidden;
 }
 
 /* Card header */
 .card-header {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--color-w-b-4);
   padding: 0 0 1.5rem 0;
   display: flex;
   flex-direction: column;
@@ -709,7 +667,7 @@ button {
 .card-header h2 {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -770,7 +728,7 @@ button {
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--color-w-b-3);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -798,7 +756,7 @@ button {
 }
 
 .attendance-table thead {
-  background-color: var(--bg-table-header);
+  background-color: var(--bg-content);
 }
 
 .attendance-table th {
@@ -806,13 +764,13 @@ button {
   text-align: left;
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--color-w-b-1);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .attendance-table tbody {
-  background-color: var(--bg-card);
+  background-color: var(--bg-content);
 }
 
 .attendance-table td {
@@ -820,8 +778,8 @@ button {
   padding: 1rem 1.5rem;
   white-space: nowrap;
   font-size: 0.875rem;
-  color: var(--text-primary);
-  border-top: 1px solid var(--border-color);
+  color: var(--color-w-b-2);
+  border-top: 1px solid var(--color-w-b-4);
 }
 
 /* Specific cell styles */
@@ -838,12 +796,12 @@ button {
 
 .student-name {
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--color-w-b-2);
 }
 
 .student-code {
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--color-w-b-2);
 }
 
 .notes-cell {
@@ -858,7 +816,7 @@ button {
 }
 
 .no-notes {
-  color: var(--text-tertiary);
+  color: var(--color-w-b-2);
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -885,7 +843,7 @@ button {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--color-w-b-2);
   gap: 0.75rem;
 }
 
@@ -965,33 +923,6 @@ button {
       display: block;
       margin-bottom: 5px;
       font-weight: bold;
-    }
-
-    select,
-    input,
-    textarea {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-
-    textarea {
-      min-height: 80px;
-    }
-  }
-
-  button {
-    padding: 8px 16px;
-    background: #4CAF50;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-right: 10px;
-
-    &:hover {
-      background: #45a049;
     }
   }
 
@@ -1077,4 +1008,7 @@ button {
   }
 }
 
+.note-section{
+  border: 1px solid var(--color-w-b-4);
+}
 </style>

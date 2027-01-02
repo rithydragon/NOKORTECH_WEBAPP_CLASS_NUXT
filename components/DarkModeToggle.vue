@@ -3,7 +3,7 @@
     <div class="relative inline-block">
       <!-- The container for the icons -->
       <div class="flex items-center justify-center h-7 w-7 p-2 rounded-lg hover:bg-blue-50/20 dark:hover:font-bold">
-        <div 
+        <button 
           @click="toggleDarkMode" 
           @mouseenter="showTooltip" 
           @mouseleave="hideTooltip" 
@@ -13,7 +13,7 @@
             :class="isDarkMode ? (isHovered ?  'ri-sun-line text-icon-standard':'ri-moon-line text-icon-standard') : (isHovered ?  'ri-moon-line text-icon-standard':'ri-sun-line text-icon-standard')" 
             :style="{ transform: tooltipVisible ? 'scale(1.1)' : 'scale(1)' }"
           ></i>
-      </div>
+        </button>
       </div>
 
       <!-- Tooltip to show the mode -->
